@@ -2,6 +2,7 @@
 bin/
 obj/
 
+
 # User-specific files
 *.rsuser
 *.suo
@@ -45,3 +46,5 @@ x86/
 
 # Test Results
 TestResults/
+
+Database

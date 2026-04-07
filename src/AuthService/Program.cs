@@ -1,4 +1,7 @@
-﻿using AuthServer;
+﻿using AuthService;
+using AuthService.Infrastructure;
+using AuthService.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 using Serilog;
 
 Log.Logger = new LoggerConfiguration()
@@ -16,10 +19,19 @@ try
         .Enrich.FromLogContext()
         .ReadFrom.Configuration(ctx.Configuration));
 
-    var app = builder
-        .ConfigureServices()
-        .ConfigurePipeline();
-    
+    builder.Services
+    .AddInfrastructure(builder.Configuration)
+    .AddControllers();
+
+    var app = builder.Build();
+
+    using (var scope = app.Services.CreateScope())
+    {
+        var db = scope.ServiceProvider.GetRequiredService<AuthDbContext>();
+        await db.Database.MigrateAsync();
+    }
+        
+    app.MapControllers();
     app.Run();
 }
 catch (Exception ex)
