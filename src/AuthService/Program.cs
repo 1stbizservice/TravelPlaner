@@ -1,6 +1,7 @@
 ﻿using AuthService;
 using AuthService.Data;
 using AuthService.DI;
+using AuthService.Serivces;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
@@ -19,9 +20,12 @@ try
         .Enrich.FromLogContext()
         .ReadFrom.Configuration(ctx.Configuration));
 
-    builder.Services
+    builder.Services 
     .AddSession()
     .AddCustomIdentity(builder.Configuration)
+    .AddCustomSession(builder.Configuration)
+    .AddScoped<AuthSessionService>()
+    .AddScoped<IAuthServiceFactory, AuthServiceFactory>()
     .AddControllers();
 
    

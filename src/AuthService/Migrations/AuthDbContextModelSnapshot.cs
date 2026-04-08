@@ -8,7 +8,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace AuthService.Infrastructure.Persistence.Migrations
+namespace AuthService.Migrations
 {
     [DbContext(typeof(AuthDbContext))]
     partial class AuthDbContextModelSnapshot : ModelSnapshot
@@ -23,7 +23,7 @@ namespace AuthService.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("AuthService.Domain.Entities.AppPlan", b =>
+            modelBuilder.Entity("AuthService.Entities.AppPlan", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -51,7 +51,7 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                     b.ToTable("AppPlan", "auth");
                 });
 
-            modelBuilder.Entity("AuthService.Domain.Entities.AppRole", b =>
+            modelBuilder.Entity("AuthService.Entities.AppRole", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -85,10 +85,10 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("RoleNameIndex");
 
-                    b.ToTable("AppRole", "auth");
+                    b.ToTable("AspNetRoles", "auth");
                 });
 
-            modelBuilder.Entity("AuthService.Domain.Entities.AppUser", b =>
+            modelBuilder.Entity("AuthService.Entities.AppUser", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -98,8 +98,7 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer");
 
                     b.Property<string>("AvatarUrl")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
+                        .HasColumnType("text");
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
@@ -169,10 +168,10 @@ namespace AuthService.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("PlansId");
 
-                    b.ToTable("AppUser", "auth");
+                    b.ToTable("AspNetUsers", "auth");
                 });
 
-            modelBuilder.Entity("AuthService.Domain.Entities.AppUserGroup", b =>
+            modelBuilder.Entity("AuthService.Entities.AppUserGroup", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -308,9 +307,9 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUserTokens", "auth");
                 });
 
-            modelBuilder.Entity("AuthService.Domain.Entities.AppUser", b =>
+            modelBuilder.Entity("AuthService.Entities.AppUser", b =>
                 {
-                    b.HasOne("AuthService.Domain.Entities.AppPlan", "Plans")
+                    b.HasOne("AuthService.Entities.AppPlan", "Plans")
                         .WithMany()
                         .HasForeignKey("PlansId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -319,9 +318,9 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                     b.Navigation("Plans");
                 });
 
-            modelBuilder.Entity("AuthService.Domain.Entities.AppUserGroup", b =>
+            modelBuilder.Entity("AuthService.Entities.AppUserGroup", b =>
                 {
-                    b.HasOne("AuthService.Domain.Entities.AppUser", "Admin")
+                    b.HasOne("AuthService.Entities.AppUser", "Admin")
                         .WithMany("Groups")
                         .HasForeignKey("AdminId");
 
@@ -330,7 +329,7 @@ namespace AuthService.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
-                    b.HasOne("AuthService.Domain.Entities.AppRole", null)
+                    b.HasOne("AuthService.Entities.AppRole", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -339,7 +338,7 @@ namespace AuthService.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
                 {
-                    b.HasOne("AuthService.Domain.Entities.AppUser", null)
+                    b.HasOne("AuthService.Entities.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -348,7 +347,7 @@ namespace AuthService.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<System.Guid>", b =>
                 {
-                    b.HasOne("AuthService.Domain.Entities.AppUser", null)
+                    b.HasOne("AuthService.Entities.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -357,13 +356,13 @@ namespace AuthService.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<System.Guid>", b =>
                 {
-                    b.HasOne("AuthService.Domain.Entities.AppRole", null)
+                    b.HasOne("AuthService.Entities.AppRole", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("AuthService.Domain.Entities.AppUser", null)
+                    b.HasOne("AuthService.Entities.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -372,14 +371,14 @@ namespace AuthService.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<System.Guid>", b =>
                 {
-                    b.HasOne("AuthService.Domain.Entities.AppUser", null)
+                    b.HasOne("AuthService.Entities.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("AuthService.Domain.Entities.AppUser", b =>
+            modelBuilder.Entity("AuthService.Entities.AppUser", b =>
                 {
                     b.Navigation("Groups");
                 });

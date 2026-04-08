@@ -4,10 +4,10 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace AuthService.Infrastructure.Persistence.Migrations
+namespace AuthService.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialIdentitySchema : Migration
+    public partial class InitialCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -33,7 +33,7 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "AppRole",
+                name: "AspNetRoles",
                 schema: "auth",
                 columns: table => new
                 {
@@ -47,17 +47,17 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_AppRole", x => x.Id);
+                    table.PrimaryKey("PK_AspNetRoles", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "AppUser",
+                name: "AspNetUsers",
                 schema: "auth",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     DisplayName = table.Column<string>(type: "text", nullable: false),
-                    AvatarUrl = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    AvatarUrl = table.Column<string>(type: "text", nullable: true),
                     PlansId = table.Column<Guid>(type: "uuid", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     ModifiedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
@@ -78,9 +78,9 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_AppUser", x => x.Id);
+                    table.PrimaryKey("PK_AspNetUsers", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_AppUser_AppPlan_PlansId",
+                        name: "FK_AspNetUsers_AppPlan_PlansId",
                         column: x => x.PlansId,
                         principalSchema: "auth",
                         principalTable: "AppPlan",
@@ -103,10 +103,10 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                 {
                     table.PrimaryKey("PK_AspNetRoleClaims", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_AspNetRoleClaims_AppRole_RoleId",
+                        name: "FK_AspNetRoleClaims_AspNetRoles_RoleId",
                         column: x => x.RoleId,
                         principalSchema: "auth",
-                        principalTable: "AppRole",
+                        principalTable: "AspNetRoles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -128,10 +128,10 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                 {
                     table.PrimaryKey("PK_AppUserGroup", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_AppUserGroup_AppUser_AdminId",
+                        name: "FK_AppUserGroup_AspNetUsers_AdminId",
                         column: x => x.AdminId,
                         principalSchema: "auth",
-                        principalTable: "AppUser",
+                        principalTable: "AspNetUsers",
                         principalColumn: "Id");
                 });
 
@@ -150,10 +150,10 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                 {
                     table.PrimaryKey("PK_AspNetUserClaims", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_AspNetUserClaims_AppUser_UserId",
+                        name: "FK_AspNetUserClaims_AspNetUsers_UserId",
                         column: x => x.UserId,
                         principalSchema: "auth",
-                        principalTable: "AppUser",
+                        principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -172,10 +172,10 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                 {
                     table.PrimaryKey("PK_AspNetUserLogins", x => new { x.LoginProvider, x.ProviderKey });
                     table.ForeignKey(
-                        name: "FK_AspNetUserLogins_AppUser_UserId",
+                        name: "FK_AspNetUserLogins_AspNetUsers_UserId",
                         column: x => x.UserId,
                         principalSchema: "auth",
-                        principalTable: "AppUser",
+                        principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -192,17 +192,17 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                 {
                     table.PrimaryKey("PK_AspNetUserRoles", x => new { x.UserId, x.RoleId });
                     table.ForeignKey(
-                        name: "FK_AspNetUserRoles_AppRole_RoleId",
+                        name: "FK_AspNetUserRoles_AspNetRoles_RoleId",
                         column: x => x.RoleId,
                         principalSchema: "auth",
-                        principalTable: "AppRole",
+                        principalTable: "AspNetRoles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_AspNetUserRoles_AppUser_UserId",
+                        name: "FK_AspNetUserRoles_AspNetUsers_UserId",
                         column: x => x.UserId,
                         principalSchema: "auth",
-                        principalTable: "AppUser",
+                        principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -221,39 +221,13 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                 {
                     table.PrimaryKey("PK_AspNetUserTokens", x => new { x.UserId, x.LoginProvider, x.Name });
                     table.ForeignKey(
-                        name: "FK_AspNetUserTokens_AppUser_UserId",
+                        name: "FK_AspNetUserTokens_AspNetUsers_UserId",
                         column: x => x.UserId,
                         principalSchema: "auth",
-                        principalTable: "AppUser",
+                        principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
-
-            migrationBuilder.CreateIndex(
-                name: "RoleNameIndex",
-                schema: "auth",
-                table: "AppRole",
-                column: "NormalizedName",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "EmailIndex",
-                schema: "auth",
-                table: "AppUser",
-                column: "NormalizedEmail");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_AppUser_PlansId",
-                schema: "auth",
-                table: "AppUser",
-                column: "PlansId");
-
-            migrationBuilder.CreateIndex(
-                name: "UserNameIndex",
-                schema: "auth",
-                table: "AppUser",
-                column: "NormalizedUserName",
-                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_AppUserGroup_AdminId",
@@ -266,6 +240,13 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                 schema: "auth",
                 table: "AspNetRoleClaims",
                 column: "RoleId");
+
+            migrationBuilder.CreateIndex(
+                name: "RoleNameIndex",
+                schema: "auth",
+                table: "AspNetRoles",
+                column: "NormalizedName",
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetUserClaims_UserId",
@@ -284,6 +265,25 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                 schema: "auth",
                 table: "AspNetUserRoles",
                 column: "RoleId");
+
+            migrationBuilder.CreateIndex(
+                name: "EmailIndex",
+                schema: "auth",
+                table: "AspNetUsers",
+                column: "NormalizedEmail");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AspNetUsers_PlansId",
+                schema: "auth",
+                table: "AspNetUsers",
+                column: "PlansId");
+
+            migrationBuilder.CreateIndex(
+                name: "UserNameIndex",
+                schema: "auth",
+                table: "AspNetUsers",
+                column: "NormalizedUserName",
+                unique: true);
         }
 
         /// <inheritdoc />
@@ -314,11 +314,11 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                 schema: "auth");
 
             migrationBuilder.DropTable(
-                name: "AppRole",
+                name: "AspNetRoles",
                 schema: "auth");
 
             migrationBuilder.DropTable(
-                name: "AppUser",
+                name: "AspNetUsers",
                 schema: "auth");
 
             migrationBuilder.DropTable(

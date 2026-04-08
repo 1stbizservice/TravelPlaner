@@ -3,6 +3,7 @@ namespace AuthService.Serivces.Model;
 internal enum AuthFalure
 {
     None,
+    UserCreated,
     Credentials,
     Locked,
     Validation,
@@ -10,7 +11,7 @@ internal enum AuthFalure
 }
 internal class AuthResult
 {
-    public AuthFalure AuthFalure {get;} = AuthFalure.None;
+    public AuthFalure AuthFalure {get;init;} = AuthFalure.None;
 
     public Dictionary<string, CookieOptions> Cookies {get;init;} = new ();
 

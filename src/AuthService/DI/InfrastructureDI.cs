@@ -1,6 +1,5 @@
 using AuthService.Data;
 using AuthService.Entities;
-using AuthService.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -16,7 +15,7 @@ namespace AuthService.DI
             {
                options.UseNpgsql(
                 config.GetConnectionString("AuthDB"),
-                npgsql => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", "auth")
+                npgsql => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", "travelplaner")
                );
             });
 
