@@ -1,10 +1,9 @@
-using System;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using Duende.IdentityModel;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace AuthService.Domain.Entities
+namespace AuthService.Entities
 {
     class AppRole : IdentityRole<Guid>
     {
@@ -13,4 +12,5 @@ namespace AuthService.Domain.Entities
         [Required]
         public DateTime ModifiedAt {get;set;} = DateTime.Now;
     }
+
 }

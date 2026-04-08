@@ -1,13 +1,13 @@
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
-using AuthService.Domain.Entities;
+using AuthService.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
-namespace AuthService.Infrastructure.Persistence
+namespace AuthService.Data
 {
     internal class AuthDbContext : IdentityDbContext<AppUser, AppRole, Guid> 
     {
@@ -20,7 +20,7 @@ namespace AuthService.Infrastructure.Persistence
             builder.HasDefaultSchema("auth");
 
             builder.ApplyConfigurationsFromAssembly(typeof(AuthDbContext).Assembly); 
-        }
+        }   
     }
 
 }

@@ -1,15 +1,16 @@
-using AuthService.Domain.Entities;
+using AuthService.Data;
+using AuthService.Entities;
 using AuthService.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace AuthService.Infrastructure
+namespace AuthService.DI
 {
     public static class InfrastructureDI
     {
-        public static IServiceCollection AddInfrastructure (this IServiceCollection services, IConfiguration config)
+        public static IServiceCollection AddCustomIdentity (this IServiceCollection services, IConfiguration config)
         {
             services.AddDbContext<AuthDbContext>(options =>
             {
@@ -29,6 +30,8 @@ namespace AuthService.Infrastructure
                 options.Lockout.MaxFailedAccessAttempts = 5;
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);  
 
+                options.SignIn.RequireConfirmedAccount = true;
+
                 //options.Stores.ProtectPersonalData = true;
             })
             .AddEntityFrameworkStores<AuthDbContext>()
@@ -36,5 +39,17 @@ namespace AuthService.Infrastructure
             
             return services;
         }
+
+        //xài tạm session, nào xài duende thì bỏ
+        public static IServiceCollection AddCustomSession (this IServiceCollection services, IConfiguration config)
+        {
+            services.AddStackExchangeRedisCache(options =>
+            {
+                options.InstanceName = "TravelPlaner.AuthSerivce";
+                options.Configuration = config.GetSection("RedisCacheSettings:ConnectionString").Value;
+            });
+            return services;
+        }
+        
     }
 }

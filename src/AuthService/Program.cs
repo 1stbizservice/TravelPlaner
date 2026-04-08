@@ -1,6 +1,6 @@
 ﻿using AuthService;
-using AuthService.Infrastructure;
-using AuthService.Infrastructure.Persistence;
+using AuthService.Data;
+using AuthService.DI;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
@@ -20,8 +20,12 @@ try
         .ReadFrom.Configuration(ctx.Configuration));
 
     builder.Services
-    .AddInfrastructure(builder.Configuration)
+    .AddSession()
+    .AddCustomIdentity(builder.Configuration)
     .AddControllers();
+
+   
+   
 
     var app = builder.Build();
 
@@ -31,6 +35,7 @@ try
         await db.Database.MigrateAsync();
     }
         
+    app.UseSession();
     app.MapControllers();
     app.Run();
 }

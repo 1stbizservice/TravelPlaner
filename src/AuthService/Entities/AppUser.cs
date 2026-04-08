@@ -2,8 +2,10 @@ using System;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace AuthService.Domain.Entities
+namespace AuthService.Entities
 {
     internal class AppUser : IdentityUser<Guid>
     {
@@ -19,4 +21,5 @@ namespace AuthService.Domain.Entities
         [Required]
         public DateTime ModifiedAt {get;set;} = DateTime.Now;
     }
+
 }
