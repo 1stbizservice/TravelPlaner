@@ -15,7 +15,7 @@ namespace AuthService.Entities
         public ICollection<AppUserGroup>? Groups {get;set;}
 
         [Required]
-        public AppPlan? Plans {get;set;}
+        public required AppPlan Plans {get;set;}
         [Required]
         public DateTime CreatedAt {get;set;} = DateTime.Now;
         [Required]

@@ -2,7 +2,7 @@ using AuthService.Model;
 using AuthService.Serivces.Model;
 
 namespace AuthService.Serivces;
-internal interface IAuthService
+public interface IAuthService
 {
     string ProviderName {get;} 
 

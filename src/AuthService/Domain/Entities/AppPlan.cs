@@ -17,5 +17,7 @@ namespace AuthService.Entities
         public DateTime CreatedAt {get;set;} = DateTime.Now;
         [Required]
         public DateTime ModifiedAt {get;set;} = DateTime.Now;
+
+     
     }
 }

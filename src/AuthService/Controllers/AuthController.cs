@@ -8,7 +8,7 @@ namespace AuthService.Controller
 {
     [ApiController]
     [Route("[controller]")]
-    internal class AuthController : ControllerBase
+    public class AuthController : ControllerBase
     {
 
         private readonly IAuthService _authService;

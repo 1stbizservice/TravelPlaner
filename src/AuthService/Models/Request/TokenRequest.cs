@@ -1,6 +1,6 @@
 namespace AuthService.Model;
 
-    internal record TokenRequest(string Token);
+    public record TokenRequest(string Token);
 
 
 

@@ -1,6 +1,6 @@
 namespace AuthService.Serivces.Model;
 
-internal enum AuthFalure
+public enum AuthFalure
 {
     None,
     UserCreated,
@@ -9,7 +9,7 @@ internal enum AuthFalure
     Validation,
     Timeout
 }
-internal class AuthResult
+public class AuthResult
 {
     public AuthFalure AuthFalure {get;init;} = AuthFalure.None;
 

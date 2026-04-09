@@ -2,6 +2,7 @@ using AuthService.Entities;
 using AuthService.Model;
 using AuthService.Serivces.Model;
 using Microsoft.AspNetCore.Identity;
+using Serilog;
 
 namespace AuthService.Serivces;
 
@@ -47,6 +48,7 @@ internal class AuthSessionService : IAuthService
         user.UserName = req.Username;
         user.Email = req.Email;
         
+        
       
 
         if (await _userManager.FindByEmailAsync(req.Email) != null)
@@ -58,8 +60,18 @@ internal class AuthSessionService : IAuthService
         }
         
         var identity = await _userManager.CreateAsync(user, req.Password);
-        if (identity != null)
+        if (identity.Succeeded == false)
         {
+            var error = string.Join<string>(",", identity.Errors.Select(x => $"code:{x.Code}-msg: {x.Description}"));
+            Log.Error(error);
+            return new AuthResult()
+            {
+                AuthFalure = AuthFalure.Credentials,
+                Message = error
+            };
+
+        }
+      
             
             return new AuthResult()
             {
@@ -69,8 +81,7 @@ internal class AuthSessionService : IAuthService
             };
             
             
-        }
         
-        throw new NotImplementedException();
+        
     }
 }

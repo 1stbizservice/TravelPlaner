@@ -1,10 +1,12 @@
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
+using System.Linq.Expressions;
 using AuthService.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Microsoft.Extensions.Options;
 
 namespace AuthService.Data
@@ -21,6 +23,20 @@ namespace AuthService.Data
 
             builder.ApplyConfigurationsFromAssembly(typeof(AuthDbContext).Assembly); 
         }   
+
+        protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+        {
+                configurationBuilder.Properties<DateTime>().HaveConversion<DateTimeToUTCConverter>();
+
+        }
+
+        public class DateTimeToUTCConverter : ValueConverter<DateTime, DateTime>
+        {
+            public DateTimeToUTCConverter() : base(v => v.Kind == DateTimeKind.Utc ? v : v.ToUniversalTime(), v =>v){}
+        }
+
     }
+
+    
 
 }

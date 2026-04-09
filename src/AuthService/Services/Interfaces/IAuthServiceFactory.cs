@@ -1,6 +1,6 @@
 using AuthService.Serivces;
 
-internal interface IAuthServiceFactory
+public interface IAuthServiceFactory
 {
     public IAuthService Resolve();
 }

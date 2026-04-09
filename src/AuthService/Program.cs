@@ -21,13 +21,14 @@ try
         .ReadFrom.Configuration(ctx.Configuration));
 
     builder.Services 
-    .AddSession()
     .AddCustomIdentity(builder.Configuration)
     .AddCustomSession(builder.Configuration)
     .AddScoped<AuthSessionService>()
     .AddScoped<IAuthServiceFactory, AuthServiceFactory>()
     .AddControllers();
 
+
+    
    
    
 
@@ -39,7 +40,7 @@ try
         await db.Database.MigrateAsync();
     }
         
-    app.UseSession();
+        
     app.MapControllers();
     app.Run();
 }
