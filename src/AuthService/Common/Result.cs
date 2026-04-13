@@ -1,19 +1,27 @@
 using System.Security.Cryptography.X509Certificates;
+using AuthService.Common;
 
 public class Result<T>
 {
-    public T? Value {get;}
+   public T? Value {get;}
 
-    public string ErrorMessage {get;} = string.Empty;
+   public List<AppError> Errors {get;} = [];
 
-    private Result(T? value, string message)
+   private Result(T? value, List<AppError>? errors = null)
     {
         Value = value;
-        ErrorMessage = message;
+        Errors = errors ?? [];
     }
 
-    public  Result<T> Success(T value) => new(value, "");
+    public static Result<T> Success(T value) => new(value);
 
-    public Result<T> Failure(string message) => new(default, message);
+    public static Result<T> Failure(AppError error) => new(default, [error]);
+
+    public static Result<T> Failure(List<AppError> errors ) => new(default, errors);
+
+    public static Result<T> Failure(string code, string? field = null, Dictionary<string, object>? @params = null)
+    {
+        return new (default, [new AppError {Code = code, Field = field, Params = @params }]);
+    }
 
 }
