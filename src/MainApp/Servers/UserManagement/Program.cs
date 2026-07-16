@@ -1,4 +1,6 @@
 using FluentValidation;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using UserManagement.Controllers;
@@ -19,8 +21,14 @@ builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddNpgsql<PDbContext>(builder.Configuration.GetConnectionString("Npgsql"));
 
 builder.Services.AddIdentityConfigs(builder.Configuration);
-builder.Services.AddAuthentication();
-builder.Services.AddAuthorization();
+builder.Services.AddOptions<JwtSettings>().BindConfiguration("JwtSettings").ValidateOnStart();
+builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IAuthorizationHandler, ActiveUserHandler>();
+builder.Services.AddAuthenticationWithJwtBearer();
+builder.Services.AddAuthorizationBuilder().SetDefaultPolicy(
+    new AuthorizationPolicyBuilder().RequireAuthenticatedUser().AddRequirements(new ActiveUserRequirement()).Build()
+);
+
 
 builder.Services.AddValidatorsFromAssembly(typeof(UserController).Assembly);
 
@@ -38,6 +46,7 @@ builder.Services.AddCors(options =>
 
 });
 builder.Services.AddScoped<UserService>();
+
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
@@ -56,12 +65,14 @@ if (app.Environment.IsDevelopment())
     db.Database.Migrate();
     app.MapOpenApi();
 }
+await SeedData.SeedIdentity(app.Services, app.Configuration);
 app.UseExceptionHandler();
 app.UseCors("AllowClientDev");
 app.MapControllers();
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
-
+Console.WriteLine("test");
 app.Run();
+
 

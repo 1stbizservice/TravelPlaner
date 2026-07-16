@@ -3,9 +3,9 @@ using System.Security.Claims;
 namespace UserManagement.Models.Base;
 public interface ICurrentUser
 {
-    int Id { get; }            // 'sub' claim
+    int Id { get; }
     string? Email { get; }
-    string? Role { get; }       // your single role claim
+    string? Role { get; }
     bool IsAuthenticated { get; }
 }
 

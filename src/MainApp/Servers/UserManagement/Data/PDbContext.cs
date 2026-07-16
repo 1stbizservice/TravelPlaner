@@ -11,6 +11,7 @@ namespace UserManagement.Data;
 public class PDbContext(DbContextOptions options, ICurrentUser currentUser) : IdentityDbContext<AppUser, AppUserRole, int>(options)
 {
     private readonly ICurrentUser _currentUser = currentUser;
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -29,6 +30,7 @@ public class PDbContext(DbContextOptions options, ICurrentUser currentUser) : Id
             new DateTimeInterceptor(),
             new AuditingInterceptor(_currentUser)
         ]);
+        optionsBuilder.EnableSensitiveDataLogging();
 
     }
 }

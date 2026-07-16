@@ -1,6 +1,10 @@
 using System.ComponentModel.DataAnnotations;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using UserManagement.DTOs.Internal;
@@ -11,10 +15,12 @@ using UserManagement.Services.Handler;
 namespace UserManagement.Controllers;
 [ApiController]
 [Route("api/[controller]")]
-public class UserController(UserService userService, IValidator<RegisterPayload> registerValidator) : ControllerBase
+public class UserController(UserService userService, IValidator<RegisterPayload> registerValidator, IValidator<LoginPayload> loginPayload) : ControllerBase
 {
     private readonly UserService _userService = userService;
     private readonly IValidator<RegisterPayload> _registerValidator = registerValidator;
+    private readonly IValidator<LoginPayload> _loginValidator = loginPayload;
+
 
     [HttpPost("Register")]
     public async Task<IActionResult> Register([FromBody] RegisterPayload payload)
@@ -22,22 +28,42 @@ public class UserController(UserService userService, IValidator<RegisterPayload>
         var validation = _registerValidator.Validate(payload);
         if (!validation.IsValid)
         {
-            var validationResult = validation.Errors.Select(x=> new AppError(x.ErrorCode, x.ErrorMessage, x.PropertyName)).ToList();
-            return new ErrorResult(validationResult).ToActionResult();
+            throw new FluentValidation.ValidationException("", validation.Errors);
         }
-        try
-        {
-            var createdUser = await _userService.CreateUserWithPassword(payload);
-            return Ok(new {UserActivated = createdUser.Status != AppUserStatus.PENDING });
-        } catch (Exception e)
-        {
-            if (e is EnumerableException<IdentityError> enumError)
-            {
-                var registerErrors = enumError.Errors;
-                return new ErrorResult(registerErrors.Select(x=> new AppError(x.Code, x.Description)).ToList()).ToActionResult();
-            }
-            throw;
-        }
-    }
 
+        var createdUser = await _userService.CreateUserWithPassword(payload);
+        return Ok(new {UserActivated = createdUser.Status != AppUserStatus.PENDING });
+    }
+    [HttpPost("Login")]
+    public async Task<IActionResult> Login([FromBody] LoginPayload payload)
+    {
+        var validation = _loginValidator.Validate(payload);
+        if (!validation.IsValid)
+        {
+            throw new FluentValidation.ValidationException("", validation.Errors);
+        }
+        var (token, refreshToken) = await _userService.SignInWithPassword(payload);
+        return Ok(new TokenResult(token, refreshToken));
+    }
+    [HttpGet("Info")]
+    [Authorize]
+    public async Task<IActionResult> GetUserInfo()
+    {
+        var userClaim = User.Claims;
+        var email = userClaim.First(x=>x.Type == JwtRegisteredClaimNames.Email).Value;
+        var user = await _userService.GetUserInfo(email);
+        return Ok(user);
+    }
+    [HttpPost("Refresh")]
+    public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenPayload payload)
+    {
+        return Ok(await _userService.RefreshLogin(payload.token));
+    }
+    [HttpPost("Logout")]
+    [Authorize]
+    public async Task<IActionResult> Logout([FromBody] RefreshTokenPayload payload)
+    {
+        await _userService.Logout(payload.token);
+        return Ok();
+    }
 }
