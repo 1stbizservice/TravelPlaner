@@ -1,0 +1,22 @@
+{
+  "runtime": "Net90",
+  "documentGenerator": {
+    "fromDocument": {
+      "url": "https://localhost:8051/openapi/v1.json"
+    }
+  },
+  "codeGenerators": {
+    "openApiToTypeScriptClient": {
+      "className": "{controller}Client",
+      "operationGenerationMode": "MultipleClientsFromFirstTagAndOperationId",
+      "template": "Angular",
+      "generateClientInterfaces": true,
+      "injectionTokenType": "InjectionToken",
+      "rxJsVersion": 7.0,
+      "generateDtoTypes": true,
+      "enumStyle": "Enum",
+      "typeStyle": "Interface",
+      "output": "src/app/api/generated-client.ts"
+    }
+  }
+}

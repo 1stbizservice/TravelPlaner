@@ -1,0 +1,15 @@
+#node
+FROM dhi.io/node:26-alpine-dev
+WORKDIR /app
+COPY package.json package-lock.json*  ./
+
+RUN --mount=type=cache,target=/root/.npm npm ci
+
+COPY . .
+
+RUN npm run build
+#---------------------
+
+
+
+

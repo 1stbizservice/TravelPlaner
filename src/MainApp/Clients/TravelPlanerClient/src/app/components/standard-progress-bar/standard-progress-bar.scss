@@ -1,0 +1,16 @@
+mat-progress-bar {
+  width: 100%;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+
+  --mdc-linear-progress-active-indicator-color: var(--color-primary);
+  --mdc-linear-progress-track-color: var(--color-border);
+
+  &.success {
+    --mdc-linear-progress-active-indicator-color: var(--color-success);
+  }
+
+  &.error {
+    --mdc-linear-progress-active-indicator-color: var(--color-danger);
+  }
+}

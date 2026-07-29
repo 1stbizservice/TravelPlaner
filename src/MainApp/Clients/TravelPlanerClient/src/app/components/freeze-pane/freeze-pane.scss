@@ -1,0 +1,41 @@
+// .freeze-screen = full-screen glass overlay; .freeze-screen-content = the centered dialog.
+// Reuses design-system tokens/utilities already loaded globally.
+
+.freeze-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(12, 74, 110, 0.28);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.freeze-screen-content {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-xl) var(--space-2xl) !important;
+  min-width: 260px;
+  text-align: center;
+  border-radius: var(--tp-radius-lg);
+
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(var(--glass-blur-lg));
+  -webkit-backdrop-filter: blur(var(--glass-blur-lg));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-md), var(--shadow-inner-glass);
+  animation: fadeInUp var(--duration-slow) var(--ease-out) both;
+
+  &__message {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    font-weight: var(--weight-medium);
+    color: var(--color-foreground);
+  }
+
+}

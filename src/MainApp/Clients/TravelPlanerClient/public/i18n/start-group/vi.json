@@ -1,0 +1,12 @@
+{
+    "passwordRules": {
+      "must-include": "Phải chứa các ký tự: ",
+      "lower-case": "chữ thường, ",
+      "upper-case": "chữ hoa, ",
+      "special-characters": "ký tự đặc biệt, ",
+      "at-least-characters": "ít nhất {{leastChars}} ký tự, ",
+      "at-least-unique-characters": "ít nhất {{leastUniqueChars}} ký tự duy nhất, "
+    }
+
+}
+

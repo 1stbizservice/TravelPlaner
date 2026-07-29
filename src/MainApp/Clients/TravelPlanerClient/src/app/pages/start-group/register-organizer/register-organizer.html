@@ -1,0 +1,37 @@
+
+<form [formGroup]="fg" (blur)="onTouched()"  >
+    <h2>Create your organizer account</h2>
+    <p class="hint">You&rsquo;ll be the admin of this travel group.</p>
+    <mat-form-field appearance="outline" >
+        <mat-label>Display name</mat-label>
+        <input matInput [formControl]="fg.controls.displayName" autocomplete="name">
+    </mat-form-field>
+    <mat-form-field appearance="outline" >
+        <mat-label>Email</mat-label>
+        <input matInput required [formControl]="fg.controls.email" type="email" autocomplete="email">
+        @if(fg.controls.email.hasError('email')) {
+            <mat-error>Invalid email</mat-error>
+        }
+        @if(fg.controls.email.hasError('existed')) {
+            <mat-error>Email existed</mat-error>
+        }
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+        <mat-label>Password</mat-label>
+        <input matInput [formControl]="fg.controls.password" type="password" autocomplete="new-password">
+        <mat-hint align="end">{{passwordHint() }}</mat-hint>
+        @if(fg.controls.password.errors) {
+            <mat-error align="end">{{passwordHint()}}</mat-error>
+        }
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+        <mat-label>Confirm Password</mat-label>
+        <input matInput [formControl]="fg.controls.rePassword" type="password" autocomplete="new-password">
+        @if(fg.controls.rePassword.errors) {
+            <mat-error>Password not match</mat-error>
+        }
+    </mat-form-field>
+    <mat-checkbox formControlName="agreeTerms" class="terms-check">
+        I agree to the <a href="assets/pdfs/terms-and-conditions.pdf" target="_blank" rel="noopener">Terms &amp; Conditions</a> and Privacy Policy
+    </mat-checkbox>
+</form>

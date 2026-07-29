@@ -1,0 +1,70 @@
+<div class="hero">
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <mat-chip class="rating-chip"><mat-icon matChipAvatar>public</mat-icon>Live in your browser — app coming soon</mat-chip>
+      <h1>Plan trips together. Remember them forever.</h1>
+      <p>Share ideas, build the itinerary, split every expense, and keep every photo — with the friends coming along, right in your browser.</p>
+      <div class="cta-row">
+        <button matButton="filled" class="btn-lg" routerLink="start-group"><mat-icon>group_add</mat-icon>Start a group</button>
+        <button matButton="outlined" class="btn-lg"><mat-icon>groups</mat-icon>My groups</button>
+        <button matButton="filled" class="btn-glass"><mat-icon>play_circle</mat-icon>See it in action</button>
+      </div>
+    </div>
+    <div class="glass hero-carousel">
+      <img [src]="heroSlides[heroIndex()].img" [alt]="heroSlides[heroIndex()].label" fill>
+      <div class="carousel-footer">
+        <span class="carousel-caption">{{ heroSlides[heroIndex()].label }}</span>
+        <span class="dots">
+          @for (s of heroSlides; track s.img; let i = $index) {
+            <button class="dot" [class.active]="i === heroIndex()" (click)="goHero(i)" [attr.aria-label]="s.label"></button>
+          }
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="features">
+  @for (f of features; track f.title) {
+    <mat-card appearance="outlined" class="card-lift">
+      <div class="shot">
+        <img [src]="f.images[f.index()]" [alt]="f.title + ' demo'">
+        <button class="shot-nav prev" (click)="step(f, -1)" aria-label="Previous"><mat-icon>chevron_left</mat-icon></button>
+        <button class="shot-nav next" (click)="step(f, 1)" aria-label="Next"><mat-icon>chevron_right</mat-icon></button>
+        <span class="dots">
+          @for (img of f.images; track img; let i = $index) {
+            <button class="dot" [class.active]="i === f.index()" (click)="f.index.set(i)"></button>
+          }
+        </span>
+      </div>
+      <mat-card-content>
+        <div class="icon-circle icon-circle-sm"><mat-icon>{{ f.icon }}</mat-icon></div>
+        <h3>{{ f.title }}</h3>
+        <p>{{ f.desc }}</p>
+      </mat-card-content>
+    </mat-card>
+  }
+</section>
+
+<section class="reviews">
+  @for (r of reviews; track r.name) {
+    <mat-card appearance="outlined">
+      <mat-card-content>
+        <div class="stars">
+          @for (s of [1,2,3,4,5]; track s) {<mat-icon>star</mat-icon>}
+        </div>
+        <p class="quote">&ldquo;{{ r.quote }}&rdquo;</p>
+        <span class="reviewer">{{ r.name }}</span>
+      </mat-card-content>
+    </mat-card>
+  }
+</section>
+
+<section class="download-cta">
+  <h2>Your next trip starts here</h2>
+  <p>Free for groups up to 6. No credit card required.</p>
+  <div class="cta-row center-row">
+    <button matButton="filled" class="btn-glass btn-lg"><mat-icon>group_add</mat-icon>Start a group</button>
+    <button matButton="filled" class="btn-glass btn-lg"><mat-icon>play_circle</mat-icon>See it in action</button>
+  </div>
+</section>

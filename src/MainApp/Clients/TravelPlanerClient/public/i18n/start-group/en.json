@@ -1,0 +1,14 @@
+{
+
+    "passwordRules": {
+      "must-include": "Must include: ",
+      "lower-case": "lower case, ",
+      "upper-case": "upper case, ",
+      "special-characters": "special characters, ",
+      "at-least-characters": "at least {{leastChars}} characters, ",
+      "at-least-unique-characters": "at least {{leastUniqueChars}} unique characters, "
+
+    }
+
+}
+

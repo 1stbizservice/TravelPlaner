@@ -1,0 +1,49 @@
+// TravelPlaner M3 palettes — format of `ng generate @angular/material:theme-color`
+// Regenerated from the brand palette of record (uploads/palette.txt):
+// primary #1c77c3 Twitter Blue · secondary #39a9db Fresh Sky · tertiary #f39237 Carrot Orange · error #d63230 Tomato Jam
+// Neutrals are sky-tinted so --mat-sys-surface ≈ #f0f9ff (DS --color-background).
+@use 'sass:map';
+
+$_palettes: (
+        primary: (
+                0: #000000, 10: #001d31, 20: #003350, 25: #003e60, 30: #004a71, 35: #005682,
+                40: #00639b, 50: #1c77c3, 60: #4a91d5, 70: #77abe2, 80: #a3c6ee, 90: #d2e4f8,
+                95: #e9f1fc, 98: #f6fafe, 99: #fbfdff, 100: #ffffff,
+        ),
+        secondary: (
+                0: #000000, 10: #001e2c, 20: #003549, 25: #004058, 30: #004c67, 35: #005877,
+                40: #006587, 50: #007fa9, 60: #39a9db, 70: #64bee4, 80: #94d3ee, 90: #c8e9f8,
+                95: #e4f4fc, 98: #f2fafe, 99: #f9fdff, 100: #ffffff,
+        ),
+        tertiary: (
+                0: #000000, 10: #2e1500, 20: #4c2700, 25: #5c3000, 30: #6c3910, 35: #7c431a,
+                40: #8d4d24, 50: #ab6539, 60: #cf7c2a, 70: #f39237, 80: #f7b269, 90: #ffdcbe,
+                95: #ffeedf, 98: #fff8f4, 99: #fffbf8, 100: #ffffff,
+        ),
+        neutral: (
+                0: #000000, 4: #04121b, 6: #071822, 10: #0b1a24, 12: #101f2a, 17: #1a2a36,
+                20: #20303c, 22: #243542, 24: #293a47, 25: #2b3c49, 30: #364855, 35: #415361,
+                40: #4d5f6d, 50: #657887, 60: #7f92a1, 70: #99acbc, 80: #b4c8d8, 87: #c9dded,
+                90: #d3e5f3, 92: #daeaf7, 94: #e1eefa, 95: #e5f1fb, 96: #e9f3fc, 98: #f0f9ff,
+                99: #f8fcff, 100: #ffffff,
+        ),
+        neutral-variant: (
+                0: #000000, 10: #12212c, 20: #273642, 25: #32414d, 30: #3d4d59, 35: #495965,
+                40: #556571, 50: #6d7e8a, 60: #8798a4, 70: #a1b2bf, 80: #bccedb, 90: #d8eaf7,
+                95: #e6f4fd, 98: #f2faff, 99: #f9fcff, 100: #ffffff,
+        ),
+        error: (
+                0: #000000, 10: #410003, 20: #690007, 25: #7e000b, 30: #93000f, 35: #a50f16,
+                40: #b62020, 50: #d63230, 60: #f5544a, 70: #ff8a7d, 80: #ffb4aa, 90: #ffdad5,
+                95: #ffedeb, 98: #fff8f7, 99: #fffbff, 100: #ffffff,
+        ),
+);
+
+$_rest: (
+        secondary: map.get($_palettes, secondary),
+        neutral: map.get($_palettes, neutral),
+        neutral-variant: map.get($_palettes, neutral-variant),
+        error: map.get($_palettes, error),
+);
+$primary-palette: map.merge(map.get($_palettes, primary), $_rest);
+$tertiary-palette: map.merge(map.get($_palettes, tertiary), $_rest);

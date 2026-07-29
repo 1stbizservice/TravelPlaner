@@ -1,0 +1,1 @@
+Before building any UI component, read design-system/travelplaner/MASTER.md and follow its tokens.

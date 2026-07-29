@@ -1,0 +1,10 @@
+{
+  "navigation": {
+    "features": "Features",
+    "stories": "Stories",
+    "pricing": "Pricing",
+    "sign-in": "Sign-in",
+    "manage-trips": "Manage trips",
+    "start-a-group": "Start a group"
+  }
+}

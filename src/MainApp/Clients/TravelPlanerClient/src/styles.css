@@ -1,0 +1,5 @@
+/* You can add global styles to this file, and also import other style files */
+body  {
+    background-color: var(--color-primary);   /* reaches the top edge; Safari samples this */
+    margin: 0;                    /* no white gap above it */
+}

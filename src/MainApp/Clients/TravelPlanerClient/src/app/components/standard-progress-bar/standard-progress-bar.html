@@ -1,0 +1,13 @@
+<div>
+    @switch (state()) {
+        @case ('running') {
+            <mat-progress-bar mode="indeterminate" aria-label="Loading"></mat-progress-bar>
+        }
+        @case ('error') {
+            <mat-progress-bar mode="determinate" value="100" class="error" aria-label="Loading"></mat-progress-bar>
+        }
+        @case ('success') {
+            <mat-progress-bar mode="determinate" value="100" class="success" aria-label="Loading"></mat-progress-bar>
+        }
+    }
+</div>

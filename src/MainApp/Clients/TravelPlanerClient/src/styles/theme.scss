@@ -1,0 +1,211 @@
+// TravelPlaner Material theme — regenerated to match the TravelPlaner Design System (styles.css / base/components.css).
+@use '@angular/material' as mat;
+@use './theme-colors' as tp;
+
+html {
+  color-scheme: light;
+  @include mat.theme((
+          color: (
+                  primary: tp.$primary-palette,
+                  tertiary: tp.$tertiary-palette,
+          ),
+          typography: (
+                  plain-family: 'Inter, system-ui, sans-serif',
+                  brand-family: 'Inter, system-ui, sans-serif',
+                  regular-weight: 400,
+                  medium-weight: 500,
+                  bold-weight: 700,
+          ),
+          density: 0,
+  ));
+
+  // Buttons (DS .btn): 12px radius, semibold 600, orange CTA, 2px blue outline secondary.
+  @include mat.button-overrides((
+          filled-container-color: var(--color-accent),
+          filled-label-text-color: var(--color-accent-foreground),
+          filled-container-shape: var(--tp-radius-md),
+          filled-label-text-weight: 600,
+          filled-horizontal-padding: 22px,
+          outlined-outline-color: var(--mat-sys-primary),
+          outlined-outline-width: 2px,
+          outlined-label-text-color: var(--mat-sys-primary),
+          outlined-container-shape: var(--tp-radius-md),
+          outlined-label-text-weight: 600,
+          outlined-horizontal-padding: 22px,
+          text-label-text-color: var(--mat-sys-primary),
+          text-label-text-weight: 600,
+          text-container-shape: var(--tp-radius-md),
+  ));
+
+  // Chips: soft surface container, subtle outline, 8px radius.
+  @include mat.chips-overrides((
+          container-shape-radius: var(--tp-radius-sm),
+          outline-color: var(--color-border),
+          label-text-weight: 500,
+          elevated-container-color: var(--color-muted),
+          label-text-color: var(--mat-sys-on-surface),
+          selected-label-text-color: var(--mat-sys-on-secondary-container),
+  ));
+
+  // Dialogs (DS modals: 24px radius, glass-adjacent surface, 500px max).
+  @include mat.dialog-overrides((
+          container-shape: var(--tp-radius-xl),
+          container-color: var(--color-surface),
+          container-max-width: 500px,
+          subhead-weight: 700,
+          subhead-color: var(--mat-sys-on-surface),
+          supporting-text-color: var(--color-muted-foreground),
+  ));
+  @include mat.form-field-overrides((
+          container-height: 56px,
+          outlined-outline-color: var(--color-border-strong),
+          outlined-focus-outline-color: var(--mat-sys-primary),
+          outlined-hover-outline-color: var(--color-primary),
+          outlined-container-shape: var(--tp-radius-sm),
+          outlined-label-text-color: var(--color-muted-foreground),
+          outlined-focus-label-text-color: var(--mat-sys-primary),
+  ));
+
+  @include mat.menu-overrides((
+          container-color: var(--color-surface),
+          container-shape: var(--tp-radius-md),
+          item-label-text-color: var(--mat-sys-on-surface),
+          item-icon-color: var(--color-primary),
+          item-hover-state-layer-color: var(--color-muted),
+          item-focus-state-layer-color: var(--color-muted),
+  ));
+
+  @include mat.select-overrides((
+          panel-background-color: var(--color-surface),
+          enabled-trigger-text-color: var(--mat-sys-on-surface),
+          focused-arrow-color: var(--mat-sys-primary),
+  ));
+
+  @include mat.option-overrides((
+          selected-state-layer-color: var(--color-muted),
+          selected-state-label-text-color: var(--mat-sys-primary),
+          label-text-color: var(--mat-sys-on-surface),
+  ));
+
+  @include mat.progress-bar-overrides((
+          active-indicator-color: var(--color-accent),   // #f39237 Carrot Orange
+          track-color: var(--color-muted),
+          active-indicator-height: 4px,
+          track-height: 4px,
+          track-shape: var(--tp-radius-pill),
+  ));
+}
+
+body {
+  margin: 0;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font-family: 'Inter, system-ui, sans-serif', serif;
+}
+
+// ---- DS visual layer that M3 tokens can't express ----
+
+// All buttons: DS sizing (btn-md), 200ms motion, press scale.
+button[matButton], a[matButton],
+.mat-mdc-unelevated-button, .mat-mdc-outlined-button, .mat-mdc-raised-button {
+  height: auto;
+  padding-block: 5px;
+  font-size: var(--text-base);
+  transition: transform 200ms ease, box-shadow 200ms ease, background 200ms ease;
+  cursor: pointer;
+}
+.mat-mdc-unelevated-button:active, .mat-mdc-outlined-button:active { transform: scale(.97); }
+
+// Elegant panel: soft blue shadow, hairline border, tidy padding, rounded
+.mat-mdc-menu-panel,
+.mat-mdc-select-panel {
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--tp-radius-md) !important;
+  box-shadow: var(--shadow-lg) !important;
+  padding: var(--space-xs) !important;
+  overflow: hidden;
+}
+
+// Each item: rounded row, comfy hit area, smooth hover + press feedback
+.mat-mdc-menu-item,
+.mat-mdc-option {
+  border-radius: var(--tp-radius-sm) !important;
+  min-height: 42px !important;
+  margin: 2px 0;
+  font-weight: 500;
+  transition: background 160ms ease, transform 120ms ease;
+}
+.mat-mdc-menu-item:hover,
+.mat-mdc-option:hover { background: var(--color-muted) !important; }
+
+// Styled click effect (press-scale + ripple already themed)
+.mat-mdc-menu-item:active,
+.mat-mdc-option:active { transform: scale(.98); background: var(--color-border) !important; }
+
+// Selected option: accent tint + orange check
+.mat-mdc-option.mdc-list-item--selected:not(.mat-mdc-option-multiple) {
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent) !important;
+}
+.mat-mdc-option .mat-pseudo-checkbox-checked { color: var(--color-accent) !important; }
+
+// Ripple color to brand
+.mat-mdc-menu-item .mat-ripple-element,
+.mat-mdc-option .mat-ripple-element { background: color-mix(in srgb, var(--color-primary) 20%, transparent) !important; }
+
+// CTA (DS .btn-primary): orange GRADIENT + glow; hover lifts and grows the glow — never darkens.
+.mat-mdc-unelevated-button:not(:disabled):not(.btn-glass) {
+  background: var(--gradient-cta);
+  box-shadow: var(--shadow-glow-accent);
+}
+.mat-mdc-unelevated-button:hover:not(:disabled):not(.btn-glass) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glow-accent-hover);
+}
+// Suppress the M3 hover state layer (it darkens; DS hovers use motion + shadow instead).
+.mat-mdc-unelevated-button:hover .mat-mdc-button-persistent-ripple::before { opacity: 0; }
+
+// Secondary (DS .btn-secondary): white surface, tinted hover, lift.
+.mat-mdc-outlined-button { background: var(--color-surface); box-shadow: var(--shadow-sm); }
+.mat-mdc-outlined-button:hover:not(:disabled) {
+  background: var(--color-muted);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+// Hero-size CTA (DS .btn-lg): <button matButton="filled" class="btn-lg">
+.btn-lg { padding: 16px 30px !important; font-size: var(--text-lg) !important; border-radius: var(--tp-radius-lg) !important; }
+
+// Glass (DS .btn-glass): frosted white, BLUE label, brightens on hover.
+// <button matButton="filled" class="btn-glass">
+.btn-glass {
+  @include mat.button-overrides((
+          filled-container-color: transparent,
+          filled-label-text-color: var(--mat-sys-primary),
+  ));
+  background: var(--glass-bg-strong) !important;
+  border: 1px solid var(--glass-border) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  box-shadow: var(--shadow-sm), var(--shadow-inner-glass);
+}
+.btn-glass:hover:not(:disabled) {
+  background: rgba(255,255,255,.85) !important;
+  transform: translateY(-2px);
+}
+
+// Selected chips (the *-selected-container-color tokens are invalid in this Material version — plain CSS instead).
+.mat-mdc-chip.mat-mdc-chip-selected {
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
+// Modal overlay per DS: dimmed + blurred backdrop.
+.cdk-overlay-dark-backdrop { background: rgba(12,74,110,.4); backdrop-filter: blur(4px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mat-mdc-unelevated-button, .mat-mdc-outlined-button { transition: none; }
+  .mat-mdc-unelevated-button:hover, .mat-mdc-outlined-button:hover { transform: none; }
+}
+
+mat-progress-bar.error   { --mat-progress-bar-active-indicator-color: var(--warn, #d32f2f); }
+mat-progress-bar.success { --mat-progress-bar-active-indicator-color: var(--done, #1D9E75); }
