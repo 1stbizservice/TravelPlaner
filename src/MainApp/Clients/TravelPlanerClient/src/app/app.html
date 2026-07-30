@@ -1,9 +1,10 @@
 
-<app-nav-bar>
-    @if(showFreezePane()) {
-        <app-freeze-pane [state]="FreezePaneState"  [message]="'Login in ...'"></app-freeze-pane>
-    }
+<app-nav-bar [ProgressState]="ProgressState()">
+
     <router-outlet></router-outlet>
+    @if(FreezeMessage() !== '') {
+        <app-freeze-pane [state]="ProgressState()"  [message]="FreezeMessage()"></app-freeze-pane>
+    }
 </app-nav-bar>
 
 

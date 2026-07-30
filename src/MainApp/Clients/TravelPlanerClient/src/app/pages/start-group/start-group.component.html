@@ -7,43 +7,36 @@
 
     <div class="stepper-card glass-strong">
         <mat-stepper linear="true" #stepper>
-            <mat-step [stepControl]="startGroupMainForm.controls.organizer" label="Organizer">
-
-                <app-register-organizer [formControl]="startGroupMainForm.controls.organizer"  ></app-register-organizer>
-
-                <div class="step-actions">
+            @if (AuthorState() == 'empty') {
+                <mat-step [stepControl]="startGroupMainForm.controls.organizer" label="Organizer">
+                    <app-register-organizer [formControl]="startGroupMainForm.controls.organizer"  ></app-register-organizer>
+                    <div class="step-actions">
                     <span>
-                        <button matButton="filled" matStepperNext [disabled]="startGroupMainForm.controls.organizer.invalid">Continue</button>
+                        <button matButton="filled" matStepperNext
+                                [disabled]="startGroupMainForm.controls.organizer.invalid"
+                                (click)="registerUser()"
+                        >Continue</button>
                     </span>
-                </div>
+                    </div>
+                </mat-step>
+            }
 
-            </mat-step>
 
-<!--            <mat-step label="Members" [optional]="true">
+            <mat-step label="Members" [optional]="true">
                 <div class="step-body">
                     <h2>Invite your travel crew</h2>
                     <p class="hint">Add emails now or skip — you can invite people anytime.</p>
                     <div class="member-add">
-                        <mat-form-field appearance="outline" class="grow">
-                            <mat-label>Member email</mat-label>
-                            <input matInput [formControl]="memberInput" type="email" (keydown.enter)="addMember(); $event.preventDefault()">
-                        </mat-form-field>
-                        <button matButton="outlined" (click)="addMember()"><mat-icon>person_add</mat-icon>Add</button>
+
                     </div>
-                    <div class="member-list">
-                        @for (m of members(); track m) {
-                            <mat-chip (removed)="removeMember(m)">{{ m }}<button matChipRemove aria-label="Remove"><mat-icon>cancel</mat-icon></button></mat-chip>
-                        } @empty {
-                            <span class="empty">No members yet — it&rsquo;s just you so far.</span>
-                        }
-                    </div>
+
                     <div class="step-actions">
                         <button matButton matStepperPrevious>Back</button>
                         <button matButton="filled" matStepperNext>Continue</button>
                     </div>
                 </div>
             </mat-step>
-
+<!--
             <mat-step [stepControl]="tripForm" label="Trip">
                 <form [formGroup]="tripForm" class="step-body">
                     <h2>Where are you headed?</h2>

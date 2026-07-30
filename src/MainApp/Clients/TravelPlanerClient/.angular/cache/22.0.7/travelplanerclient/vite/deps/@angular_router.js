@@ -1,6 +1,7 @@
 import {
   Title
-} from "./chunk-APWF5X7G.js";
+} from "./chunk-YEGNMBQE.js";
+import "./chunk-AVHOWP74.js";
 import {
   HashLocationStrategy,
   Location,
@@ -10,12 +11,11 @@ import {
   PathLocationStrategy,
   PlatformNavigation,
   ViewportScroller
-} from "./chunk-2TSQCLEE.js";
-import "./chunk-BHYNZFVJ.js";
+} from "./chunk-RQK6RLBM.js";
 import {
   LOCATION_INITIALIZED,
   PlatformLocation
-} from "./chunk-URQRIENM.js";
+} from "./chunk-VR3FBVOL.js";
 import {
   APP_BOOTSTRAP_LISTENER,
   ApplicationRef,
@@ -26,78 +26,76 @@ import {
   Component,
   Console,
   ContentChildren,
+  DOCUMENT,
+  DestroyRef,
   Directive,
+  ENVIRONMENT_INITIALIZER,
   ElementRef,
+  EnvironmentInjector,
+  EventEmitter,
   HostAttributeToken,
   HostListener,
+  INTERNAL_APPLICATION_ERROR_HANDLER,
   IS_ENABLED_BLOCKING_INITIAL_NAVIGATION,
   IS_HYDRATION_DOM_REUSE_ENABLED,
   Injectable,
+  InjectionToken,
+  Injector,
   Input,
   NgModule,
   NgModuleFactory$1,
+  NgZone,
   Output,
+  PendingTasksInternal,
   Renderer2,
+  RuntimeError,
   Service,
+  Version,
   ViewContainerRef,
   afterNextRender,
   booleanAttribute,
+  computed,
   createEnvironmentInjector,
+  effect,
+  formatRuntimeError,
+  inject,
   input,
+  isInjectable,
   isNgModule,
   isPromise,
+  isStandalone,
+  linkedSignal,
+  makeEnvironmentProviders,
   maybeUnwrapDefaultExport,
   performanceMarkFeature,
+  promiseWithResolvers,
   provideAppInitializer,
+  provideEnvironmentInitializer,
   publishNonCoreGlobalUtil,
   reflectComponentType,
+  runInInjectionContext,
   setClassMetadata,
+  signal,
+  untracked,
   ɵɵNgOnChangesFeature,
   ɵɵattribute,
   ɵɵcontentQuery,
   ɵɵdefineComponent,
   ɵɵdefineDirective,
+  ɵɵdefineInjectable,
+  ɵɵdefineInjector,
   ɵɵdefineNgModule,
   ɵɵdefineService,
   ɵɵdirectiveInject,
   ɵɵelement,
+  ɵɵinject,
   ɵɵinjectAttribute,
   ɵɵinvalidFactory,
   ɵɵlistener,
   ɵɵloadQuery,
   ɵɵqueryRefresh,
   ɵɵsanitizeUrlOrResourceUrl
-} from "./chunk-SRF6373F.js";
-import {
-  DOCUMENT,
-  DestroyRef,
-  ENVIRONMENT_INITIALIZER,
-  EnvironmentInjector,
-  EventEmitter,
-  INTERNAL_APPLICATION_ERROR_HANDLER,
-  InjectionToken,
-  Injector,
-  NgZone,
-  PendingTasksInternal,
-  RuntimeError,
-  Version,
-  computed,
-  effect,
-  formatRuntimeError,
-  inject,
-  isInjectable,
-  isStandalone,
-  linkedSignal,
-  makeEnvironmentProviders,
-  promiseWithResolvers,
-  provideEnvironmentInitializer,
-  runInInjectionContext,
-  signal,
-  untracked,
-  ɵɵdefineInjectable,
-  ɵɵdefineInjector,
-  ɵɵinject
-} from "./chunk-W2L4OCOB.js";
+} from "./chunk-FDCB7RNV.js";
 import {
   defer,
   isObservable

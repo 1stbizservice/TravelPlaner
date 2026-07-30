@@ -3,6 +3,7 @@ import {RefreshTokenPayload, TokenResult, UserClient} from "../api/generated-cli
 import {finalize, map, Subscription} from "rxjs";
 import {LC_ACCESS_KEY, LC_REFRESH_KEY} from "../utils/constants/strings";
 import {jwtDecode} from "jwt-decode";
+import {email} from "@angular/forms/signals";
 
 @Service()
 export class AuthService {
@@ -11,6 +12,8 @@ export class AuthService {
     private readonly _authorState = signal<'empty'|'pending'|'activated'>('pending');
     public readonly AuthenState = this._authenState.asReadonly();
     public readonly AuthorState = this._authorState.asReadonly();
+    private _token= "";
+    public get Token() {return this._token;}
 
     Logout() {
         const token = this.getStoredToken();
@@ -64,6 +67,7 @@ export class AuthService {
         })).subscribe({
             next: (value) => {
                 this._authorState.set(value.activated ? 'activated' : 'pending');
+                this.Login({email: user.email, password: user.password});
             },
             error: (error) => {
                 console.log(error);
@@ -122,6 +126,8 @@ export class AuthService {
 
     private setAuthenticatedUser(access: string, refresh: string, status: string) {
         this.setStoredToken({access:access, refresh: refresh});
+        //add token to header.
+        this._token = access;
         this._authorState.set(this.GetAuthorStateFromStatus(status));
     }
 

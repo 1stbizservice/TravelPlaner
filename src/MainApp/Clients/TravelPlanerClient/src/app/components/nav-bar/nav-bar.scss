@@ -29,7 +29,7 @@
 .nav-auth.menu-item-active {
   text-decoration: underline;
 }
-mat-sidenav.mobile-nav {
+mat-sidenav {
   width: min(300px, 85vw);
   box-shadow: var(--shadow-lg);
 }
@@ -85,4 +85,14 @@ mat-sidenav.mobile-nav {
   color: var(--color-primary) !important;
   --mat-outlined-button-outline-color: var(--color-border-strong);
 }
-.sidenav-menu {display: inline-flex;}
+.sidenav-menu {display: none;}
+
+@media (min-width: 1024px) {
+  mat-sidenav {display: none}
+}
+
+@media (max-width: 1024px) {
+  .nav-links, .nav-actions { display: none; }
+  .sidenav-menu { display: inline-flex; }
+
+}

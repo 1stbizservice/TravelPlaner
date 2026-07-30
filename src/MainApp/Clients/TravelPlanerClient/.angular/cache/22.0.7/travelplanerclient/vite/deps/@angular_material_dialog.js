@@ -6,14 +6,17 @@ import {
   createBlockScrollStrategy,
   createGlobalPositionStrategy,
   createOverlayRef
-} from "./chunk-FIS7YXCF.js";
+} from "./chunk-7N6A7O5U.js";
 import {
   BasePortalOutlet,
   CdkPortalOutlet,
   ComponentPortal,
   PortalModule,
   TemplatePortal
-} from "./chunk-PVNBUNFE.js";
+} from "./chunk-WDCJJ4TJ.js";
+import {
+  CdkScrollable
+} from "./chunk-RHX3OUAL.js";
 import {
   A11yModule,
   ESCAPE,
@@ -22,49 +25,52 @@ import {
   InteractivityChecker,
   _IdGenerator,
   hasModifierKey
-} from "./chunk-WZ4RLJN3.js";
-import "./chunk-PRKISQYD.js";
-import "./chunk-APWF5X7G.js";
+} from "./chunk-BKEIKEFQ.js";
 import {
   _animationsDisabled
-} from "./chunk-L5ILXREJ.js";
+} from "./chunk-S4GFQ2UA.js";
 import {
   _getFocusedElementPierceShadowDom
 } from "./chunk-WTLARL7A.js";
-import "./chunk-3WTVLQJO.js";
-import "./chunk-YIBGDUMV.js";
-import {
-  CdkScrollable
-} from "./chunk-DQ6GPZAR.js";
+import "./chunk-PM2U55R6.js";
+import "./chunk-YEGNMBQE.js";
 import "./chunk-GUGIMSVJ.js";
+import "./chunk-2YLB2VWP.js";
+import {
+  coerceNumberProperty
+} from "./chunk-B3HBCSA7.js";
+import {
+  Platform
+} from "./chunk-JLZTBQ3Z.js";
+import "./chunk-AVHOWP74.js";
+import "./chunk-RQK6RLBM.js";
+import "./chunk-VR3FBVOL.js";
 import {
   BidiModule,
   Directionality
-} from "./chunk-Q752COQA.js";
-import {
-  coerceNumberProperty
-} from "./chunk-S6ZKJ236.js";
-import {
-  Platform
-} from "./chunk-Q6R6MYHA.js";
-import "./chunk-2TSQCLEE.js";
-import "./chunk-BHYNZFVJ.js";
-import "./chunk-URQRIENM.js";
+} from "./chunk-FHKAC2DD.js";
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  DOCUMENT,
   Directive,
   ElementRef,
+  EventEmitter,
+  InjectionToken,
+  Injector,
   Input,
   NgModule,
+  NgZone,
   Renderer2,
   Service,
   TemplateRef,
   ViewChild,
   ViewEncapsulation,
   afterNextRender,
+  inject,
   setClassMetadata,
+  signal,
   ɵɵHostDirectivesFeature,
   ɵɵInheritDefinitionFeature,
   ɵɵNgOnChangesFeature,
@@ -72,6 +78,7 @@ import {
   ɵɵclassProp,
   ɵɵdefineComponent,
   ɵɵdefineDirective,
+  ɵɵdefineInjector,
   ɵɵdefineNgModule,
   ɵɵdefineService,
   ɵɵdomProperty,
@@ -83,17 +90,7 @@ import {
   ɵɵqueryRefresh,
   ɵɵtemplate,
   ɵɵviewQuery
-} from "./chunk-SRF6373F.js";
-import {
-  DOCUMENT,
-  EventEmitter,
-  InjectionToken,
-  Injector,
-  NgZone,
-  inject,
-  signal,
-  ɵɵdefineInjector
-} from "./chunk-W2L4OCOB.js";
+} from "./chunk-FDCB7RNV.js";
 import {
   defer,
   merge

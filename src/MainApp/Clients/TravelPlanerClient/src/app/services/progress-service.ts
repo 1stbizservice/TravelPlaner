@@ -5,8 +5,13 @@ import {Service, signal} from "@angular/core";
 export class ProgressService {
     private _timer? : ReturnType<typeof setTimeout>;
     private _inFlight = 0;
-    private readonly _state = signal<'init' | 'running' | 'error' | 'success'>('init');
+    private readonly _state = signal<ProgressState>('init');
     public readonly State = this._state.asReadonly();
+    private readonly _freezeMessage= signal('');
+    public readonly FreezeMessage = this._freezeMessage.asReadonly();
+    public setFreezeMessage(msg: string) {
+        this._freezeMessage.set(msg);
+    }
 
     public start() {
         clearTimeout(this._timer);
@@ -23,11 +28,17 @@ export class ProgressService {
             this._state.set('success');
             this.scheduleHide(200);
         }
+
     }
     private scheduleHide(ms: number) {
         clearTimeout(this._timer);
         this._timer = setTimeout(() => {
-            if (this._inFlight === 0) this._state.set('init');
+            if (this._inFlight === 0) {
+                this._state.set('init');
+                this._freezeMessage.set('');
+            }
         }, ms)
     }
 }
+
+export type ProgressState = 'running'| 'success'| 'error' | 'init';

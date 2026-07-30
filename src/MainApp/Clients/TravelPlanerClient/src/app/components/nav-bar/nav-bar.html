@@ -16,12 +16,21 @@
                 <button  mat-menu-item (click)="setLang(lang.id)">{{lang.label}}</button>
             }
         </mat-menu>
-        <button matButton="outlined" class="nav-auth" routerLinkActive="menu-item-active">
-            <mat-icon>login</mat-icon>{{t('sign-in')}}
-        </button>
-        <button matButton="filled" class="nav-auth" routerLinkActive="menu-item-active" >
-            <mat-icon>luggage</mat-icon>{{t('manage-trips')}}
-        </button>
+        @if(AuthorState() == 'empty') {
+            <button matButton="outlined" class="nav-auth" routerLinkActive="menu-item-active" routerLink="/login">
+                <mat-icon>login</mat-icon>{{t('sign-in')}}
+            </button>
+        }
+        @if(AuthorState() != 'empty') {
+            <button matButton="outlined" class="nav-auth" routerLinkActive="menu-item-active" routerLink="/logout">
+                <mat-icon>login</mat-icon>{{t('sign-out')}}
+            </button>
+        }
+       @if(AuthorState() == 'activated') {
+           <button matButton="filled" class="nav-auth" routerLinkActive="menu-item-active" >
+               <mat-icon>luggage</mat-icon>{{t('manage-trips')}}
+           </button>
+       }
         <button matButton="filled" class="nav-auth" routerLink="/start-group" routerLinkActive="menu-item-active" >
             <mat-icon>group_add</mat-icon>{{t('start-a-group')}}
         </button>
@@ -32,8 +41,7 @@
 </ng-template>
 
 <mat-sidenav-container >
-    @if (isCompact()) {
-        <mat-sidenav  [opened]="isOpen()"  mode="over" class="mobile-nav" (click)="toggleSideNav()">
+        <mat-sidenav  [opened]="isOpen()"  mode="over"  (click)="toggleSideNav()">
             <mat-toolbar class="side-nav">
                 <div class="side-nav-header">
                     <ng-container *ngTemplateOutlet="brandBtn" ></ng-container>
@@ -50,26 +58,21 @@
                 </div>
             </mat-toolbar>
         </mat-sidenav>
-    }
-
     <mat-sidenav-content>
         <div class="nav-header">
             <mat-toolbar class="nav" >
-                @if(isCompact()) {
-                    <mat-icon class="sidenav-menu" (click)="toggleSideNav()">menu</mat-icon>
-                }
+                <mat-icon class="sidenav-menu" (click)="toggleSideNav()">menu</mat-icon>
                 <ng-container *ngTemplateOutlet="brandBtn" ></ng-container>
-                @if(!isCompact()) {
                     <span class="nav-links">
                      <ng-container *ngTemplateOutlet="navOptions" ></ng-container>
                     </span>
                         <span class="nav-actions">
                        <ng-container *ngTemplateOutlet="navActions" ></ng-container>
                     </span>
-                }
+
             </mat-toolbar>
             <section class="progress-indicator" >
-                <app-standard-progress-bar [state]="progressState()"/>
+                <app-standard-progress-bar [state]="ProgressState()"/>
             </section>
         </div>
 

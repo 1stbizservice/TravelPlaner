@@ -17,6 +17,7 @@ import {Subscription} from "rxjs";
 import {JsonPipe} from "@angular/common";
 import {StringExistAsyncValidator} from "../../../validators/StringExistAsyncValidator";
 import {UserService} from "../../../services/user-service";
+import {AuthService} from "../../../services/auth-service";
 
 
 @Component({

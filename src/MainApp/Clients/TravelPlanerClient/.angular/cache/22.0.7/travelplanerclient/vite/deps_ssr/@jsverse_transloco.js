@@ -3,52 +3,52 @@ import {
   APP_INITIALIZER,
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   Directive,
   ElementRef,
   Inject,
   Injectable,
+  InjectionToken,
+  Injector,
   Input,
   NgModule,
   Optional,
   Pipe,
   Renderer2,
+  RuntimeError,
   TemplateRef,
   ViewContainerRef,
+  assertInInjectionContext,
+  assertNotInReactiveContext,
+  computed,
+  effect,
+  inject,
+  isSignal,
+  makeEnvironmentProviders,
+  runInInjectionContext,
   setClassMetadata,
+  signal,
+  untracked,
   ɵɵNgOnChangesFeature,
   ɵɵdefineComponent,
   ɵɵdefineDirective,
+  ɵɵdefineInjectable,
+  ɵɵdefineInjector,
   ɵɵdefineNgModule,
   ɵɵdefinePipe,
   ɵɵdirectiveInject,
   ɵɵdomElement,
   ɵɵdomProperty,
   ɵɵgetInheritedFactory,
+  ɵɵinject,
   ɵɵsanitizeHtml
-} from "./chunk-W3N2MEQJ.js";
-import {
-  takeUntilDestroyed,
-  toObservable,
-  toSignal
-} from "./chunk-S5SUXZ2F.js";
-import {
-  DestroyRef,
-  InjectionToken,
-  Injector,
-  assertInInjectionContext,
-  computed,
-  inject,
-  isSignal,
-  makeEnvironmentProviders,
-  runInInjectionContext,
-  ɵɵdefineInjectable,
-  ɵɵdefineInjector,
-  ɵɵinject
-} from "./chunk-4VKMYWA4.js";
+} from "./chunk-BOG2RA7X.js";
 import {
   require_cjs
 } from "./chunk-L3KN3UW7.js";
-import "./chunk-JLJIVFC7.js";
+import {
+  require_operators
+} from "./chunk-JLJIVFC7.js";
 import "./chunk-35CZMDKA.js";
 import {
   __objRest,
@@ -58,7 +58,119 @@ import {
 } from "./chunk-3EVLEYEM.js";
 
 // node_modules/@jsverse/transloco/fesm2022/jsverse-transloco.mjs
+var import_rxjs2 = __toESM(require_cjs(), 1);
+
+// node_modules/@angular/core/fesm2022/rxjs-interop.mjs
 var import_rxjs = __toESM(require_cjs(), 1);
+var import_operators = __toESM(require_operators(), 1);
+function takeUntilDestroyed(destroyRef) {
+  if (!destroyRef) {
+    ngDevMode && assertInInjectionContext(takeUntilDestroyed);
+    destroyRef = inject(DestroyRef);
+  }
+  const destroyed$ = new import_rxjs.Observable((subscriber) => {
+    if (destroyRef.destroyed) {
+      subscriber.next();
+      return;
+    }
+    const unregisterFn = destroyRef.onDestroy(subscriber.next.bind(subscriber));
+    return unregisterFn;
+  });
+  return (source) => {
+    return source.pipe((0, import_operators.takeUntil)(destroyed$));
+  };
+}
+function toObservable(source, options) {
+  if (ngDevMode && !options?.injector) {
+    assertInInjectionContext(toObservable);
+  }
+  const injector = options?.injector ?? inject(Injector);
+  const subject = new import_rxjs.ReplaySubject(1);
+  const watcher = effect(() => {
+    let value;
+    try {
+      value = source();
+    } catch (err) {
+      untracked(() => subject.error(err));
+      return;
+    }
+    untracked(() => subject.next(value));
+  }, {
+    injector,
+    manualCleanup: true
+  });
+  injector.get(DestroyRef).onDestroy(() => {
+    watcher.destroy();
+    subject.complete();
+  });
+  return subject.asObservable();
+}
+function toSignal(source, options) {
+  typeof ngDevMode !== "undefined" && ngDevMode && assertNotInReactiveContext(toSignal, "Invoking `toSignal` causes new subscriptions every time. Consider moving `toSignal` outside of the reactive context and read the signal value where needed.");
+  const requiresCleanup = !options?.manualCleanup;
+  if (ngDevMode && requiresCleanup && !options?.injector) {
+    assertInInjectionContext(toSignal);
+  }
+  const cleanupRef = requiresCleanup ? options?.injector?.get(DestroyRef) ?? inject(DestroyRef) : null;
+  const equal = makeToSignalEqual(options?.equal);
+  let state;
+  if (options?.requireSync) {
+    state = signal({
+      kind: 0
+    }, __spreadValues({
+      equal
+    }, ngDevMode ? createDebugNameObject(options?.debugName, "state") : void 0));
+  } else {
+    state = signal({
+      kind: 1,
+      value: options?.initialValue
+    }, __spreadValues({
+      equal
+    }, ngDevMode ? createDebugNameObject(options?.debugName, "state") : void 0));
+  }
+  let destroyUnregisterFn;
+  const sub = source.subscribe({
+    next: (value) => state.set({
+      kind: 1,
+      value
+    }),
+    error: (error) => {
+      state.set({
+        kind: 2,
+        error
+      });
+      destroyUnregisterFn?.();
+    },
+    complete: () => {
+      destroyUnregisterFn?.();
+    }
+  });
+  if (options?.requireSync && state().kind === 0) {
+    throw new RuntimeError(601, (typeof ngDevMode === "undefined" || ngDevMode) && "`toSignal()` called with `requireSync` but `Observable` did not emit synchronously.");
+  }
+  destroyUnregisterFn = cleanupRef?.onDestroy(sub.unsubscribe.bind(sub));
+  return computed(() => {
+    const current = state();
+    switch (current.kind) {
+      case 1:
+        return current.value;
+      case 2:
+        throw current.error;
+      case 0:
+        throw new RuntimeError(601, (typeof ngDevMode === "undefined" || ngDevMode) && "`toSignal()` called with `requireSync` but `Observable` did not emit synchronously.");
+    }
+  }, __spreadValues({
+    equal: options?.equal
+  }, ngDevMode ? createDebugNameObject(options?.debugName, "source") : void 0));
+}
+function makeToSignalEqual(userEquality = Object.is) {
+  return (a2, b) => a2.kind === 1 && b.kind === 1 && userEquality(a2.value, b.value);
+}
+function createDebugNameObject(toSignalDebugName, internalSignalDebugName) {
+  return {
+    debugName: `toSignal${toSignalDebugName ? "#" + toSignalDebugName : ""}.${internalSignalDebugName}`
+  };
+}
 
 // node_modules/@jsverse/utils/index.esm.js
 function n(r) {
@@ -93,7 +205,7 @@ var DefaultLoader = class {
     this.translations = translations;
   }
   getTranslation(lang) {
-    return (0, import_rxjs.of)(this.translations.get(lang) || {});
+    return (0, import_rxjs2.of)(this.translations.get(lang) || {});
   }
 };
 var TRANSLOCO_LOADER = new InjectionToken(typeof ngDevMode !== "undefined" && ngDevMode ? "TRANSLOCO_LOADER" : "");
@@ -464,7 +576,7 @@ function getFallbacksLoaders({
       inlineLoader,
       data
     });
-    return (0, import_rxjs.from)(loader).pipe((0, import_rxjs.map)((translation) => ({
+    return (0, import_rxjs2.from)(loader).pipe((0, import_rxjs2.map)((translation) => ({
       translation,
       lang: path2
     })));
@@ -579,7 +691,7 @@ var TranslocoService = class _TranslocoService {
   isResolvedMissingOnce = false;
   lang;
   failedLangs = /* @__PURE__ */ new Set();
-  events = new import_rxjs.Subject();
+  events = new import_rxjs2.Subject();
   events$ = this.events.asObservable();
   config;
   /**
@@ -608,7 +720,7 @@ var TranslocoService = class _TranslocoService {
     this.setAvailableLangs(this.config.availableLangs || []);
     this.setFallbackLangForMissingTranslation(this.config);
     this.setDefaultLang(this.config.defaultLang);
-    this.lang = new import_rxjs.BehaviorSubject(this.getDefaultLang());
+    this.lang = new import_rxjs2.BehaviorSubject(this.getDefaultLang());
     this.langChanges$ = this.lang.asObservable();
     this.activeLang = toSignal(this.lang, {
       requireSync: true
@@ -658,7 +770,7 @@ var TranslocoService = class _TranslocoService {
   }
   load(path, options = {}) {
     if (this.destroyed) {
-      return import_rxjs.EMPTY;
+      return import_rxjs2.EMPTY;
     }
     const cached = this.cache.get(path);
     if (cached) {
@@ -683,28 +795,28 @@ var TranslocoService = class _TranslocoService {
       const loaders = getFallbacksLoaders(__spreadProps(__spreadValues({}, loadersOptions), {
         fallbackPath: fallback
       }));
-      loadTranslation = (0, import_rxjs.forkJoin)(loaders);
+      loadTranslation = (0, import_rxjs2.forkJoin)(loaders);
     } else {
       const loader = resolveLoader(loadersOptions);
-      loadTranslation = (0, import_rxjs.from)(loader);
+      loadTranslation = (0, import_rxjs2.from)(loader);
     }
-    const load$ = loadTranslation.pipe((0, import_rxjs.retry)(this.config.failedRetries), (0, import_rxjs.tap)((translation) => {
+    const load$ = loadTranslation.pipe((0, import_rxjs2.retry)(this.config.failedRetries), (0, import_rxjs2.tap)((translation) => {
       if (Array.isArray(translation)) {
         translation.forEach((t2) => {
           this.handleSuccess(t2.lang, t2.translation);
           if (t2.lang !== path) {
-            this.cache.set(t2.lang, (0, import_rxjs.of)({}));
+            this.cache.set(t2.lang, (0, import_rxjs2.of)({}));
           }
         });
         return;
       }
       this.handleSuccess(path, translation);
-    }), (0, import_rxjs.catchError)((error) => {
+    }), (0, import_rxjs2.catchError)((error) => {
       if (typeof ngDevMode !== "undefined" && ngDevMode) {
         console.error(`Error while trying to load "${path}"`, error);
       }
       return this.handleFailure(path, options);
-    }), (0, import_rxjs.shareReplay)(1), takeUntilDestroyed(this.destroyRef));
+    }), (0, import_rxjs2.shareReplay)(1), takeUntilDestroyed(this.destroyRef));
     this.cache.set(path, load$);
     return load$;
   }
@@ -754,9 +866,9 @@ var TranslocoService = class _TranslocoService {
    */
   selectTranslate(key, params, lang, _isObject = false) {
     let inlineLoader;
-    const load = (lang2, options) => this.load(lang2, options).pipe((0, import_rxjs.map)(() => _isObject ? this.translateObject(key, params, lang2) : this.translate(key, params, lang2)));
+    const load = (lang2, options) => this.load(lang2, options).pipe((0, import_rxjs2.map)(() => _isObject ? this.translateObject(key, params, lang2) : this.translate(key, params, lang2)));
     if (o(lang)) {
-      return this.langChanges$.pipe((0, import_rxjs.switchMap)((lang2) => load(lang2)));
+      return this.langChanges$.pipe((0, import_rxjs2.switchMap)((lang2) => load(lang2)));
     }
     lang = Array.isArray(lang) ? lang[lang.length - 1] : lang;
     if (isScopeObject(lang)) {
@@ -769,7 +881,7 @@ var TranslocoService = class _TranslocoService {
       return load(lang);
     }
     const scope = lang;
-    return this.langChanges$.pipe((0, import_rxjs.switchMap)((lang2) => load(`${scope}/${lang2}`, {
+    return this.langChanges$.pipe((0, import_rxjs2.switchMap)((lang2) => load(`${scope}/${lang2}`, {
       inlineLoader
     })));
   }
@@ -814,7 +926,7 @@ var TranslocoService = class _TranslocoService {
       return this.selectTranslate(key, params, lang, true);
     }
     const [[firstKey, firstParams], ...rest] = this.getEntries(key);
-    return this.selectTranslateObject(firstKey, firstParams, lang).pipe((0, import_rxjs.map)((value) => {
+    return this.selectTranslateObject(firstKey, firstParams, lang).pipe((0, import_rxjs2.map)((value) => {
       const translations = [value];
       for (const [_key, _params] of rest) {
         translations.push(this.translateObject(_key, _params, lang));
@@ -852,12 +964,12 @@ var TranslocoService = class _TranslocoService {
     if (lang) {
       const scopeLangSpecified = getLangFromScope(lang) !== lang;
       if (this.isLang(lang) || scopeLangSpecified) {
-        language$ = (0, import_rxjs.of)(lang);
+        language$ = (0, import_rxjs2.of)(lang);
       } else {
-        language$ = this.langChanges$.pipe((0, import_rxjs.map)((currentLang) => `${lang}/${currentLang}`));
+        language$ = this.langChanges$.pipe((0, import_rxjs2.map)((currentLang) => `${lang}/${currentLang}`));
       }
     }
-    return language$.pipe((0, import_rxjs.switchMap)((language) => this.load(language).pipe((0, import_rxjs.map)(() => this.getTranslation(language)))));
+    return language$.pipe((0, import_rxjs2.switchMap)((language) => this.load(language).pipe((0, import_rxjs2.map)(() => this.getTranslation(language)))));
   }
   /**
    * Sets or merge a given translation object to current lang
@@ -961,7 +1073,7 @@ var TranslocoService = class _TranslocoService {
   _loadDependencies(path, inlineLoader) {
     const mainLang = getLangFromScope(path);
     if (this._isLangScoped(path) && !this.isLoadedTranslation(mainLang)) {
-      return (0, import_rxjs.combineLatest)([this.load(mainLang), this.load(path, {
+      return (0, import_rxjs2.combineLatest)([this.load(mainLang), this.load(path, {
         inlineLoader
       })]);
     }
@@ -1036,7 +1148,7 @@ var TranslocoService = class _TranslocoService {
     this.failedLangs.add(lang);
     if (this.cache.has(nextLang)) {
       this.handleSuccess(nextLang, this.getTranslation(nextLang));
-      return import_rxjs.EMPTY;
+      return import_rxjs2.EMPTY;
     }
     const isFallbackLang = nextLang === splitted[splitted.length - 1];
     if (!nextLang || isFallbackLang) {
@@ -1232,7 +1344,7 @@ function shouldListenToLangChanges(service2, lang) {
   return false;
 }
 function listenOrNotOperator(listenToLangChange) {
-  return listenToLangChange ? (source) => source : (0, import_rxjs.take)(1);
+  return listenToLangChange ? (source) => source : (0, import_rxjs2.take)(1);
 }
 var LangResolver = class {
   initialized = false;
@@ -1356,13 +1468,13 @@ var TranslocoDirective = class _TranslocoDirective {
   }
   ngOnInit() {
     const listenToLangChange = shouldListenToLangChanges(this.service, this.providerLang || this.inlineLang);
-    this.service.langChanges$.pipe((0, import_rxjs.switchMap)((activeLang) => {
+    this.service.langChanges$.pipe((0, import_rxjs2.switchMap)((activeLang) => {
       const lang = this.langResolver.resolve({
         inline: this.inlineLang,
         provider: this.providerLang,
         active: activeLang
       });
-      return Array.isArray(this.providerScope) ? (0, import_rxjs.forkJoin)(this.providerScope.map((providerScope) => this.resolveScope(lang, providerScope))) : this.resolveScope(lang, this.providerScope);
+      return Array.isArray(this.providerScope) ? (0, import_rxjs2.forkJoin)(this.providerScope.map((providerScope) => this.resolveScope(lang, providerScope))) : this.resolveScope(lang, this.providerScope);
     }), listenOrNotOperator(listenToLangChange), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.currentLang = this.langResolver.resolveLangBasedOnScope(this.path);
       this.strategy === "attribute" ? this.attributeStrategy() : this.structuralStrategy(this.currentLang, this.prefix || this.inlineRead);
@@ -1516,13 +1628,13 @@ var TranslocoPipe = class _TranslocoPipe {
     this.lastKey = keyName;
     this.subscription?.unsubscribe();
     const listenToLangChange = shouldListenToLangChanges(this.service, this.providerLang || inlineLang);
-    this.subscription = this.service.langChanges$.pipe((0, import_rxjs.switchMap)((activeLang) => {
+    this.subscription = this.service.langChanges$.pipe((0, import_rxjs2.switchMap)((activeLang) => {
       const lang = this.langResolver.resolve({
         inline: inlineLang,
         provider: this.providerLang,
         active: activeLang
       });
-      return Array.isArray(this.providerScope) ? (0, import_rxjs.forkJoin)(this.providerScope.map((providerScope) => this.resolveScope(lang, providerScope))) : this.resolveScope(lang, this.providerScope);
+      return Array.isArray(this.providerScope) ? (0, import_rxjs2.forkJoin)(this.providerScope.map((providerScope) => this.resolveScope(lang, providerScope))) : this.resolveScope(lang, this.providerScope);
     }), listenOrNotOperator(listenToLangChange)).subscribe(() => this.updateValue(key, params));
     return this.lastValue;
   }
@@ -1679,7 +1791,7 @@ var TestingLoader = class _TestingLoader {
     this.langs = langs;
   }
   getTranslation(lang) {
-    return (0, import_rxjs.of)(this.langs[lang]);
+    return (0, import_rxjs2.of)(this.langs[lang]);
   }
   static ɵfac = function TestingLoader_Factory(__ngFactoryType__) {
     return new (__ngFactoryType__ || _TestingLoader)(ɵɵinject(TRANSLOCO_TEST_LANGS));
@@ -1758,7 +1870,7 @@ function translateSignal(key, params, lang, injector) {
   const result = runInInjectionContext(injector, () => {
     const service2 = inject(TranslocoService);
     const scope = resolveScope(lang);
-    return computerKeysAndParams(key, params).pipe((0, import_rxjs.switchMap)((dynamic) => service2.selectTranslate(dynamic.key, dynamic.params, scope)));
+    return computerKeysAndParams(key, params).pipe((0, import_rxjs2.switchMap)((dynamic) => service2.selectTranslate(dynamic.key, dynamic.params, scope)));
   });
   return toSignal(result, {
     initialValue: Array.isArray(key) ? [""] : "",
@@ -1773,7 +1885,7 @@ function translateObjectSignal(key, params, lang, injector) {
   const result = runInInjectionContext(injector, () => {
     const service2 = inject(TranslocoService);
     const scope = resolveScope(lang);
-    return computerKeysAndParams(key, params).pipe((0, import_rxjs.switchMap)((dynamic) => service2.selectTranslateObject(dynamic.key, dynamic.params, scope)));
+    return computerKeysAndParams(key, params).pipe((0, import_rxjs2.switchMap)((dynamic) => service2.selectTranslateObject(dynamic.key, dynamic.params, scope)));
   });
   return toSignal(result, {
     initialValue: Array.isArray(key) ? [] : {},
@@ -1805,7 +1917,7 @@ function isSignalParams(params) {
 }
 function computerKeysAndParams(key, params) {
   if (!isSignalKey(key) && !isSignalParams(params)) {
-    return (0, import_rxjs.of)({
+    return (0, import_rxjs2.of)({
       key,
       params
     });

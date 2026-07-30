@@ -1,4 +1,4 @@
-import {Component, computed, inject, signal, Signal} from "@angular/core";
+import {Component, computed, effect, inject, input, signal, Signal} from "@angular/core";
 import {MatSidenavModule} from "@angular/material/sidenav";
 import {RouterLink, RouterModule} from "@angular/router";
 import {MatToolbarModule} from "@angular/material/toolbar";
@@ -15,9 +15,10 @@ import {MatMenu, MatMenuModule, MatMenuTrigger} from "@angular/material/menu";
 import {LanguageService} from "../../services/language-service";
 import {APP_LANGS, AppLang, isAppLang} from "../../utils/constants/i18n";
 import {MatProgressBarModule} from "@angular/material/progress-bar";
-import {ProgressService} from "../../services/progress-service";
+import {ProgressService, ProgressState} from "../../services/progress-service";
 import {AuthService} from "../../services/auth-service";
 import {StandardProgressBar} from "../standard-progress-bar/standard-progress-bar";
+import {REQUIRED} from "@angular/forms/signals";
 
 @Component({
   selector: "app-nav-bar",
@@ -26,16 +27,14 @@ import {StandardProgressBar} from "../standard-progress-bar/standard-progress-ba
   styleUrl: "./nav-bar.scss",
 })
 export class NavBar {
-  private readonly bp = inject(BreakpointObserver);
   private readonly langService = inject(LanguageService);
-  public readonly progressState = inject(ProgressService).State;
 
-  public isCompact = toSignal(
-      this.bp.observe('(max-width: 1024px)').pipe(map(s => s.matches)),
-      { initialValue: false }
-  );
+  public ProgressState = input<ProgressState>('init')
+  public readonly AuthorState = inject(AuthService).AuthorState;
+
   public supportedLangs: LangDefinition[] = this.langService.supportedLangs;
   public isActing = false;
+
 
 
   public isOpen = signal(false);

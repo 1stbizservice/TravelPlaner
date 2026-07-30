@@ -11,7 +11,7 @@ import {FreezePane} from "./components/freeze-pane/freeze-pane";
 import {sign} from "node:crypto";
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, MatToolbar, MatButton, MatIconButton, RouterLink, MatIcon, RouterLinkActive, MatSidenav, MatSidenavContainer, MatSidenavContent, NavBar, FreezePane],
+  imports: [RouterOutlet, FreezePane, NavBar],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
@@ -19,8 +19,9 @@ export class App {
   private readonly _router = inject(Router);
   private readonly _progressService = inject(ProgressService);
   private readonly _authService =inject(AuthService);
-  public showFreezePane = signal(false);
-  public FreezePaneState: 'success' | 'running' = 'running';
+  protected readonly FreezeMessage = this._progressService.FreezeMessage;
+  public readonly ProgressState = this._progressService.State;
+
   private readonly  AuthState = this._authService.AuthenState;
 
   constructor() {
@@ -43,12 +44,16 @@ export class App {
     });
 
     effect(() => {
-      this.showFreezePane.set(true);
-      console.log(this.AuthState());
-      if (this.AuthState() == 'running') this.FreezePaneState = 'running';
-      else {
-        this.FreezePaneState = 'success';
-        this.showFreezePane.set(false);
+      const source = this.AuthState();
+      switch (source) {
+        case 'running':
+          this._progressService.start();
+          break;
+        case 'complete':
+          this._progressService.stop(false);
+          break;
+        default:
+          break;
       }
 
     });
