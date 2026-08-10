@@ -17,17 +17,17 @@
             }
         </mat-menu>
         @if(AuthorState() == 'empty') {
-            <button matButton="outlined" class="nav-auth" routerLinkActive="menu-item-active" routerLink="/login">
+            <button matButton="outlined" class="nav-auth" routerLinkActive="menu-item-active" routerLink="/auth">
                 <mat-icon>login</mat-icon>{{t('sign-in')}}
             </button>
         }
         @if(AuthorState() != 'empty') {
             <button matButton="outlined" class="nav-auth" routerLinkActive="menu-item-active" routerLink="/logout">
-                <mat-icon>login</mat-icon>{{t('sign-out')}}
+                <mat-icon>logout</mat-icon>{{t('sign-out')}}
             </button>
         }
        @if(AuthorState() == 'activated') {
-           <button matButton="filled" class="nav-auth" routerLinkActive="menu-item-active" >
+           <button matButton="filled" class="nav-auth" routerLinkActive="menu-item-active" routerLink="/manage-trips">
                <mat-icon>luggage</mat-icon>{{t('manage-trips')}}
            </button>
        }
@@ -41,11 +41,11 @@
 </ng-template>
 
 <mat-sidenav-container >
-        <mat-sidenav  [opened]="isOpen()"  mode="over"  (click)="toggleSideNav()">
+        <mat-sidenav  mode="over" >
             <mat-toolbar class="side-nav">
                 <div class="side-nav-header">
                     <ng-container *ngTemplateOutlet="brandBtn" ></ng-container>
-                    <button matIconButton aria-label="Close menu">
+                    <button matIconButton  (click)="toggleSideNav()">
                         <mat-icon>close</mat-icon>
                     </button>
                 </div>
@@ -61,7 +61,9 @@
     <mat-sidenav-content>
         <div class="nav-header">
             <mat-toolbar class="nav" >
-                <mat-icon class="sidenav-menu" (click)="toggleSideNav()">menu</mat-icon>
+                <button matIconButton class="sidenav-menu" (click)="toggleSideNav()">
+                    <mat-icon >menu</mat-icon>
+                </button>
                 <ng-container *ngTemplateOutlet="brandBtn" ></ng-container>
                     <span class="nav-links">
                      <ng-container *ngTemplateOutlet="navOptions" ></ng-container>

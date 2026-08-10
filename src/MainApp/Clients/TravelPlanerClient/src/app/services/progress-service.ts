@@ -18,11 +18,11 @@ export class ProgressService {
         this._inFlight++;
         this._state.set('running');
     }
-    public stop(error:boolean) {
+    public stop(error:boolean = false) {
         this._inFlight = Math.max(0, this._inFlight-1);
         if (error && this._inFlight == 0) {
             this._state.set('error');
-            this.scheduleHide(2000);
+            this.scheduleHide(1000);
         }
         if (!error && this._inFlight ==0) {
             this._state.set('success');

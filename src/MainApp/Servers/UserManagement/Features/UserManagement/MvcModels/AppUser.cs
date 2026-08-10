@@ -1,0 +1,36 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Tp.Contracts;
+using Tp.EF.AuditingConfig;
+
+namespace UserManagement.Models.App;
+
+public class AppUser : IdentityUser<int>, IAuditable
+{
+    public DateTime CreatedAt {get;set;}
+    public int CreatedBy {get;set;}
+    public DateTime ModifiedAt {get;set;}
+    public int ModifiedBy {get;set;}
+    public string DisplayName {get;set;} = string.Empty;
+    public AppUserStatus Status {get;set;}
+    public UserTier Tier {get;set;}
+    public DateTime? RevokedAt {get;set;}
+
+    public AppUser Update(string? DisplayName = null, UserTier? Tier = null, AppUserStatus? Status = null)
+    {
+        this.DisplayName = DisplayName ?? this.DisplayName;
+        this.Tier = Tier ?? this.Tier;
+        this.Status = Status ?? this.Status;
+        return this;
+    }
+}
+
+
+public class AppUserEntityConfig : IEntityTypeConfiguration<AppUser>
+{
+    public void Configure(EntityTypeBuilder<AppUser> builder)
+    {
+        builder.Property(x=>x.Status).HasDefaultValue(AppUserStatus.PENDING);
+    }
+}

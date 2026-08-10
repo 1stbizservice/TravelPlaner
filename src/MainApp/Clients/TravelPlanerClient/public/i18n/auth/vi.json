@@ -1,0 +1,50 @@
+{
+  "login": {
+    "title": "Chào mừng trở lại", "subtitle": "Đăng nhập để tiếp tục lên kế hoạch cùng nhóm của bạn.", "submit": "Đăng nhập", "switchPrompt": "Chưa có tài khoản TravelPlaner?", "switchAction": "Đăng ký",
+    "name": "Đăng nhập",
+    "onProcess": "Đang đăng nhập..."
+
+  },
+  "register": {
+    "title": "Tạo tài khoản của bạn", "subtitle": "Bắt đầu lên kế hoạch chuyến đi cùng bạn bè.", "submit": "Tạo tài khoản", "switchPrompt": "Đã có tài khoản?", "switchAction": "Đăng nhập",
+    "name": "Đăng ký"
+  },
+  "forgot": {
+    "title": "Đặt lại mật khẩu", "subtitle": "Nhập email của bạn, chúng tôi sẽ gửi liên kết đặt lại mật khẩu.", "submit": "Gửi liên kết đặt lại", "switchPrompt": "Đã nhớ ra mật khẩu?", "switchAction": "Quay lại đăng nhập",
+    "name": "Quên mật khẩu"
+  },
+
+  "emailLabel": "Email",
+  "passwordLabel": "Mật khẩu",
+  "displayNameLabel": "Tên hiển thị",
+  "confirmPasswordLabel": "Xác nhận mật khẩu",
+  "passwordHint": "Dùng 8 ký tự trở lên, có số và ký tự đặc biệt.",
+  "togglePassword": "Ẩn/hiện mật khẩu",
+  "toggleConfirmPassword": "Ẩn/hiện xác nhận mật khẩu",
+  "forgotLink": "Quên mật khẩu?",
+  "socialDivider": "hoặc tiếp tục với",
+  "continueGoogle": "Google",
+  "continueApple": "Apple",
+  "emailInvalid": "Email không hợp lệ",
+  "emailExisted": "Email đã tồn tại",
+  "emailRequired": "Vui lòng nhập email",
+  "passwordInvalid": "Mật khẩu không hợp lệ",
+  "passwordNotMatch": "Mật khẩu không trùng khớp",
+  "rememberMe": "Ghi nhớ đăng nhập",
+  "invalidCredential": "Tài khoản đăng nhập không đúng",
+  "logout": {
+    "onProcess": "Đang đăng xuất..."
+  },
+  "unauthorized": {
+    "code": "Lỗi 401",
+    "title": "Truy cập bị từ chối",
+    "message": "Bạn không có quyền truy cập trang này.",
+    "button": "Về trang chủ"
+  },
+  "agreeTerm": {
+    "line1": "Tôi đồng ý với ",
+    "line2": "Điều khoản & điều kiện",
+    "line3": "  và chính sách bảo mật"
+  }
+
+}

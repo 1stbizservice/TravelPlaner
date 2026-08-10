@@ -14,9 +14,13 @@ import { TranslocoHttpLoader } from "./transloco-loader";
 import {provideTransloco, provideTranslocoScope} from "@jsverse/transloco";
 import {APP_LANG_DEFS, DEFAULT_LANG} from "./utils/constants/i18n";
 import {LanguageService} from "./services/language-service";
-import {catchError, finalize, firstValueFrom, throwError} from "rxjs";
+import {catchError, finalize, firstValueFrom, mergeMap, of, switchMap, throwError} from "rxjs";
 import {ProgressService} from "./services/progress-service";
 import {progressInterceptor} from "./interceptors/progress-interceptor";
+import {MAT_FORM_FIELD_DEFAULT_OPTIONS} from "@angular/material/form-field";
+import {authInterceptorInterceptor} from "./interceptors/auth-interceptor-interceptor";
+import {AuthService} from "./services/auth-service";
+import {PasswordPolicyService} from "./services/password-policy-service";
 
 export const MY_DATE_FORMATS = {
   parse: {
@@ -33,12 +37,12 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    provideClientHydration(),
     provideMomentDateAdapter(MY_DATE_FORMATS),
     UserClient,
-    { provide: API_BASE_URL, useValue: "https://localhost:8051" },
-    provideHttpClient(withInterceptors([progressInterceptor])),
-    provideTranslocoScope('common', 'landing', 'start-group'),
+    { provide: API_BASE_URL, useValue: "" },
+    { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { appearance: 'outline', floatLabel: 'always',subscriptSizing: 'dynamic'}},
+    provideHttpClient(withInterceptors([progressInterceptor, authInterceptorInterceptor])),
+    provideTranslocoScope('common', 'landing', 'start-group', 'auth'),
     provideTransloco({
       config: {
 
@@ -57,8 +61,12 @@ export const appConfig: ApplicationConfig = {
       loader: TranslocoHttpLoader,
     }),
     provideAppInitializer(()=> {
-      const langService = inject(LanguageService);
-      return firstValueFrom(langService.resolveInitial());
+      const _langService = inject(LanguageService);
+      const _authService = inject(AuthService);
+      const _passwordPolicyService = inject(PasswordPolicyService);
+
+      return firstValueFrom(
+          _langService.resolveInitial().pipe(catchError(()=> of(null))));
     })
   ],
 };

@@ -1,0 +1,90 @@
+/* Auth card shell — header/switch/submit chrome owned here; the form fields are projected via ng-content.
+   Tokens from tokens.css (--space-*, --tp-radius-*, --color-*, --text-*, --tracking-*, --gradient-*, --glass-*). */
+:host { --ac-max-width: 520px; display: block; }
+
+.auth-wrap {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2xl) var(--space-lg);
+  background: var(--gradient-aurora);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: var(--ac-max-width);
+  box-sizing: border-box;
+  padding: var(--space-xl);
+  border-radius: var(--tp-radius-lg);
+  box-shadow: var(--shadow-lg), var(--shadow-inner-glass);
+}
+
+/* Mode switch — Material button-toggle restyled as the DS pill switcher.
+   Sizing/color rules for .mode-switch and its Material internals live in theme.scss
+   (global stylesheet, no ::ng-deep needed there) so it also hugs its content like the DS Tabs. */
+.mode-switch {
+  margin-bottom: var(--space-lg);
+  background: var(--color-muted);
+  border: none;
+  border-radius: var(--tp-radius-pill);
+  padding: 4px;
+}
+
+.auth-heading {
+  margin: 0 0 6px;
+  font-size: var(--text-2xl, 1.5rem);
+  font-weight: 800;
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-foreground);
+}
+.auth-subtext {
+  margin: 0 0 var(--space-lg);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-muted-foreground);
+}
+
+.auth-switch-text {
+  margin-top: var(--space-lg);
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}
+.auth-switch-text .link-btn { margin-left: 4px; }
+
+/* Social login */
+.social-block { margin-top: var(--space-lg); }
+.divider { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-md); }
+.divider span { flex: 1; height: 1px; background: var(--color-border); }
+.divider em { font-style: normal; font-size: var(--text-xs, .75rem); color: var(--color-muted-foreground); }
+.social-row { display: flex; gap: var(--space-sm); }
+/* DS neutral outline (not the primary "outlined" button variant): flat border, dark-foreground label. */
+.social-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  border-width: 1px !important;
+  border-color: var(--color-border) !important;
+  color: var(--color-foreground) !important;
+  font-weight: 500 !important;
+}
+/* matButton wraps projected content (icon + text) in a block-level .mdc-button__label;
+   without this it stacks the icon above the text instead of laying them out side by side. */
+:host ::ng-deep .social-btn .mdc-button__label {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+}
+.social-btn img { display: block; }
+
+@media (max-width: 520px) {
+  .auth-wrap { padding: var(--space-lg) var(--space-md); }
+  .auth-card { padding: var(--space-lg); }
+}

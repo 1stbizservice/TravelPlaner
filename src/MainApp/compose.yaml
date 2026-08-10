@@ -1,0 +1,91 @@
+name: travelplanner
+services:
+  user-db:
+    container_name: tp-user-db
+    image: postgres:latest
+    ports:
+      - "5435:5432"
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: 22222222
+      POSTGRES_DB: travelplanerdev
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./Servers/UserManagement/db/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      [tpdevnet]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U api -d travelplanerdev"]
+      interval: 2s
+      timeout: 3s
+      retries: 5
+
+
+  api:
+    container_name: tp-user
+    build:
+      context: ./Servers
+      dockerfile: UserManagement/Dockerfile.Dev
+    entrypoint: []
+    working_dir: /src/UserManagement
+
+    command: ["dotnet", "watch", "run", "--no-launch-profile", "--urls", "https://0.0.0.0:8051;http://0.0.0.0:8050"]
+    volumes:
+      - ./Servers:/src
+      - /src/UserManagement/bin
+      - /src/UserManagement/obj
+      - /src/UserManagement/Tmp
+      - nuget-cache:/tmp/nuget
+      - ./Servers/certs:/https:ro
+    environment:
+      DOTNET_USE_POLLING_FILE_WATCHER: "1"
+      NUGET_PACKAGEs: /tmp/nuget
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Npgsql: "Host=user-db;Port=5432;Database=travelplanerdev;Username=api;Password=33333333"
+      ASPNETCORE_Kestrel__Certificates__Default__Path: /https/travelplanerapp.pfx
+      ASPNETCORE_Kestrel__Certificates__Default__Password: tpdev@22222222
+
+    ports:
+      - "8050:8050"
+      - "8051:8051"
+    depends_on:
+      user-db:
+        condition: service_healthy
+    networks:
+      [tpdevnet]
+    stdin_open: true
+    tty: true
+
+  client:
+    container_name: tp-client
+    build:
+      context: ./Clients/TravelPlanerClient
+      dockerfile: Dockerfile.Dev
+    ports:
+      - "4200:4200"
+    volumes:
+      - ./Clients/TravelPlanerClient:/app
+      - /app/node_modules
+      - /app/design-system
+      - /app/.claude
+    command: sh -c "npm ci && npm start -- --host 0.0.0.0 --poll 2000"
+    networks:
+      [tpdevnet]
+
+  mail:
+    container_name: tp-mail
+    image: axllent/mailpit:edge
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    networks:
+      [tpdevnet]
+
+
+networks:
+  tpdevnet:
+volumes:
+  pgdata:
+  nuget-cache:
+
+

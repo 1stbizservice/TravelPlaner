@@ -6,8 +6,8 @@
     </header>
 
     <div class="stepper-card glass-strong">
-        <mat-stepper linear="true" #stepper>
-            @if (AuthorState() == 'empty') {
+        <mat-stepper linear="true" #stepper ngSkipHydration>
+
                 <mat-step [stepControl]="startGroupMainForm.controls.organizer" label="Organizer">
                     <app-register-organizer [formControl]="startGroupMainForm.controls.organizer"  ></app-register-organizer>
                     <div class="step-actions">
@@ -18,8 +18,9 @@
                         >Continue</button>
                     </span>
                     </div>
+
                 </mat-step>
-            }
+
 
 
             <mat-step label="Members" [optional]="true">

@@ -1,0 +1,46 @@
+
+<ng-container *transloco="let t; prefix 'auth'" [formGroup]="MainFG" (blur)="onTouched()"  >
+    @if (ErrorMessage()) {
+        <app-alert-bar [message]="ErrorMessage()" type="error"></app-alert-bar>
+    }
+    <mat-form-field >
+        <mat-label>{{t('displayNameLabel')}}</mat-label>
+        <input matInput [formControl]="MainFG.controls.displayName" autocomplete="name">
+    </mat-form-field>
+    <mat-form-field >
+        <mat-label>{{t('emailLabel')}}</mat-label>
+        <mat-icon matPrefix>mail</mat-icon>
+        <input matInput required [formControl]="MainFG.controls.email" type="email" autocomplete="email" placeholder="you@example.com">
+        @if(MainFG.controls.email.hasError('email')) {
+            <mat-error>{{t('emailInvalid')}}</mat-error>
+        }
+        @if(MainFG.controls.email.hasError('existed')) {
+            <mat-error>{{t('emailExisted')}}</mat-error>
+        }
+        @if(MainFG.controls.email.hasError('required')) {
+            <mat-error>{{t('emailRequired')}}</mat-error>
+        }
+    </mat-form-field>
+    <mat-form-field >
+        <mat-label>{{t('passwordLabel')}}</mat-label>
+        <input matInput [formControl]="MainFG.controls.password" type="password" autocomplete="new-password" >
+        <mat-icon matPrefix>lock</mat-icon>
+        <mat-hint align="end">{{passwordHint() }}</mat-hint>
+        @if(MainFG.controls.password.errors) {
+            <mat-error align="end">{{passwordHint()}}</mat-error>
+        }
+    </mat-form-field>
+    <mat-form-field >
+        <mat-label>{{t('confirmPasswordLabel')}}</mat-label>
+        <mat-icon matPrefix>lock</mat-icon>
+        <input matInput [formControl]="MainFG.controls.rePassword" type="password" autocomplete="new-password">
+        @if(MainFG.controls.rePassword.errors) {
+            <mat-error>{{t('passwordNotMatch')}}</mat-error>
+        }
+    </mat-form-field>
+    <mat-checkbox formControlName="agreeTerms" class="terms-check">
+        {{t('agreeTerm.line1')}}<a href="assets/pdfs/terms-and-conditions.pdf" target="_blank" rel="noopener"> {{t('agreeTerm.line2')}}</a> {{t('agreeTerm.line3')}}
+    </mat-checkbox>
+    <button matButton="filled" type="submit" class="submit-btn" [disabled]="MainFG.invalid" (click)="submit()">{{t('register.submit') }}</button>
+
+</ng-container>

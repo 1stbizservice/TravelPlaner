@@ -6,8 +6,7 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test",
-    "serve:ssr:travelplanerclient": "node dist/travelplanerclient/server/server.mjs"
+    "test": "ng test"
   },
   "private": true,
   "packageManager": "npm@11.13.0",
@@ -22,10 +21,9 @@
     "@angular/platform-browser": "^22.0.0",
     "@angular/platform-server": "^22.0.0",
     "@angular/router": "^22.0.0",
-    "@angular/ssr": "^22.0.0",
     "@jsverse/transloco": "^8.4.0",
-    "express": "^5.1.0",
     "jwt-decode": "^4.0.0",
+    "ngx-cookie-service": "^22.0.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

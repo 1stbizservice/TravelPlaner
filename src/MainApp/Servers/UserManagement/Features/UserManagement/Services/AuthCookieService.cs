@@ -1,0 +1,81 @@
+using Tp.AuthenScheme;
+using Tp.AuthenScheme.Services;
+
+namespace Tp.UserManagement.Services;
+
+public class CookieTokenProvider : IAccessTokenProvider
+{
+    public string? Resolve(HttpContext context)
+    {
+
+        return context.Request.Cookies.TryGetValue(CookieConstants.ACCESS_TOKEN_KEY, out string? token) ? token : "";
+    }
+}
+public class AuthCookieService(IHttpContextAccessor http)
+{
+
+    private readonly IHttpContextAccessor _http = http;
+
+    private HttpContext Ctx =>
+        _http.HttpContext ?? throw new InvalidOperationException("No active HttpContext.");
+
+    public void ClearAllCookies(DateTime? expiredTime)
+    {
+        var refreshCookieOptions = CookieConstants.RefreshCookieOptions;
+        refreshCookieOptions.Expires = expiredTime;
+        Ctx.Response.Cookies.Delete(CookieConstants.ACCESS_TOKEN_KEY, CookieConstants.AccessCookieOptions);
+        Ctx.Response.Cookies.Delete(CookieConstants.REFRESH_TOKEN_KEY, refreshCookieOptions);    }
+    public void SetTokenPair(string Access,string Refresh, string DeviceID, DateTime? PersistentTime)
+    {
+        SetRefreshTokenCookie(Refresh, DeviceID, PersistentTime);
+        SetAccessTokenCookie(Access);
+    }
+
+    private void SetRefreshTokenCookie(string token, string deviceId, DateTime? expiredTime)
+    {
+        var cookieOptions = CookieConstants.RefreshCookieOptions;
+        cookieOptions.Expires = expiredTime;
+        Ctx.Response.Cookies.Append(CookieConstants.REFRESH_TOKEN_KEY, token, cookieOptions);
+    }
+    private void SetAccessTokenCookie(string token)
+    {
+        Ctx.Response.Cookies.Append(CookieConstants.ACCESS_TOKEN_KEY, token, CookieConstants.AccessCookieOptions);
+    }
+
+
+    public string GetRefreshTokenFromCookie()
+    {
+        return GetStringFromCookie(CookieConstants.REFRESH_TOKEN_KEY);
+    }
+
+
+    private string GetStringFromCookie(string key)
+    {
+        return Ctx.Request.Cookies.TryGetValue(key, out var value) ? value : "";
+    }
+}
+
+
+
+public static class CookieConstants
+{
+    public const string REFRESH_TOKEN_KEY = "refresh_token";
+    public const string ACCESS_TOKEN_KEY = "access_token";
+    public const string REFRESH_TOKEN_PATH = "/api/User/Refresh";
+    public const string API_PATH = "/api/User";
+
+    public static readonly CookieOptions AccessCookieOptions = new()
+    {
+        HttpOnly=true,
+        Secure=true,
+        SameSite=SameSiteMode.Strict,
+        Path=API_PATH
+    };
+    public static readonly CookieOptions RefreshCookieOptions = new()
+    {
+        HttpOnly=true,
+        Secure=true,
+        SameSite=SameSiteMode.Strict,
+        Path=REFRESH_TOKEN_PATH
+    };
+}

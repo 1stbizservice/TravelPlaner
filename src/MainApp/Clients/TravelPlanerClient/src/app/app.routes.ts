@@ -1,22 +1,56 @@
-import {ResolveFn, Router, Routes} from '@angular/router';
+import {CanMatchFn, ResolveFn, Router, Routes} from '@angular/router';
 import {Landing} from "./pages/landing/landing";
 import {StartGroup} from "./pages/start-group/start-group.component";
 import {inject} from "@angular/core";
 import {PasswordPolicyService} from "./services/password-policy-service";
-import {StringPolicyResult} from "./api/generated-client";
+import {StringPoliciesDto} from "./api/generated-client";
 import {AuthService} from "./services/auth-service";
-import {Login} from "./pages/login/login/login";
+import {Login} from "./pages/forms/login/login";
+import {Auth} from "./pages/auth/auth";
+import {ProgressService} from "./services/progress-service";
+import {translate} from "@jsverse/transloco";
+import {finalize, map} from "rxjs";
+import {UserService} from "./services/user-service";
+
+export const AuthGuard: CanMatchFn = (route, state, currentSnapshot) => {
+    console.log('running auth guard');
+    const _authService = inject(AuthService);
+    const _router = inject(Router);
+    return _authService.Authenticate().pipe(map((value)=> {
+        console.log(value);
+        return value ? true : _router.parseUrl('/');
+    }))
+
+}
 
 export const routes: Routes = [
     { path: '', component: Landing },
-    { path: 'start-group', component: StartGroup, resolve: { _: () => inject(PasswordPolicyService).load()}},
-    { path: 'logout', canActivate: [() => {
-            inject(AuthService).Logout();
-            return inject(Router).parseUrl('/');   // UrlTree = redirect
+    {path: 'unauthorized',loadComponent: () => import('./pages/unauthorized/unauthorized').then(m=>m.Unauthorized)},
+    { path: 'start-group', component: StartGroup},
+    { path: 'logout', canMatch: [() => {
+            const authService = inject(AuthService);
+            const router =  inject(Router);
+            const _progressService = inject(ProgressService);
+            _progressService.setFreezeMessage(translate('auth.logout.onProcess'));
+            _progressService.start();
+            inject(AuthService).Logout()
+
+            .subscribe({
+                complete: ()=>{
+                    _progressService.stop();
+                    router.navigateByUrl('/').then()
+                }
+            });
+            return  true;  // UrlTree = redirect
         }], children: []},
-    { path: 'login', component: Login, canActivate: [(route, state) => {
-        const authService = inject(AuthService);
-        return authService.AuthorState() == 'empty';
-        }]}
+    {
+        path: 'auth', component: Auth
+
+    },
+    {
+        path: 'manage-trips', loadComponent: ()=> import('./pages/manage-trips/manage-trips').then(x=> x.ManageTrips),
+        canMatch: [AuthGuard],
+
+    }
 ];
 

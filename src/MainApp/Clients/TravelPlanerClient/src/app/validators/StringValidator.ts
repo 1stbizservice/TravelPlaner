@@ -1,7 +1,7 @@
 import {AbstractControl, ValidationErrors, ValidatorFn, Validators} from "@angular/forms";
-import {StringPolicyResult} from "../api/generated-client";
+import {StringPoliciesDto} from "../api/generated-client";
 
-export function StringValidator(policy: StringPolicyResult): ValidatorFn[] {
+export function StringValidator(policy: StringPoliciesDto): ValidatorFn[] {
     const validators : ValidatorFn[] = [];
     if (policy.minLength > 0) validators.push(Validators.minLength(policy.minLength));
     if (policy.maxLength > 0) validators.push(Validators.maxLength(policy.maxLength));

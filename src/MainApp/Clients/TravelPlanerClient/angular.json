@@ -35,22 +35,19 @@
               "src/styles/utilities.css",
               "src/styles.css"
             ],
-            "server": "src/main.server.ts",
-            "outputMode": "server",
+
             "security": {
               "allowedHosts": []
-            },
-            "ssr": {
-              "entry": "src/server.ts"
             }
+
           },
           "configurations": {
             "production": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+                   "maximumWarning": "1.5mb",
+                   "maximumError": "2mb"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -71,8 +68,12 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-              "allowedHosts": ["localhost"]
-            },
+              "allowedHosts": ["localhost"],
+              "proxyConfig": "proxy.conf.json",
+              "ssl": true,
+              "sslCert": "ssl/localhost+2.pem",
+              "sslKey": "ssl/localhost+2-key.pem"
+          },
           "configurations": {
             "production": {
               "buildTarget": "travelplanerclient:build:production"

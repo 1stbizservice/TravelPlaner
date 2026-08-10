@@ -27,7 +27,7 @@ namespace AuthService.Data
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
         {
                 configurationBuilder.Properties<DateTime>().HaveConversion<DateTimeToUTCConverter>();
-
+        
         }
 
         public class DateTimeToUTCConverter : ValueConverter<DateTime, DateTime>

@@ -18,7 +18,7 @@
 }
 .nav-lang:hover { background: rgba(255,255,255,.22); }
 .nav-lang .caret { font-size: 18px; width: 18px; height: 18px; opacity: .8; margin-left: -2px; }
-.nav-auth { border-radius: var(--tp-radius-pill) !important; padding-inline: 18px !important; font-weight: 600; }
+.nav-auth { border-radius: var(--tp-radius-pill) !important; padding-inline: 22px !important; font-weight: 600; }
 .nav-auth[matButton="outlined"] {
   color: #fff !important;
   --mat-outlined-button-outline-color: rgba(255,255,255,.6);
@@ -85,14 +85,15 @@ mat-sidenav {
   color: var(--color-primary) !important;
   --mat-outlined-button-outline-color: var(--color-border-strong);
 }
-.sidenav-menu {display: none;}
+
 
 @media (min-width: 1024px) {
   mat-sidenav {display: none}
+  .sidenav-menu {display: none}
 }
 
 @media (max-width: 1024px) {
   .nav-links, .nav-actions { display: none; }
-  .sidenav-menu { display: inline-flex; }
+  .sidenav-menu { display: inline-flex; color: var(--color-on-primary)}
 
 }

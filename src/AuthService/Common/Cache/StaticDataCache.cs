@@ -1,40 +1,41 @@
-
-
-
 using System.Collections.Concurrent;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
-using Serilog;
 
 namespace AuthService.Common.Cache;
-
 public class StaticDataCache<TKey, TValue> : IStaticDataCache<TKey, TValue>, IDisposable where TKey : notnull
 {
-    private readonly Func<IServiceProvider, Task<IEnumerable<TValue>> > _loader;
+    private readonly Func<IServiceProvider, Task<IEnumerable<TValue>>> _loader;
     private readonly Func<TValue, TKey> _keySelector;
-    private readonly TimeSpan _refreshInterval;
+    private readonly IServiceProvider _serviceProvider;
     private ConcurrentDictionary<TKey, TValue> _cache = new();
     private volatile bool _loaded = false;
+    private  readonly TimeSpan _refreshInterval;
     private readonly Timer _timer;
-    private IServiceProvider _serviceProvider;
+    private readonly ILogger<StaticDataCache<TKey, TValue>> _logger;
 
     public StaticDataCache(
-        Func<IServiceProvider, Task<IEnumerable<TValue>>> loader,
-        Func<TValue, TKey> keySelector,
-        IServiceProvider serviceProvider,
-        TimeSpan? refershInterval = null
+        Func<IServiceProvider, Task<IEnumerable<TValue>>> Loader,
+        Func<TValue, TKey> KeySelector,
+        IServiceProvider ServiceProvider,
+         TimeSpan RefreshInterval,
+        ILogger<StaticDataCache<TKey, TValue>> Logger
     )
     {
-        _loader = loader;
-        _keySelector = keySelector;
-        _serviceProvider = serviceProvider;
-        _refreshInterval = refershInterval ?? TimeSpan.FromHours(24);
-        _timer = new Timer(async _ => await RefreshAsync(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        _loader = Loader;
+        _keySelector = KeySelector;
+        _serviceProvider = ServiceProvider;
+        _refreshInterval = RefreshInterval;
+        _timer = new Timer(async (_)  => await RefreshAsync(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        _logger = Logger;
     }
     public TValue Get(TKey key)
     {
         EnsureLoaded();
-        return _cache.TryGetValue(key, out var value) ? value 
-        : throw new KeyNotFoundException($"Static cache miss: {typeof(TValue).Name} with key '{key}' not found");
+        return _cache.TryGetValue(key, out var value) ? value : throw new KeyNotFoundException($"Key {key.ToString()} not found");
+    }
+    public TValue? GetOrDefault(TKey key)
+    {
+        EnsureLoaded();
+        return _cache.TryGetValue(key, out var value) ? value : default;
     }
 
     public IReadOnlyCollection<TValue> GetAll()
@@ -43,43 +44,35 @@ public class StaticDataCache<TKey, TValue> : IStaticDataCache<TKey, TValue>, IDi
         return _cache.Values.ToList().AsReadOnly();
     }
 
-    public TValue? GetOrDefault(TKey key)
-    {
-        EnsureLoaded();
-        return _cache.TryGetValue(key, out var value) ? value : default;
-    }
-
     public async Task RefreshAsync(CancellationToken ct = default)
     {
         try
         {
             using var scope = _serviceProvider.CreateScope();
-            var items = await _loader(scope.ServiceProvider);
-            var newCache = new ConcurrentDictionary<TKey, TValue>(
-                items.Select(item => new KeyValuePair<TKey, TValue>(_keySelector(item), item))
+            var values = await _loader(scope.ServiceProvider);
+            _cache = new ConcurrentDictionary<TKey, TValue>(
+                values.Select((value) => new KeyValuePair<TKey, TValue> (_keySelector(value), value))
             );
-            _cache = newCache;
             _loaded = true;
 
-            Log.Information("Cache refreshed: {Type} loaded {Count} items", typeof(TValue).Name, newCache.Count);
-            _timer.Change(_refreshInterval, Timeout.InfiniteTimeSpan);
         } catch (Exception ex)
         {
-            Log.Error(ex.Message, "Failed to refresh cache type {Type", typeof(TValue).Name);
+            _logger.LogError(ex, "Failed to cache type {type}", typeof(TValue));
             if (!_loaded) throw;
+        } finally
+        {
+            _timer.Change(_refreshInterval, Timeout.InfiniteTimeSpan);
         }
     }
 
-    private void EnsureLoaded()
+    public void EnsureLoaded()
     {
-        if (!_loaded) throw new InvalidOperationException($"Static cache for {typeof(TValue).Name} not initialized. " +
-                "Ensure WarmupAsync is called on startup.");
+        if (!_loaded) throw new InvalidOperationException($"Cache of key type {typeof(TKey)} is not loaded");
+
     }
 
     public void Dispose()
     {
-        _timer?.Dispose();
+        _timer.Dispose();
     }
-
-
 }

@@ -61,7 +61,7 @@ html {
           outlined-outline-color: var(--color-border-strong),
           outlined-focus-outline-color: var(--mat-sys-primary),
           outlined-hover-outline-color: var(--color-primary),
-          outlined-container-shape: var(--tp-radius-sm),
+          outlined-container-shape: var(--tp-radius-md),
           outlined-label-text-color: var(--color-muted-foreground),
           outlined-focus-label-text-color: var(--mat-sys-primary),
   ));
@@ -100,7 +100,7 @@ body {
   margin: 0;
   background: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
-  font-family: 'Inter, system-ui, sans-serif', serif;
+  font-family: 'Inter', system-ui, sans-serif;
 }
 
 // ---- DS visual layer that M3 tokens can't express ----
@@ -115,6 +115,7 @@ button[matButton], a[matButton],
   cursor: pointer;
 }
 .mat-mdc-unelevated-button:active, .mat-mdc-outlined-button:active { transform: scale(.97); }
+
 
 // Elegant panel: soft blue shadow, hairline border, tidy padding, rounded
 .mat-mdc-menu-panel,
@@ -202,6 +203,98 @@ button[matButton], a[matButton],
 // Modal overlay per DS: dimmed + blurred backdrop.
 .cdk-overlay-dark-backdrop { background: rgba(12,74,110,.4); backdrop-filter: blur(4px); }
 
+// DS flat inputs (DS .field-label + .input): label always sits above the field, never floats
+// inside it, and the outline is a single continuous border with no notch gap.
+// Pair with floatLabel="always" on each <mat-form-field> so Material never tries the inline state.
+.mat-mdc-form-field { display: block; width: 100% }
+.mat-mdc-form-field:not(:last-child) { margin-bottom: var(--space-md); }
+.mat-mdc-form-field .mat-mdc-text-field-wrapper { margin-top: 22px; }
+.mat-mdc-form-field .mdc-notched-outline__notch {
+  max-width: 0 !important;
+  padding: 0 !important;
+  clip-path: none !important;
+  clip: auto !important;
+  overflow: visible !important;
+}
+.mat-mdc-form-field .mdc-floating-label,
+.mat-mdc-form-field .mat-mdc-floating-label {
+  position: absolute !important;
+  top: -22px !important;
+  left: 0 !important;
+  transform: none !important;
+  font-size: var(--text-sm) !important;
+  font-weight: 500 !important;
+  letter-spacing: normal !important;
+  color: var(--color-foreground) !important;
+  width: auto !important;
+  max-width: none !important;
+  overflow: visible !important;
+  white-space: nowrap !important;
+}
+.mat-mdc-form-field .mat-mdc-form-field-icon-prefix > .mat-icon {
+  color: var(--color-muted-foreground);
+  font-size: 16px;
+  height: 17px;
+  width: 17px;
+}
+// DS .input: solid surface fill behind the field (M3 outlined fields default to transparent).
+// No overflow:hidden here — the floating label lives inside this wrapper too (notch > flex >
+// wrapper) and sits above it via top:-22px; clipping overflow would hide the label entirely.
+// border-radius alone is enough to keep the background's own corners rounded.
+.mat-mdc-form-field .mat-mdc-text-field-wrapper {
+  background: var(--color-surface);
+  border-radius: var(--tp-radius-md);
+}
+.mat-mdc-form-field .mat-mdc-input-element {
+  color: var(--color-foreground);
+}
+.mat-mdc-form-field .mat-mdc-form-field-hint {
+  color: var(--color-muted-foreground);
+}
+.mat-mdc-form-field .mat-mdc-form-field-error {
+  color: var(--color-destructive);
+}
+
+// Mode switch (DS .tabs-list): hugs its buttons instead of stretching full width — moved here
+// (global, unscoped) instead of :host ::ng-deep in auth-card.scss per Angular's ::ng-deep guidance.
+.mode-switch {
+  display: inline-flex;
+}
+.mode-switch .mat-button-toggle {
+  flex: 0 1 auto;
+  border: none !important;
+  border-radius: var(--tp-radius-pill) !important;
+  overflow: hidden;
+}
+.mode-switch .mat-button-toggle-button {
+  width: auto;
+}
+.mode-switch .mat-button-toggle-label-content {
+  display: block;
+  width: auto;
+  padding-inline: var(--space-md);
+  text-align: center;
+  line-height: 36px;
+  font-weight: 500;
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}
+.mode-switch .mat-button-toggle-checked {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+.mode-switch .mat-button-toggle-checked .mat-button-toggle-label-content {
+  color: var(--color-primary);
+}
+
+// Auth card: literal DS foreground/muted colors (no dark-mode variant is wired up yet;
+// --mat-sys-on-surface computes near-black here, diverging from the design-system navy).
+.auth-card {
+  --color-foreground: #0c4a6e;
+  --color-muted-foreground: #4a7a94;
+}
+
+
 @media (prefers-reduced-motion: reduce) {
   .mat-mdc-unelevated-button, .mat-mdc-outlined-button { transition: none; }
   .mat-mdc-unelevated-button:hover, .mat-mdc-outlined-button:hover { transform: none; }
@@ -209,3 +302,18 @@ button[matButton], a[matButton],
 
 mat-progress-bar.error   { --mat-progress-bar-active-indicator-color: var(--warn, #d32f2f); }
 mat-progress-bar.success { --mat-progress-bar-active-indicator-color: var(--done, #1D9E75); }
+
+// DS .btn-md padding (12px 22px) — overrides the generic matButton padding above for the auth submit CTA.
+button.submit-btn { padding: 12px 22px; width: 100%}
+
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+.link-btn:hover { color: var(--color-primary-hover); }

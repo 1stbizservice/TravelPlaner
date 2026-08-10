@@ -1,7 +1,7 @@
 import {inject, Service, signal} from "@angular/core";
-import {StringPolicyResult, UserClient} from "../api/generated-client";
+import {StringPoliciesDto, UserClient} from "../api/generated-client";
 import {catchError, of, tap} from "rxjs";
-const DEFAULT_POLICY: StringPolicyResult = {  // ASP.NET Identity's own defaults
+const DEFAULT_POLICY: StringPoliciesDto = {  // ASP.NET Identity's own defaults
     minLength: 6, maxLength: 0, uniqueChars: 1,
     requireDigit: false, requireLowerCase: false,
     requireUpperCase: false, requireNonAlphanumeric: false,
@@ -9,7 +9,7 @@ const DEFAULT_POLICY: StringPolicyResult = {  // ASP.NET Identity's own defaults
 @Service()
 export class PasswordPolicyService {
     private readonly _httpClient = inject(UserClient);
-    private readonly _policy = signal<StringPolicyResult>(DEFAULT_POLICY);
+    private readonly _policy = signal<StringPoliciesDto>(DEFAULT_POLICY);
     public Policy = this._policy.asReadonly();
     load() {
         return this._httpClient.passwordPolicy().pipe(

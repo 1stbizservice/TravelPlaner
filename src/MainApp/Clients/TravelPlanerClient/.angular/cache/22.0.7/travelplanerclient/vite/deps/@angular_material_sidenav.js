@@ -2,8 +2,9 @@ import {
   CdkScrollable,
   CdkScrollableModule,
   ViewportRuler
-} from "./chunk-RHX3OUAL.js";
-import "./chunk-LJQN3PLD.js";
+} from "./chunk-ID3S5JFB.js";
+import "./chunk-S5HFJQWF.js";
+import "./chunk-74HPDXMS.js";
 import {
   ESCAPE,
   FocusMonitor,
@@ -11,50 +12,43 @@ import {
   InteractivityChecker,
   coerceBooleanProperty,
   hasModifierKey
-} from "./chunk-BKEIKEFQ.js";
+} from "./chunk-4DG7PIG5.js";
 import {
   _animationsDisabled
-} from "./chunk-S4GFQ2UA.js";
+} from "./chunk-ELIIGGE3.js";
 import "./chunk-WTLARL7A.js";
-import "./chunk-PM2U55R6.js";
-import "./chunk-YEGNMBQE.js";
+import "./chunk-F65YIMPP.js";
+import "./chunk-PTXGHGAK.js";
 import "./chunk-GUGIMSVJ.js";
-import "./chunk-2YLB2VWP.js";
-import {
-  coerceNumberProperty
-} from "./chunk-B3HBCSA7.js";
-import {
-  Platform
-} from "./chunk-JLZTBQ3Z.js";
-import "./chunk-AVHOWP74.js";
-import "./chunk-RQK6RLBM.js";
-import "./chunk-VR3FBVOL.js";
 import {
   BidiModule,
   Directionality
-} from "./chunk-FHKAC2DD.js";
+} from "./chunk-YETGL62G.js";
+import "./chunk-EGVXJALL.js";
+import {
+  coerceNumberProperty
+} from "./chunk-5TCDBXEQ.js";
+import {
+  Platform
+} from "./chunk-SEEXHBCD.js";
+import "./chunk-LSBIBJUR.js";
+import "./chunk-GLVX5FOB.js";
+import "./chunk-TXP6XUEC.js";
 import {
   ChangeDetectorRef,
   Component,
   ContentChild,
   ContentChildren,
-  DOCUMENT,
   ElementRef,
-  EventEmitter,
-  InjectionToken,
-  Injector,
   Input,
   NgModule,
-  NgZone,
   Output,
   QueryList,
   Renderer2,
   ViewChild,
   ViewEncapsulation,
   afterNextRender,
-  inject,
   setClassMetadata,
-  signal,
   ɵɵInheritDefinitionFeature,
   ɵɵProvidersFeature,
   ɵɵadvance,
@@ -64,7 +58,6 @@ import {
   ɵɵconditionalCreate,
   ɵɵcontentQuery,
   ɵɵdefineComponent,
-  ɵɵdefineInjector,
   ɵɵdefineNgModule,
   ɵɵelementEnd,
   ɵɵelementStart,
@@ -76,15 +69,25 @@ import {
   ɵɵprojection,
   ɵɵprojectionDef,
   ɵɵqueryRefresh,
-  ɵɵresetView,
-  ɵɵrestoreView,
   ɵɵstyleProp,
   ɵɵviewQuery
-} from "./chunk-FDCB7RNV.js";
+} from "./chunk-TNZVSCN7.js";
+import {
+  DOCUMENT,
+  EventEmitter,
+  InjectionToken,
+  Injector,
+  NgZone,
+  inject,
+  signal,
+  ɵɵdefineInjector,
+  ɵɵresetView,
+  ɵɵrestoreView
+} from "./chunk-WXNV4EO3.js";
+import "./chunk-DGXGOKQ6.js";
 import {
   merge
-} from "./chunk-HWYXSU2G.js";
-import "./chunk-JRFR6BLO.js";
+} from "./chunk-R4O63HA3.js";
 import {
   Subject,
   debounceTime,
@@ -95,8 +98,7 @@ import {
   startWith,
   take,
   takeUntil
-} from "./chunk-MARUHEWW.js";
-import "./chunk-VL5VAURS.js";
+} from "./chunk-EURQPL54.js";
 
 // node_modules/@angular/material/fesm2022/sidenav.mjs
 var _c0 = ["*"];

@@ -11,9 +11,6 @@ import {MatProgressBar} from "@angular/material/progress-bar";
 })
 export class StandardProgressBar {
   constructor() {
-    effect(() => {
-      console.log('progress bar state ' + this.state());
-    });
   }
   public  state = input<'running'| 'success'| 'error' | 'init'>('init');
 }

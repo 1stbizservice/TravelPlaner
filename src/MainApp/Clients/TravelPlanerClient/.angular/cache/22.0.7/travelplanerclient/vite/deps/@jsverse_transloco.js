@@ -1,57 +1,60 @@
 import {
+  takeUntilDestroyed,
+  toObservable,
+  toSignal
+} from "./chunk-2LOGKGS2.js";
+import {
   APP_INITIALIZER,
   ChangeDetectorRef,
   Component,
-  DestroyRef,
   Directive,
   ElementRef,
   Inject,
   Injectable,
-  InjectionToken,
-  Injector,
   Input,
   NgModule,
   Optional,
   Pipe,
   Renderer2,
-  RuntimeError,
   TemplateRef,
   ViewContainerRef,
-  assertInInjectionContext,
-  assertNotInReactiveContext,
-  computed,
-  effect,
-  inject,
-  isSignal,
-  makeEnvironmentProviders,
-  runInInjectionContext,
   setClassMetadata,
-  signal,
-  untracked,
   ɵɵNgOnChangesFeature,
   ɵɵdefineComponent,
   ɵɵdefineDirective,
-  ɵɵdefineInjectable,
-  ɵɵdefineInjector,
   ɵɵdefineNgModule,
   ɵɵdefinePipe,
   ɵɵdirectiveInject,
   ɵɵdomElement,
   ɵɵdomProperty,
   ɵɵgetInheritedFactory,
-  ɵɵinject,
   ɵɵsanitizeHtml
-} from "./chunk-FDCB7RNV.js";
+} from "./chunk-TNZVSCN7.js";
+import {
+  DestroyRef,
+  InjectionToken,
+  Injector,
+  assertInInjectionContext,
+  computed,
+  inject,
+  isSignal,
+  makeEnvironmentProviders,
+  runInInjectionContext,
+  ɵɵdefineInjectable,
+  ɵɵdefineInjector,
+  ɵɵinject
+} from "./chunk-WXNV4EO3.js";
+import "./chunk-DGXGOKQ6.js";
 import {
   forkJoin
-} from "./chunk-HWYXSU2G.js";
-import "./chunk-JRFR6BLO.js";
+} from "./chunk-R4O63HA3.js";
 import {
   BehaviorSubject,
   EMPTY,
-  Observable,
-  ReplaySubject,
   Subject,
+  __objRest,
+  __spreadProps,
+  __spreadValues,
   catchError,
   combineLatest,
   from,
@@ -61,124 +64,8 @@ import {
   shareReplay,
   switchMap,
   take,
-  takeUntil,
   tap
-} from "./chunk-MARUHEWW.js";
-import {
-  __objRest,
-  __spreadProps,
-  __spreadValues
-} from "./chunk-VL5VAURS.js";
-
-// node_modules/@angular/core/fesm2022/rxjs-interop.mjs
-function takeUntilDestroyed(destroyRef) {
-  if (!destroyRef) {
-    ngDevMode && assertInInjectionContext(takeUntilDestroyed);
-    destroyRef = inject(DestroyRef);
-  }
-  const destroyed$ = new Observable((subscriber) => {
-    if (destroyRef.destroyed) {
-      subscriber.next();
-      return;
-    }
-    const unregisterFn = destroyRef.onDestroy(subscriber.next.bind(subscriber));
-    return unregisterFn;
-  });
-  return (source) => {
-    return source.pipe(takeUntil(destroyed$));
-  };
-}
-function toObservable(source, options) {
-  if (ngDevMode && !options?.injector) {
-    assertInInjectionContext(toObservable);
-  }
-  const injector = options?.injector ?? inject(Injector);
-  const subject = new ReplaySubject(1);
-  const watcher = effect(() => {
-    let value;
-    try {
-      value = source();
-    } catch (err) {
-      untracked(() => subject.error(err));
-      return;
-    }
-    untracked(() => subject.next(value));
-  }, {
-    injector,
-    manualCleanup: true
-  });
-  injector.get(DestroyRef).onDestroy(() => {
-    watcher.destroy();
-    subject.complete();
-  });
-  return subject.asObservable();
-}
-function toSignal(source, options) {
-  typeof ngDevMode !== "undefined" && ngDevMode && assertNotInReactiveContext(toSignal, "Invoking `toSignal` causes new subscriptions every time. Consider moving `toSignal` outside of the reactive context and read the signal value where needed.");
-  const requiresCleanup = !options?.manualCleanup;
-  if (ngDevMode && requiresCleanup && !options?.injector) {
-    assertInInjectionContext(toSignal);
-  }
-  const cleanupRef = requiresCleanup ? options?.injector?.get(DestroyRef) ?? inject(DestroyRef) : null;
-  const equal = makeToSignalEqual(options?.equal);
-  let state;
-  if (options?.requireSync) {
-    state = signal({
-      kind: 0
-    }, __spreadValues({
-      equal
-    }, ngDevMode ? createDebugNameObject(options?.debugName, "state") : void 0));
-  } else {
-    state = signal({
-      kind: 1,
-      value: options?.initialValue
-    }, __spreadValues({
-      equal
-    }, ngDevMode ? createDebugNameObject(options?.debugName, "state") : void 0));
-  }
-  let destroyUnregisterFn;
-  const sub = source.subscribe({
-    next: (value) => state.set({
-      kind: 1,
-      value
-    }),
-    error: (error) => {
-      state.set({
-        kind: 2,
-        error
-      });
-      destroyUnregisterFn?.();
-    },
-    complete: () => {
-      destroyUnregisterFn?.();
-    }
-  });
-  if (options?.requireSync && state().kind === 0) {
-    throw new RuntimeError(601, (typeof ngDevMode === "undefined" || ngDevMode) && "`toSignal()` called with `requireSync` but `Observable` did not emit synchronously.");
-  }
-  destroyUnregisterFn = cleanupRef?.onDestroy(sub.unsubscribe.bind(sub));
-  return computed(() => {
-    const current = state();
-    switch (current.kind) {
-      case 1:
-        return current.value;
-      case 2:
-        throw current.error;
-      case 0:
-        throw new RuntimeError(601, (typeof ngDevMode === "undefined" || ngDevMode) && "`toSignal()` called with `requireSync` but `Observable` did not emit synchronously.");
-    }
-  }, __spreadValues({
-    equal: options?.equal
-  }, ngDevMode ? createDebugNameObject(options?.debugName, "source") : void 0));
-}
-function makeToSignalEqual(userEquality = Object.is) {
-  return (a2, b) => a2.kind === 1 && b.kind === 1 && userEquality(a2.value, b.value);
-}
-function createDebugNameObject(toSignalDebugName, internalSignalDebugName) {
-  return {
-    debugName: `toSignal${toSignalDebugName ? "#" + toSignalDebugName : ""}.${internalSignalDebugName}`
-  };
-}
+} from "./chunk-EURQPL54.js";
 
 // node_modules/@jsverse/utils/index.esm.js
 function n(r) {

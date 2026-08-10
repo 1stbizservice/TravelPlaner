@@ -1,0 +1,52 @@
+{
+  "login": {
+    "title": "Welcome back", "subtitle": "Log in to keep planning with your crew.", "submit": "Log in", "switchPrompt": "New to TravelPlaner?", "switchAction": "Sign up",
+    "name": "Log in",
+    "onProcess": "Logging in..."
+  },
+  "register": {
+    "title": "Create your account", "subtitle": "Start planning trips with your friends.", "submit": "Create account", "switchPrompt": "Already have an account?", "switchAction": "Log in",
+    "name": "Sign up",
+    "onProcess": "Registering..."
+
+  },
+  "forgot": {
+    "title": "Reset your password", "subtitle": "Enter your email and we'll send a reset link.", "submit": "Send reset link", "switchPrompt": "Remembered it?", "switchAction": "Back to log in",
+    "name": "Forgot"
+  },
+
+  "emailLabel": "Email",
+  "passwordLabel": "Password",
+  "displayNameLabel": "Display name",
+  "confirmPasswordLabel": "Confirm password",
+  "passwordHint": "Use 8+ characters with a number and a symbol.",
+  "togglePassword": "Toggle password visibility",
+  "toggleConfirmPassword": "Toggle confirm password visibility",
+  "forgotLink": "Forgot password?",
+  "socialDivider": "or continue with",
+  "continueGoogle": "Google",
+  "continueApple": "Apple",
+  "emailInvalid": "Invalid email",
+  "emailExisted": "Email existed",
+  "emailRequired": "Email is required",
+  "passwordInvalid": "Invalid password",
+  "passwordNotMatch": "Password not match",
+  "rememberMe": "Remember me",
+  "invalidCredential": "Account not found",
+
+  "logout": {
+    "onProcess": "Logging out..."
+  },
+  "unauthorized": {
+    "code": "Error 401",
+    "title": "Access denied",
+    "message": "You don't have permission to view this page.",
+    "button": "Back to home"
+  },
+  "agreeTerm": {
+    "line1": "I agree to the ",
+    "line2": "Terms & Conditions ",
+    "line3": " and Privacy Policy"
+  }
+
+}

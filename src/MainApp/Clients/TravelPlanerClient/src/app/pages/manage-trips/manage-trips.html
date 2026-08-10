@@ -1,0 +1,11 @@
+<form>
+    <mat-form-field>
+        <mat-label>Display name</mat-label>
+        <input matInput readonly [value]="userInfo().displayName">
+    </mat-form-field>
+    <mat-form-field>
+        <mat-label>Email</mat-label>
+        <input matInput readonly [value]="userInfo().email">
+    </mat-form-field>
+    <button type="button" (click)="refreshData()">Refresh</button>
+</form>

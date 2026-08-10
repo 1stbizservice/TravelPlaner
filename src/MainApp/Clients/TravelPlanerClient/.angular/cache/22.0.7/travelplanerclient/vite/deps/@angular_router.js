@@ -1,7 +1,7 @@
 import {
   Title
-} from "./chunk-YEGNMBQE.js";
-import "./chunk-AVHOWP74.js";
+} from "./chunk-PTXGHGAK.js";
+import "./chunk-LSBIBJUR.js";
 import {
   HashLocationStrategy,
   Location,
@@ -11,11 +11,11 @@ import {
   PathLocationStrategy,
   PlatformNavigation,
   ViewportScroller
-} from "./chunk-RQK6RLBM.js";
+} from "./chunk-GLVX5FOB.js";
 import {
   LOCATION_INITIALIZED,
   PlatformLocation
-} from "./chunk-VR3FBVOL.js";
+} from "./chunk-TXP6XUEC.js";
 import {
   APP_BOOTSTRAP_LISTENER,
   ApplicationRef,
@@ -26,81 +26,83 @@ import {
   Component,
   Console,
   ContentChildren,
-  DOCUMENT,
-  DestroyRef,
   Directive,
-  ENVIRONMENT_INITIALIZER,
   ElementRef,
-  EnvironmentInjector,
-  EventEmitter,
   HostAttributeToken,
   HostListener,
-  INTERNAL_APPLICATION_ERROR_HANDLER,
   IS_ENABLED_BLOCKING_INITIAL_NAVIGATION,
   IS_HYDRATION_DOM_REUSE_ENABLED,
   Injectable,
-  InjectionToken,
-  Injector,
   Input,
   NgModule,
   NgModuleFactory$1,
-  NgZone,
   Output,
-  PendingTasksInternal,
   Renderer2,
-  RuntimeError,
   Service,
-  Version,
   ViewContainerRef,
   afterNextRender,
   booleanAttribute,
-  computed,
   createEnvironmentInjector,
-  effect,
-  formatRuntimeError,
-  inject,
   input,
-  isInjectable,
   isNgModule,
   isPromise,
-  isStandalone,
-  linkedSignal,
-  makeEnvironmentProviders,
   maybeUnwrapDefaultExport,
   performanceMarkFeature,
-  promiseWithResolvers,
   provideAppInitializer,
-  provideEnvironmentInitializer,
   publishNonCoreGlobalUtil,
   reflectComponentType,
-  runInInjectionContext,
   setClassMetadata,
-  signal,
-  untracked,
   ɵɵNgOnChangesFeature,
   ɵɵattribute,
   ɵɵcontentQuery,
   ɵɵdefineComponent,
   ɵɵdefineDirective,
-  ɵɵdefineInjectable,
-  ɵɵdefineInjector,
   ɵɵdefineNgModule,
   ɵɵdefineService,
   ɵɵdirectiveInject,
   ɵɵelement,
-  ɵɵinject,
   ɵɵinjectAttribute,
   ɵɵinvalidFactory,
   ɵɵlistener,
   ɵɵloadQuery,
   ɵɵqueryRefresh,
   ɵɵsanitizeUrlOrResourceUrl
-} from "./chunk-FDCB7RNV.js";
+} from "./chunk-TNZVSCN7.js";
+import {
+  DOCUMENT,
+  DestroyRef,
+  ENVIRONMENT_INITIALIZER,
+  EnvironmentInjector,
+  EventEmitter,
+  INTERNAL_APPLICATION_ERROR_HANDLER,
+  InjectionToken,
+  Injector,
+  NgZone,
+  PendingTasksInternal,
+  RuntimeError,
+  Version,
+  computed,
+  effect,
+  formatRuntimeError,
+  inject,
+  isInjectable,
+  isStandalone,
+  linkedSignal,
+  makeEnvironmentProviders,
+  promiseWithResolvers,
+  provideEnvironmentInitializer,
+  runInInjectionContext,
+  signal,
+  untracked,
+  ɵɵdefineInjectable,
+  ɵɵdefineInjector,
+  ɵɵinject
+} from "./chunk-WXNV4EO3.js";
+import "./chunk-DGXGOKQ6.js";
 import {
   defer,
   isObservable
-} from "./chunk-HWYXSU2G.js";
-import "./chunk-JRFR6BLO.js";
+} from "./chunk-R4O63HA3.js";
 import {
   BehaviorSubject,
   EMPTY,
@@ -108,6 +110,8 @@ import {
   Observable,
   Subject,
   Subscription,
+  __spreadProps,
+  __spreadValues,
   catchError,
   combineLatest,
   concat,
@@ -128,11 +132,7 @@ import {
   takeUntil,
   tap,
   throwError
-} from "./chunk-MARUHEWW.js";
-import {
-  __spreadProps,
-  __spreadValues
-} from "./chunk-VL5VAURS.js";
+} from "./chunk-EURQPL54.js";
 
 // node_modules/@angular/router/fesm2022/_router-chunk.mjs
 var PRIMARY_OUTLET = "primary";

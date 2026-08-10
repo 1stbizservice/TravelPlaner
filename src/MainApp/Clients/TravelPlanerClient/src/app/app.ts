@@ -18,11 +18,8 @@ import {sign} from "node:crypto";
 export class App {
   private readonly _router = inject(Router);
   private readonly _progressService = inject(ProgressService);
-  private readonly _authService =inject(AuthService);
   protected readonly FreezeMessage = this._progressService.FreezeMessage;
   public readonly ProgressState = this._progressService.State;
-
-  private readonly  AuthState = this._authService.AuthenState;
 
   constructor() {
     this._router.events.subscribe({
@@ -37,27 +34,6 @@ export class App {
         }
       }
     })
-    afterNextRender({
-      write: () => {
-        this._authService.Authenticate(); // localStorage is safe here
-      }
-    });
-
-    effect(() => {
-      const source = this.AuthState();
-      switch (source) {
-        case 'running':
-          this._progressService.start();
-          break;
-        case 'complete':
-          this._progressService.stop(false);
-          break;
-        default:
-          break;
-      }
-
-    });
-
 
   }
 

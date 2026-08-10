@@ -1,0 +1,40 @@
+// General, non-field-specific errors (e.g. invalid credentials from the server).
+// Field-level validation stays on mat-error inside its own mat-form-field.
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  margin-bottom: var(--space-md);
+  border-radius: var(--tp-radius-md);
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  animation: alert-in 200ms ease;
+
+  mat-icon  {
+    flex: none;
+    font-size: 18px;
+    height: 18px;
+    width: 18px;
+  }
+  .error {
+    color: var(--color-ring);
+  }
+  .success {
+    color: var(--color-destructive);
+  }
+  .warning {
+    color: var(--color-accent);
+  }
+}
+
+@keyframes alert-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alert { animation: none; }
+}

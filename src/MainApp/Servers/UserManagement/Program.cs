@@ -1,33 +1,43 @@
 using FluentValidation;
+using GroupManagement.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using UserManagement.Controllers;
+using Tp.Contracts;
+using Tp.GlobalExceptionHandler;
+using Tp.AuthenScheme;
 using UserManagement.Data;
-using UserManagement.DTOs.Internal;
 using UserManagement.Models.App;
-using UserManagement.Models.Base;
 using UserManagement.Services;
 using UserManagement.Services.Handler;
+using Tp.AuthenScheme.Policies;
+using Tp.UserManagement.DI;
+using Tp.UserManagement.Services;
+using Tp.UserManagement.Controllers;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using System.Text.Json.Serialization;
+using Microsoft.OpenApi.Any;
+using Tp.AuthenScheme.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
-builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<ICurrentUser, CurrentUser>();
-builder.Services.AddNpgsql<PDbContext>(builder.Configuration.GetConnectionString("Npgsql"));
 
 builder.Services.AddIdentityConfigs(builder.Configuration);
-builder.Services.AddOptions<JwtSettings>().BindConfiguration("JwtSettings").ValidateOnStart();
-builder.Services.AddScoped<ITokenService, TokenService>();
-builder.Services.AddScoped<IAuthorizationHandler, ActiveUserHandler>();
-builder.Services.AddAuthenticationWithJwtBearer();
-builder.Services.AddAuthorizationBuilder().SetDefaultPolicy(
-    new AuthorizationPolicyBuilder().RequireAuthenticatedUser().AddRequirements(new ActiveUserRequirement()).Build()
-);
+builder.Services.AddNpgsql<UserDbContext>(builder.Configuration.GetConnectionString("Npgsql"));
+builder.Services.AddNpgsql<GroupDbContext>(builder.Configuration.GetConnectionString("Npgsql"));
+
+builder.Services.AddAuthenSchemeWithJwt<CookieTokenProvider>(cfg => cfg.UseSoft(true).UseStrict<ActiveUserHandler>());
+
+builder.Services.AddScoped<AuthCookieService>();
+builder.Services.AddScoped<ITokenCreationService, TokenCreationService>();
+builder.Services.AddHttpContextAccessor();
+
+
 
 
 builder.Services.AddValidatorsFromAssembly(typeof(UserController).Assembly);
@@ -38,21 +48,36 @@ var AllowedOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<stri
 
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowClientDev", policy=>
+    options.AddPolicy(Policies.CORS_CLIENT_DEV, policy=>
 
         policy.WithOrigins(AllowedOrigins).AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials());
 
 });
-builder.Services.AddScoped<UserService>();
+builder.Services.AddCqrsServices();
 
-builder.Services.AddProblemDetails();
-builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.TpAddGlobalExceptionHandlers();
 
 builder.Services.AddControllers().ConfigureApiBehaviorOptions(options =>
 {
     options.InvalidModelStateResponseFactory = (ctx) => throw new InvalidPayloadException(ctx.ModelState);
+}).AddJsonOptions(options =>
+{
+    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+});
+builder.Services.AddOpenApi(options =>
+{
+    options.AddSchemaTransformer((schema, context,ct) =>
+    {
+        if (context.JsonTypeInfo.Type.IsEnum)
+        {
+            schema.Type = "string";
+            schema.Format = null;
+            schema.Enum = [.. Enum.GetNames(context.JsonTypeInfo.Type).Select(name => (IOpenApiAny)new OpenApiString(name))];
+        }
+        return Task.CompletedTask;
+    });
 });
 
 var app = builder.Build();
@@ -61,18 +86,32 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
-    var db = scope.ServiceProvider.GetRequiredService<PDbContext>();
-    db.Database.Migrate();
+    var userDb = scope.ServiceProvider.GetRequiredService<UserDbContext>();
+    userDb.Database.Migrate();
+    var groupDb = scope.ServiceProvider.GetRequiredService<GroupDbContext>();
+    groupDb.Database.Migrate();
     app.MapOpenApi();
+
+    // app.Use(async (context, next) =>
+    // {
+    //     if (HttpMethods.IsOptions(context.Request.Method))
+    //     {
+    //         await next(context);
+    //         return;
+    //     }
+    //     await Task.Delay(3000);
+    //     await next(context);
+    // });
+
 }
 await SeedData.SeedIdentity(app.Services, app.Configuration);
 app.UseExceptionHandler();
-app.UseCors("AllowClientDev");
+app.UseCors(Policies.CORS_CLIENT_DEV);
 app.MapControllers();
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
-Console.WriteLine("test");
 app.Run();
 
 
+public partial class Program { }

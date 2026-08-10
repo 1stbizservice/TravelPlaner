@@ -67,9 +67,10 @@
   --color-surface: #ffffff;
   --color-foreground: var(--mat-sys-on-surface);
   --color-muted: #e8f2f8;
-  --color-muted-foreground: #4a7a94;
+  --color-muted-foreground: #6b8fa3;
   --color-border: #bae6fd;
   --color-border-strong: #7dd3fc;
   --color-destructive: var(--mat-sys-error);
   --color-ring: var(--mat-sys-primary);
+
 }

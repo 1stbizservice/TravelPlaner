@@ -1,0 +1,13 @@
+<div class="unauthorized-page" *transloco="let t; prefix: 'auth'">
+    <div class="unauthorized-card glass glass-strong">
+        <mat-icon class="unauthorized-icon">lock</mat-icon>
+        <h2 class="unauthorized-title">{{ t('unauthorized.title') }}</h2>
+        <p class="unauthorized-message">{{ t('unauthorized.message') }}</p>
+        <button  matButton="filled" type="submit" class="submit-btn"  (click)="goHome()">
+            <mat-icon>home</mat-icon>
+            <span>{{ t('unauthorized.button') }}</span>
+        </button>
+    </div>
+</div>
+
+

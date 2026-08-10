@@ -1,5 +1,5 @@
-import {Component, computed, effect, inject, input, signal, Signal} from "@angular/core";
-import {MatSidenavModule} from "@angular/material/sidenav";
+import {Component, computed, effect, inject, input, signal, Signal, viewChild} from "@angular/core";
+import {MatSidenav, MatSidenavModule} from "@angular/material/sidenav";
 import {RouterLink, RouterModule} from "@angular/router";
 import {MatToolbarModule} from "@angular/material/toolbar";
 import {MatIconModule} from "@angular/material/icon";
@@ -35,19 +35,14 @@ export class NavBar {
   public supportedLangs: LangDefinition[] = this.langService.supportedLangs;
   public isActing = false;
 
-
-
-  public isOpen = signal(false);
+  private sidenav = viewChild.required(MatSidenav);
 
   public toggleSideNav() {
-    if (this.isActing) return;
-    this.isOpen.set(!this.isOpen());
+    this.sidenav().toggle().then()
   }
 
   protected setLang(id: string) {
-    this.isActing = false;
     let appLand : AppLang = isAppLang(id) ? id : "en";
     this.langService.set(appLand);
-    this.toggleSideNav();
   }
 }

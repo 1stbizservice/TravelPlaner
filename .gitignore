@@ -1,50 +1,87 @@
-# Binaries and Object files
+# ──────────────────────────────────────────────
+# .NET 9 / ASP.NET Core / EF Core
+# ──────────────────────────────────────────────
 bin/
 obj/
-
-
-# User-specific files
-*.rsuser
-*.suo
-*.user
-*.userosscache
-*.sln.docstates
-
-# Build results
 [Dd]ebug/
-[Dd]ebugPublic/
 [Rr]elease/
-[Rr]eleases/
-x64/
-x86/
-[Ww][Ii][Nn]32/
-[Aa][Rr][Mm]/
-[Aa][Rr][Mm]64/
+*.user
+*.suo
+*.userprefs
+project.lock.json
+artifacts/
 
-# Visual Studio cache/options
+# EF Core — keep Migrations/ tracked, but ignore local SQLite/db dumps
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+# .NET user secrets are stored outside the repo by default, but ignore any local copies
+secrets.json
+appsettings.*.Local.json
+
+# Test / coverage output
+[Tt]est[Rr]esults/
+coverage/
+*.coverage
+*.trx
+
+# ──────────────────────────────────────────────
+# Angular / Node
+# ──────────────────────────────────────────────
+node_modules/
+dist/
+tmp/
+out-tsc/
+/web/.angular/cache/
+.angular/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Angular test/coverage
+/web/coverage/
+
+# ──────────────────────────────────────────────
+# IDE / editor
+# ──────────────────────────────────────────────
+# Visual Studio
 .vs/
 
-# Visual Studio Code
+# VS Code
 .vscode/
-*.code-workspace
 
-# macOS
-.DS_Store
-.AppleDouble
-.LSOverride
-
-# IDE
+# WebStorm / Rider / IntelliJ
 .idea/
-*.swp
-*.swo
-*~
+*.iml
 
-# NuGet
-*.nupkg
-*.snupkg
-.nuget/
+# ──────────────────────────────────────────────
+# Secrets / certs
+# ──────────────────────────────────────────────
+*.pem
+*.key
+*.pfx
+*.crt
+.env
+.env.*
+!.env.example
 
-# Test Results
-TestResults/
+# ──────────────────────────────────────────────
+# Docker — keep Dockerfile & docker-compose.yml tracked,
+# ignore local bind-mounted volume data (can grow large)
+# ──────────────────────────────────────────────
+**/postgres-data/
+**/pgdata/
+**/redis-data/
+**/minio-data/
+**/rabbitmq-data/
+docker-volumes/
+*.tar
 
-Database
+# ──────────────────────────────────────────────
+# OS junk
+# ──────────────────────────────────────────────
+.DS_Store
+Thumbs.db
