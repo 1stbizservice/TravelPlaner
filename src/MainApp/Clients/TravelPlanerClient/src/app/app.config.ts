@@ -63,8 +63,7 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(()=> {
       const _langService = inject(LanguageService);
       const _authService = inject(AuthService);
-      const _passwordPolicyService = inject(PasswordPolicyService);
-
+      _authService.Authenticate().subscribe();
       return firstValueFrom(
           _langService.resolveInitial().pipe(catchError(()=> of(null))));
     })

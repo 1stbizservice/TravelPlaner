@@ -6,9 +6,9 @@ import {API_BASE_URL} from "../api/generated-client";
 import {Router} from "@angular/router";
 
 export const authInterceptorInterceptor: HttpInterceptorFn = (req, next) => {
-    console.log(req.url);
-    if (!req.url.includes('/api/')) return next(req);
 
+    if (!req.url.includes('/api/')) return next(req);
+    console.log(req.url);
     const authService = inject(AuthService);
     const router = inject(Router);
          return  next(req)

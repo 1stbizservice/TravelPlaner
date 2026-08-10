@@ -11,8 +11,8 @@ obj/
 project.lock.json
 artifacts/
 
-src/AuthService
-src/MainApp/Servers/UserManagement copy
+AuthService/
+UserManagement-copy/
 
 # EF Core — keep Migrations/ tracked, but ignore local SQLite/db dumps
 *.db

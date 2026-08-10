@@ -19,6 +19,9 @@ export class AuthService {
     private _refreshed$: Observable<void> | undefined;
     private _authExecuted$: Observable<boolean> | undefined;
 
+    constructor() {
+    }
+
     Logout() {
         this.KickOutUser();
         return this._userClient.logout().pipe(
