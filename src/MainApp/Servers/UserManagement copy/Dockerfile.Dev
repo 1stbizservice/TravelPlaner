@@ -1,2 +1,0 @@
-FROM dhi.io/dotnet:9-sdk
-WORKDIR /app
