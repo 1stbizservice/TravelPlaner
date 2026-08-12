@@ -1,0 +1,46 @@
+<article *transloco="let t; prefix:'startGroup.tripCard'"
+        class="trip-card"
+        [class.trip-card--selected]="isSelected()"
+        tabindex="0"
+
+>
+    <button
+            matIconButton
+            type="button"
+            class="trip-card__delete"
+            aria-label="Delete trip"
+            (click)="onDeleteClick.emit(this.Trip())"
+    >
+        <mat-icon>delete</mat-icon>
+    </button>
+
+    <div class="trip-card__row trip-card__location">
+        <mat-icon>location_on</mat-icon>
+        <span>{{ Trip().location }}</span>
+    </div>
+
+    <div class="trip-card__row trip-card__dates">
+        <mat-icon>calendar_month</mat-icon>
+        <span>{{ DateFromTo() }}</span>
+        <span class="nights-badge">{{ t('nightNumbers', {number: Nights()}) }}</span>
+    </div>
+
+    <span class="trip-card__meta" appToggleDirective #meta="appToggle"  (mouseenter)="meta.toggle()" (mouseleave)="meta.toggle()">
+    <span class="trip-card__meta-item">
+      <mat-icon>group</mat-icon>
+      <span>{{ Members() }}</span>
+    </span>
+    <span class="trip-card__meta-item">
+      <mat-icon>hotel</mat-icon>
+      <span>{{ Rooms() }}</span>
+    </span>
+        @if (meta.on()) {
+            <div class="trip-card__hover-detail">
+        @for (room of RoomDetails(); track $index) {
+            <p class="trip-card__hover-title">{{ room.name }}</p>
+            <p class="trip-card__hover-names">{{ stringAgg(room.members)}}</p>
+        }
+      </div>
+        }
+  </span>
+</article>

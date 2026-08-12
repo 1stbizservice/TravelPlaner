@@ -5,7 +5,7 @@ import {inject} from "@angular/core";
 import {PasswordPolicyService} from "./services/password-policy-service";
 import {StringPoliciesDto} from "./api/generated-client";
 import {AuthService} from "./services/auth-service";
-import {Login} from "./pages/forms/login/login";
+import {Login} from "./pages/auth/forms/login/login";
 import {Auth} from "./pages/auth/auth";
 import {ProgressService} from "./services/progress-service";
 import {translate} from "@jsverse/transloco";

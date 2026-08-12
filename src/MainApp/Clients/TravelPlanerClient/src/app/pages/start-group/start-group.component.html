@@ -9,15 +9,7 @@
         <mat-stepper linear="true" #stepper ngSkipHydration>
 
                 <mat-step [stepControl]="startGroupMainForm.controls.organizer" label="Organizer">
-                    <app-register-organizer [formControl]="startGroupMainForm.controls.organizer"  ></app-register-organizer>
-                    <div class="step-actions">
-                    <span>
-                        <button matButton="filled" matStepperNext
-                                [disabled]="startGroupMainForm.controls.organizer.invalid"
-                                (click)="registerUser()"
-                        >Continue</button>
-                    </span>
-                    </div>
+                    <app-add-trips></app-add-trips>
 
                 </mat-step>
 

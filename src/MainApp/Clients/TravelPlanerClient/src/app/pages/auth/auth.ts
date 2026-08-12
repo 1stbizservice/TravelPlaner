@@ -1,14 +1,14 @@
 import {Component, computed, effect, inject, Signal, signal, WritableSignal} from "@angular/core";
 import {AuthCard, AuthMode} from "../../components/auth-card/auth-card";
 import {translateObjectSignal, translateSignal, TranslocoDirective, TranslocoService} from "@jsverse/transloco";
-import {Login} from "../forms/login/login";
+import {Login} from "./forms/login/login";
 import {FormBuilder, FormControl, ReactiveFormsModule, Validators} from "@angular/forms";
-import {RegisterOrganizer} from "../forms/register-organizer/register-organizer";
+import {RegisterOrganizer} from "./forms/register-organizer/register-organizer";
 import {MatError, MatFormField, MatInput, MatLabel} from "@angular/material/input";
 import {JsonPipe} from "@angular/common";
 import {tap} from "rxjs";
 import {MatButton} from "@angular/material/button";
-import {ForgotPassword} from "../forms/forgot-password/forgot-password";
+import {ForgotPassword} from "./forms/forgot-password/forgot-password";
 
 @Component({
   selector: "app-auth",
@@ -17,13 +17,8 @@ import {ForgotPassword} from "../forms/forgot-password/forgot-password";
     ReactiveFormsModule,
     Login,
     RegisterOrganizer,
-    MatFormField,
-    MatLabel,
-    MatInput,
     TranslocoDirective,
-    JsonPipe,
-    MatButton,
-    MatError,
+
     ForgotPassword,
   ],
   templateUrl: "./auth.html",

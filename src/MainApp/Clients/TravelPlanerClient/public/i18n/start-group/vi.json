@@ -6,7 +6,11 @@
       "special-characters": "ký tự đặc biệt, ",
       "at-least-characters": "ít nhất {{leastChars}} ký tự, ",
       "at-least-unique-characters": "ít nhất {{leastUniqueChars}} ký tự duy nhất, "
-    }
+    },
+  "tripCard": {
+    "dateRangeLabel": "",
+    "nightNumbers": "{{number}}đ"
+  }
 
 }
 

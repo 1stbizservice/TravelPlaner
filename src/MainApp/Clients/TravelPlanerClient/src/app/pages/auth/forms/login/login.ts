@@ -1,5 +1,5 @@
 import {Component, DestroyRef, effect, inject, output, signal} from "@angular/core";
-import {SingleFormGroupComponent} from "../../../services/interfaces/SingleFormGroupComponent";
+import {SingleFormGroupComponent} from "../../../../services/interfaces/SingleFormGroupComponent";
 import {
   FormBuilder,
   FormControl,
@@ -9,9 +9,9 @@ import {
   ReactiveFormsModule,
   Validators
 } from "@angular/forms";
-import {PasswordPolicyAccess} from "../../../services/interfaces/PasswordPolicyAccess";
-import {UserService} from "../../../services/user-service";
-import {AuthService} from "../../../services/auth-service";
+import {PasswordPolicyAccess} from "../../../../services/interfaces/PasswordPolicyAccess";
+import {UserService} from "../../../../services/user-service";
+import {AuthService} from "../../../../services/auth-service";
 import {MatFormFieldModule} from "@angular/material/form-field";
 import {MatIconModule} from "@angular/material/icon";
 import {MatInputModule} from "@angular/material/input";
@@ -19,16 +19,16 @@ import {MatButtonModule, MatIconButton} from "@angular/material/button";
 import {MatCheckboxModule} from "@angular/material/checkbox";
 import {NgOptimizedImage} from "@angular/common";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
-import {StringValidator} from "../../../validators/StringValidator";
+import {StringValidator} from "../../../../validators/StringValidator";
 import {TranslocoDirective, TranslocoService} from "@jsverse/transloco";
-import {ToggleDirective} from "../../../directives/toggle-directive";
+import {ToggleDirective} from "../../../../directives/toggle-directive";
 import {finalize, Observable} from "rxjs";
-import {RETURN_URL} from "../../../utils/constants/strings";
-import {safeReturnUrl} from "../../../utils/helpers/validateString";
+import {RETURN_URL} from "../../../../utils/constants/strings";
+import {safeReturnUrl} from "../../../../utils/helpers/validateString";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {ProgressService} from "../../../services/progress-service";
-import {AlertBar} from "../../../components/alert-bar/alert-bar";
-import {AuthComponent} from "../../../services/interfaces/AuthComponent";
+import {ProgressService} from "../../../../services/progress-service";
+import {AlertBar} from "../../../../components/alert-bar/alert-bar";
+import {AuthComponent} from "../../../../services/interfaces/AuthComponent";
 
 @Component({
   selector: "app-login",

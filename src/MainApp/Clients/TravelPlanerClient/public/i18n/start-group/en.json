@@ -8,7 +8,11 @@
       "at-least-characters": "at least {{leastChars}} characters, ",
       "at-least-unique-characters": "at least {{leastUniqueChars}} unique characters, "
 
-    }
+    },
+  "tripCard": {
+    "dateRangeLabel": "",
+    "nightNumbers": "{{number}}n"
+  }
 
 }
 

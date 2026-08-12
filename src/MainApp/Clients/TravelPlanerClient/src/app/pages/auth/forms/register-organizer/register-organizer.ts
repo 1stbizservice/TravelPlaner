@@ -9,24 +9,24 @@ import {
 } from "@angular/forms";
 import {MatFormFieldModule} from "@angular/material/form-field";
 import {MatInputModule} from "@angular/material/input";
-import {StringValidator} from "../../../validators/StringValidator";
+import {StringValidator} from "../../../../validators/StringValidator";
 
 import {MatCheckboxModule} from "@angular/material/checkbox";
 
 import {JsonPipe} from "@angular/common";
-import {StringExistAsyncValidator} from "../../../validators/StringExistAsyncValidator";
-import {UserService} from "../../../services/user-service";
+import {StringExistAsyncValidator} from "../../../../validators/StringExistAsyncValidator";
+import {UserService} from "../../../../services/user-service";
 
-import {PasswordPolicyAccess} from "../../../services/interfaces/PasswordPolicyAccess";
+import {PasswordPolicyAccess} from "../../../../services/interfaces/PasswordPolicyAccess";
 import {MatButton} from "@angular/material/button";
 import {TranslocoDirective} from "@jsverse/transloco";
 import {MatIcon} from "@angular/material/icon";
-import {AlertBar} from "../../../components/alert-bar/alert-bar";
-import {AuthComponent} from "../../../services/interfaces/AuthComponent";
+import {AlertBar} from "../../../../components/alert-bar/alert-bar";
+import {AuthComponent} from "../../../../services/interfaces/AuthComponent";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {finalize, Observable} from "rxjs";
-import {safeReturnUrl} from "../../../utils/helpers/validateString";
-import {RETURN_URL} from "../../../utils/constants/strings";
+import {safeReturnUrl} from "../../../../utils/helpers/validateString";
+import {RETURN_URL} from "../../../../utils/constants/strings";
 
 
 @Component({

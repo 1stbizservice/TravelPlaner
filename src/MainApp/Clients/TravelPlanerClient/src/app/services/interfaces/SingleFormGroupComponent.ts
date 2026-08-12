@@ -1,11 +1,11 @@
 import {AbstractControl, ControlValueAccessor, FormGroup, ValidationErrors, Validator} from "@angular/forms";
-import {DestroyRef, Directive, inject, OnDestroy, OnInit} from "@angular/core";
+import {DestroyRef, Directive, inject, OnDestroy, OnInit, signal} from "@angular/core";
 import {Subscription} from "rxjs";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {json} from "node:stream/consumers";
 @Directive()
 export abstract class SingleFormGroupComponent implements ControlValueAccessor, Validator, OnInit {
-    protected constructor(controlName: string) {
+    public constructor(controlName: string) {
         this.controlName = controlName;
     }
 
@@ -13,6 +13,8 @@ export abstract class SingleFormGroupComponent implements ControlValueAccessor, 
     protected abstract MainFG : FormGroup;
     protected readonly controlName: string;
     protected readonly noEmit = {emitEvent: false};
+    private readonly _isValid = signal(false);
+    protected readonly isFormValid = this._isValid.asReadonly();
 
     protected onValidatorChange = () => {};
     protected onChange = (value: any) => {};
@@ -23,6 +25,7 @@ export abstract class SingleFormGroupComponent implements ControlValueAccessor, 
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe((value)=> {
                 this.onChange(this.MainFG.getRawValue());
+                this._isValid.set(this.MainFG.valid);
             })
         this.MainFG.statusChanges
             .pipe(takeUntilDestroyed(this.destroyRef))
@@ -36,6 +39,7 @@ export abstract class SingleFormGroupComponent implements ControlValueAccessor, 
         this.onTouched = fn;
     }
     writeValue(obj: any): void {
+        console.log('write value to ', this.controlName);
         obj ? this.MainFG.patchValue(obj, this.noEmit) : this.MainFG.reset({}, this.noEmit);
     }
     setDisabledState(isDisabled: boolean) {

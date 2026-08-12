@@ -1,0 +1,151 @@
+// Tokens come from the project's src/styles/tokens.css (TravelPlaner → Angular Material export).
+:host {
+  display: block;
+}
+
+.trip-card {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--tp-radius-lg);
+  box-shadow: var(--shadow-sm), var(--shadow-inner-glass);
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 230px;
+  flex-shrink: 0;
+  scroll-snap-align: center;
+  cursor: pointer;
+  z-index: 1;
+  transition: box-shadow 200ms ease, transform 200ms ease, border-color 200ms ease;
+
+  &:hover {
+    box-shadow: var(--shadow-lg), var(--shadow-inner-glass);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+
+  // Floats larger and gently bobs while selected.
+  &--selected {
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-glow-primary), var(--shadow-inner-glass);
+    min-width: 260px;
+    z-index: 5;
+    animation: tpCardFloat 3s ease-in-out infinite;
+  }
+}
+
+@keyframes tpCardFloat {
+  0%, 100% { transform: scale(1.06) translateY(-6px); }
+  50% { transform: scale(1.06) translateY(-12px); }
+}
+
+.trip-card__delete {
+  position: absolute;
+  top: var(--space-xs);
+  right: var(--space-xs);
+  color: var(--color-muted-foreground);
+
+  &:hover {
+    color: var(--color-destructive);
+  }
+}
+
+.trip-card__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-foreground);
+  font-size: var(--text-base);
+
+  mat-icon {
+    color: var(--color-primary);
+    flex-shrink: 0;
+  }
+}
+
+.trip-card__location {
+  font-weight: 600;
+  font-size: var(--text-lg);
+  padding-right: var(--space-xl);
+}
+
+.nights-badge {
+  margin-left: auto;
+  background: var(--color-accent);
+  color: var(--color-accent-foreground);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  padding: 2px var(--space-xs);
+  border-radius: var(--tp-radius-pill);
+  min-width: 28px;
+  text-align: center;
+}
+
+.trip-card__meta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-border);
+  width: fit-content;
+}
+
+.trip-card__meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-muted-foreground);
+  font-size: var(--text-sm);
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: var(--color-secondary);
+  }
+}
+
+.trip-card__hover-detail {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 20;
+  min-width: 220px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--tp-radius-md);
+  box-shadow: var(--shadow-lg), var(--shadow-inner-glass);
+  padding: var(--space-md);
+  animation: tripCardFadeIn 150ms ease;
+}
+
+@keyframes tripCardFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.trip-card__hover-title {
+  margin: 0 0 2px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-foreground);
+
+  & + & { margin-top: 0; }
+  p + & { margin-top: var(--space-sm); }
+}
+
+.trip-card__hover-names {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}

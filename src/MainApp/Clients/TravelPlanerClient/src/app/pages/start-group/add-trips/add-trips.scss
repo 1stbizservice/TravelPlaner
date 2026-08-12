@@ -1,0 +1,91 @@
+:host {
+  display: block;
+}
+
+.trip-picker {
+  position: relative;
+  min-height: 100vh;
+  background: var(--color-background, #f0f9ff);
+  padding: var(--space-2xl) var(--space-lg) var(--space-3xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xl);
+}
+
+.trip-picker__header {
+  text-align: center;
+
+  h1 {
+    margin: 0 0 var(--space-xs);
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-foreground);
+  }
+
+  p {
+    margin: 0;
+    color: var(--color-muted-foreground);
+  }
+}
+
+@keyframes tpAuroraPulse {
+  0%, 100% { opacity: .55; }
+  50% { opacity: .9; }
+}
+
+.trip-picker__list-wrap {
+  position: relative;
+}
+
+// Ambient blue → orange glow behind the carousel panel.
+.trip-picker__list-glow {
+  position: absolute;
+  inset: -30px;
+  background: linear-gradient(120deg, rgba(28,119,195,.35), rgba(64,188,216,.22), rgba(243,146,55,.32));
+  filter: blur(55px);
+  z-index: -1;
+  border-radius: 48px;
+  animation: tpAuroraPulse 8s ease-in-out infinite;
+}
+
+.trip-picker__list-panel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--tp-radius-xl);
+  box-shadow: var(--shadow-md), var(--shadow-inner-glass);
+  padding: var(--space-sm);
+}
+
+// Carousel track — very small gutter between cards, snap scrolling.
+.trip-picker__list {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: var(--space-xs) 2px;
+  flex: 1;
+}
+
+.trip-picker__empty {
+  color: var(--color-muted-foreground);
+  margin: auto;
+  white-space: nowrap;
+}
+
+.trip-picker__form {
+  align-self: center;
+  width: 100%;
+}
+
+.trip-picker__fab {
+  position: fixed;
+  bottom: var(--space-xl);
+  right: var(--space-xl);
+}

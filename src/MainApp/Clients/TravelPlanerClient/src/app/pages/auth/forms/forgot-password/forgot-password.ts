@@ -3,7 +3,7 @@ import {FormsModule, NG_VALIDATORS, NG_VALUE_ACCESSOR, ReactiveFormsModule} from
 import {MatButton} from "@angular/material/button";
 import {MatError, MatFormField, MatInput, MatLabel} from "@angular/material/input";
 import {TranslocoDirective} from "@jsverse/transloco";
-import {AuthComponent} from "../../../services/interfaces/AuthComponent";
+import {AuthComponent} from "../../../../services/interfaces/AuthComponent";
 import {Observable} from "rxjs";
 
 @Component({

@@ -5,8 +5,9 @@ import {Directive, signal} from "@angular/core";
   exportAs: 'appToggle'
 })
 export class ToggleDirective {
-  public readonly on = signal(false);
+  private readonly _on = signal(false);
+  public readonly on = this._on.asReadonly();
   public toggle() {
-    this.on.set(!this.on());
+    this._on.set(!this.on());
   }
 }

@@ -4,6 +4,7 @@ import {UserService} from "../user-service";
 import {translate, translateSignal} from "@jsverse/transloco";
 import {SingleFormGroupComponent} from "./SingleFormGroupComponent";
 import {StringPoliciesDto} from "../../api/generated-client";
+import {stringAgg} from "../../utils/helpers/validateString";
 
 export abstract class PasswordPolicyAccess extends SingleFormGroupComponent {
     private readonly  _passwordPolicyService = inject(PasswordPolicyService);
@@ -12,7 +13,7 @@ export abstract class PasswordPolicyAccess extends SingleFormGroupComponent {
 
     public passwordHint = computed(() => {
         if (!this._policyTls()) return "";
-        return this._policyTls().join(' ').replace(/, \s*$/, "");
+        return stringAgg(this._policyTls());
     })
     protected constructor(controlName: string) {
         super(controlName);
