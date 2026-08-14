@@ -1,0 +1,19 @@
+<ng-container  [formArray]="MainFA">
+    @if (MainFA.controls.length === 0) {
+        <p class="room-card__empty">No one assigned yet.</p>
+    }
+    <mat-list>
+        @for (memberControl of CurrentControls(); track memberControl.getRawValue().id) {
+            <mat-list-item style="display: flex; flex-direction: row; justify-content: space-between">
+                <span style="flex: 1">
+                     {{memberControl.getRawValue().name}}
+                </span>
+                <button matIconButton >
+                    <mat-icon>delete</mat-icon>
+                </button>
+            </mat-list-item>
+        }
+    </mat-list>
+</ng-container>
+
+

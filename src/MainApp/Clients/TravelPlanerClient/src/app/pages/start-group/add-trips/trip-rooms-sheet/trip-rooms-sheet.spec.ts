@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 
-import { TripRoomForm } from "./trip-room-form";
+import { TripRoomsSheet } from "./trip-rooms-sheet";
 
-describe("TripRoomForm", () => {
-  let component: TripRoomForm;
-  let fixture: ComponentFixture<TripRoomForm>;
+describe("TripRoomsSheet", () => {
+  let component: TripRoomsSheet;
+  let fixture: ComponentFixture<TripRoomsSheet>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TripRoomForm],
+      imports: [TripRoomsSheet],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(TripRoomForm);
+    fixture = TestBed.createComponent(TripRoomsSheet);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

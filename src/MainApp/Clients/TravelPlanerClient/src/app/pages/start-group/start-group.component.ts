@@ -36,21 +36,9 @@ export class StartGroup {
   });
 
   constructor() {
-    effect(() => {
-      console.log('at start group');
-      console.log(this.AuthorState());
-    });
+
   }
 
-  protected registerUser() {
-    this._progressService.setFreezeMessage('registering...');
-    const data = this.startGroupMainForm.controls.organizer.value as unknown as RegisterPayload;
-    this._authService.Register(data).subscribe({});
-  }
+
 }
 
-type RegisterPayload = {
-  email: string,
-  displayName: string,
-  password: string
-}

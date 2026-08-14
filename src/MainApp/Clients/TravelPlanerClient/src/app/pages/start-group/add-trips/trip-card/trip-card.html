@@ -38,7 +38,7 @@
             <div class="trip-card__hover-detail">
         @for (room of RoomDetails(); track $index) {
             <p class="trip-card__hover-title">{{ room.name }}</p>
-            <p class="trip-card__hover-names">{{ stringAgg(room.members)}}</p>
+            <p class="trip-card__hover-names">{{ stringAgg(room.members.flatMap(x=>x.name))}}</p>
         }
       </div>
         }

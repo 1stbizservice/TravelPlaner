@@ -3,9 +3,9 @@
 
 <ng-container appToggleDirective #openMember="appToggle"  class="trip-form" [formGroup]="MainFG" >
         <div class="trip-form-row">
-                <app-trip-room-form  [formControl]="MainFG.controls.roomsBreakDown">
+                <app-trip-rooms-sheet formControlName="roomsBreakDown">
 
-                </app-trip-room-form>
+                </app-trip-rooms-sheet>
 
         </div>
         <h2 class="trip-form__title">{{ mode() == 'existed' ? 'Edit trip' : 'Plan a trip' }}</h2>

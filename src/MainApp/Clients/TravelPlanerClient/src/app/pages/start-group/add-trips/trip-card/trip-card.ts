@@ -5,6 +5,7 @@ import {MatIconModule} from "@angular/material/icon";
 import {TranslocoDirective} from "@jsverse/transloco";
 import {injectDateTransfer, stringAgg} from "../../../../utils/helpers/validateString";
 import {Moment} from "moment";
+import {MemberData, TripData} from "../../../../services/trips-service";
 
 @Component({
   selector: "app-trip-card",
@@ -15,12 +16,17 @@ import {Moment} from "moment";
 export class TripCard {
   public Trip  = input.required<TripData>();
   public isSelected = input.required<boolean>();
+
   protected onDeleteClick = output<TripData>();
   public Rooms = computed(()=>this.Trip().roomsBreakDown.length);
-  public Members = computed(()=> this.Trip().roomsBreakDown.reduce<Set<string>>((acc, cur)=> {
-    cur.members.forEach(m=>acc.add(m));
-    return acc;
-  },new Set<string>()).size)
+  public Members = computed(()=> {
+    const roomsBreakDown = this.Trip().roomsBreakDown;
+    return roomsBreakDown.reduce<Set<MemberData>>((acc, cur)=> {
+      cur.members.forEach(m=>acc.add(m));
+      return acc;
+    },new Set<MemberData>()).size;
+
+  })
   private readonly DateFrom = injectDateTransfer(computed(()=> this.Trip().dateFrom?.toDate() ?? null));
   private readonly DateTo = injectDateTransfer(computed(()=> this.Trip().dateTo?.toDate() ?? null));
 
@@ -34,15 +40,4 @@ export class TripCard {
 public RoomDetails = computed(()=>this.Trip().roomsBreakDown)
 
   protected readonly stringAgg = stringAgg;
-}
-export type TripData = {
-  id: number,
-  location: string,
-  dateFrom: Moment | null,
-  dateTo: Moment | null,
-  roomsBreakDown : RoomBreakDown[]
-}
-export type RoomBreakDown = {
-  name: string,
-  members: string[]
 }

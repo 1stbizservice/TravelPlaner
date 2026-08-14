@@ -1,0 +1,41 @@
+
+
+        <form  [formGroup]="MainFG" >
+            <mat-toolbar  >
+                <button type="button" matIconButton (click)="panel.toggle()">
+                    @if(panel.expanded) {
+                        <mat-icon>keyboard_arrow_right</mat-icon>
+                    } @else {
+                        <mat-icon>keyboard_arrow_down</mat-icon>
+                    }
+
+                </button>
+                <mat-form-field>
+                    <input
+                            class="room-card__name"
+                            type="text"
+                            matInput
+                            formControlName="name"
+                            placeholder="Room name"
+                    />
+
+                </mat-form-field>
+                <span>
+                        <button matIconButton type="button" aria-label="Add everyone to this room" (click)="selectAllIntoRoom()">
+                        <mat-icon [matBadge]="CurrentMember().length">group</mat-icon>
+                    </button>
+                    <button matIconButton type="button"  (click)="deleteRoom()">
+                        <mat-icon>delete</mat-icon>
+                    </button>
+                    </span>
+            </mat-toolbar>
+            <mat-expansion-panel #panel  hideToggle="true" >
+                <app-trip-members-list [formControl]="MainFG.controls.members"></app-trip-members-list>
+                <mat-action-row>
+                    <button matButton="outlined" type="button" (click)="openPopover($event)">
+                        <mat-icon>add</mat-icon> Add members
+                    </button>
+                </mat-action-row>
+            </mat-expansion-panel>
+        </form>
+

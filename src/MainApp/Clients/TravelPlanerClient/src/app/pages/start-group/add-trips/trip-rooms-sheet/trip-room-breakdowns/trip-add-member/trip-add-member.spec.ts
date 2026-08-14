@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 
-import { TripMember } from "./trip-member";
+import { TripAddMember } from "./trip-add-member";
 
-describe("TripMember", () => {
-  let component: TripMember;
-  let fixture: ComponentFixture<TripMember>;
+describe("TripAddMember", () => {
+  let component: TripAddMember;
+  let fixture: ComponentFixture<TripAddMember>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TripMember],
+      imports: [TripAddMember],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(TripMember);
+    fixture = TestBed.createComponent(TripAddMember);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

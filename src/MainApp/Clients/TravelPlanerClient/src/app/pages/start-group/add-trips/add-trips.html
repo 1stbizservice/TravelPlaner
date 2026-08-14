@@ -13,14 +13,16 @@
                 </button>
 
                 <section class="trip-picker__list" #track>
-                    @for (trip of Trips(); track trip.id) {
-                        <app-trip-card (click)="selectTrip($index)"
-                                [Trip]="trip"
-                                (onDeleteClick)="RemoveElement($index)"
-                                       [isSelected]="CurrentTripControl().getRawValue().id == trip.id"></app-trip-card>
-                    } @empty {
-                        <p class="trip-picker__empty">No trips yet — plan your first one below.</p>
-                    }
+                        @for (trip of Trips(); track trip.id) {
+                            <app-trip-card (click)="selectTrip($index)"
+                                           [Trip]="trip"
+                                           (onDeleteClick)="RemoveElement($index)"
+                                           [isSelected]="CurrentTripControl().getRawValue().id == trip.id"></app-trip-card>
+                        } @empty {
+                            <p class="trip-picker__empty">No trips yet — plan your first one below.</p>
+
+                        }
+
                 </section>
 
                 <button matIconButton type="button" aria-label="Scroll right" (click)="scrollTrack(1)">
@@ -28,8 +30,9 @@
                 </button>
             </div>
         </div>
+
         <div >
-            <app-trip-form [cFormGroup]="CurrentTripControl()"
+            <app-trip-form [formControl]="CurrentTripControl()"
                     class="trip-picker__form"
                     [mode]="'existed'"
                            (addTrip)="AddElement($event)"
