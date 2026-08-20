@@ -19,9 +19,7 @@ using Tp.UserManagement.Cqrs.DTOs;
 using Tp.UserManagement.Cqrs.Queries.Check;
 using Tp.UserManagement.Cqrs.Queries.Get;
 using Tp.UserManagement.Services;
-using UserManagement.Models.App;
-using UserManagement.Services;
-using UserManagement.Services.Handler;
+
 
 namespace Tp.UserManagement.Controllers;
 [ApiController]

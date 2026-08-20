@@ -5,10 +5,10 @@ using Microsoft.AspNetCore.Authorization.Policy;
 using Microsoft.EntityFrameworkCore;
 using Tp.AuthenScheme.Policies;
 using Tp.Contracts;
+using Tp.UserManagement.Data;
 using Tp.UserManagement.Services;
-using UserManagement.Data;
 
-namespace UserManagement.Services.Handler;
+namespace Tp.UserManagement.Services.Handler;
 
 public class ActiveUserHandler(UserDbContext dbContext) : StrictUserHandler
 {

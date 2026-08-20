@@ -1,7 +1,7 @@
 using FluentValidation;
 using MediatR;
 using Tp.UserManagement.Cqrs.DTOs;
-using UserManagement.Models.App;
+using Tp.UserManagement.Models.App;
 
 namespace Tp.UserManagement.Cqrs.Commands.ASignIn;
 

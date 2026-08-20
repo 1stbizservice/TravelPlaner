@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace UserManagement.Models.App;
+namespace Tp.UserManagement.Models.App;
 public enum RevokedReason {LOGOUT, ROTATE, REUSE}
 public enum DeviceType {BROWSER, MOBILE}
 public class RefreshToken

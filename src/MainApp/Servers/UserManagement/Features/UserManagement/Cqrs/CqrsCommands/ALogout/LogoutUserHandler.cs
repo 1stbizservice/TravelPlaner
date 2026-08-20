@@ -1,7 +1,7 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using UserManagement.Data;
-using UserManagement.Models.App;
+using Tp.UserManagement.Data;
+using Tp.UserManagement.Models.App;
 
 namespace Tp.UserManagement.Cqrs.Commands.ALogout;
 

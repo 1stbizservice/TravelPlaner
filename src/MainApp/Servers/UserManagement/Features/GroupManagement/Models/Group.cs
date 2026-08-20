@@ -1,7 +1,7 @@
 using Tp.Contracts;
 using Tp.EF.AuditingConfig;
 
-namespace GroupManagement.Models.Group;
+namespace Tp.GroupManagement.Models.Group;
 public class AppGroup : IAuditable
 {
     public int Id {get;set;}

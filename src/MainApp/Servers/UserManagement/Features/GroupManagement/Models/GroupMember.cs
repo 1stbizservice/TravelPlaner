@@ -1,9 +1,10 @@
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using UserManagement.Models.App;
+using Tp.UserManagement.Models.App;
 
-namespace GroupManagement.Models.Group;
+
+namespace Tp.GroupManagement.Models.Group;
 public class AppGroupMember
 {
     public int Id {get;set;}

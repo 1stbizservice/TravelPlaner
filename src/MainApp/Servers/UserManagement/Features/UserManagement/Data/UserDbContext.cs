@@ -3,12 +3,13 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Diagnostics.Internal;
-using UserManagement.Models.App;
+
 using Tp.Contracts;
 using Tp.EF.AuditingConfig;
 using Tp.EF.DatetimeConfig;
+using Tp.UserManagement.Models.App;
 
-namespace UserManagement.Data;
+namespace Tp.UserManagement.Data;
 public class UserDbContext(DbContextOptions<UserDbContext> options, ICurrentUser currentUser) : IdentityDbContext<AppUser, AppUserRole, int>(options)
 {
     private readonly ICurrentUser _currentUser = currentUser;

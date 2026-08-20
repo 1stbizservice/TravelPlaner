@@ -8,10 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Tp.Contracts;
 using Tp.GlobalExceptionHandler;
 using Tp.AuthenScheme;
-using UserManagement.Data;
-using UserManagement.Models.App;
-using UserManagement.Services;
-using UserManagement.Services.Handler;
+
 using Tp.AuthenScheme.Policies;
 using Tp.UserManagement.DI;
 using Tp.UserManagement.Services;
@@ -21,6 +18,9 @@ using Microsoft.Extensions.Options;
 using System.Text.Json.Serialization;
 using Microsoft.OpenApi.Any;
 using Tp.AuthenScheme.Services;
+using Tp.TripManagement.Data;
+using Tp.UserManagement.Services.Handler;
+using Tp.UserManagement.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,6 +30,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddIdentityConfigs(builder.Configuration);
 builder.Services.AddNpgsql<UserDbContext>(builder.Configuration.GetConnectionString("Npgsql"));
 builder.Services.AddNpgsql<GroupDbContext>(builder.Configuration.GetConnectionString("Npgsql"));
+builder.Services.AddNpgsql<TripDbContext>(builder.Configuration.GetConnectionString("Npgsql"));
 
 builder.Services.AddAuthenSchemeWithJwt<CookieTokenProvider>(cfg => cfg.UseSoft(true).UseStrict<ActiveUserHandler>());
 
@@ -90,6 +91,8 @@ if (app.Environment.IsDevelopment())
     userDb.Database.Migrate();
     var groupDb = scope.ServiceProvider.GetRequiredService<GroupDbContext>();
     groupDb.Database.Migrate();
+    var tripDb = scope.ServiceProvider.GetRequiredService<TripDbContext>();
+    tripDb.Database.Migrate();
     app.MapOpenApi();
 
     // app.Use(async (context, next) =>

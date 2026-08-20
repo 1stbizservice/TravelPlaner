@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Identity;
-using UserManagement.Data;
-using UserManagement.Models.App;
+using Tp.UserManagement.Data;
+using Tp.UserManagement.Models.App;
 
 namespace Tp.UserManagement.DI;
 public static class IdentityExtentions

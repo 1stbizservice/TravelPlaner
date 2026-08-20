@@ -11,9 +11,8 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Tp.AuthenScheme;
 using Tp.AuthenScheme.Services;
-using UserManagement.Data;
-using UserManagement.Models.App;
-using UserManagement.Services.Handler;
+using Tp.UserManagement.Models.App;
+
 
 namespace Tp.UserManagement.Services;
 public interface ITokenCreationService

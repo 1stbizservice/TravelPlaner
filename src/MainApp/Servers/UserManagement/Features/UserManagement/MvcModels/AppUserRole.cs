@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 
-namespace UserManagement.Models.App;
+namespace Tp.UserManagement.Models.App;
 public enum AppRoles
 {
     PRIMARY, PARTICIPANT

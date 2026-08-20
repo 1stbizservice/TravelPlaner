@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Tp.Contracts;
 using Tp.EF.AuditingConfig;
 
-namespace UserManagement.Models.App;
+namespace Tp.UserManagement.Models.App;
 
 public class AppUser : IdentityUser<int>, IAuditable
 {

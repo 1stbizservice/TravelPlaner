@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Identity;
-using UserManagement.Models.App;
+using Tp.UserManagement.Models.App;
 
-namespace UserManagement.Data;
+namespace Tp.UserManagement.Data;
 public static class SeedData
 {
     public static async Task SeedIdentity(IServiceProvider serviceProvider, IConfiguration configuration)

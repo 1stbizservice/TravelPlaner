@@ -1,4 +1,3 @@
-using GroupManagement.Models.Group;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +6,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics.Internal;
 using Tp.Contracts;
 using Tp.EF.AuditingConfig;
 using Tp.EF.DatetimeConfig;
+using Tp.GroupManagement.Models.Group;
 
 namespace GroupManagement.Data;
 public class GroupDbContext(DbContextOptions<GroupDbContext> options, ICurrentUser currentUser) : DbContext(options)

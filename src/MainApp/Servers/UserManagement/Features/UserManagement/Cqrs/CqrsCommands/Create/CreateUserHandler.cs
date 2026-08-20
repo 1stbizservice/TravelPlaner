@@ -1,7 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Tp.Contracts;
-using UserManagement.Models.App;
+using Tp.UserManagement.Models.App;
 
 namespace Tp.UserManagement.Cqrs.Commands.Create;
 

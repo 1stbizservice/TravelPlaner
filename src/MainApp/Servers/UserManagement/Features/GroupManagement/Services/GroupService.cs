@@ -1,12 +1,14 @@
 using System.Threading.Tasks;
 using GroupManagement.Data;
-using GroupManagement.Models.Group;
+
 using Microsoft.EntityFrameworkCore;
 using Tp.Contracts;
-using UserManagement.Models.App;
+using Tp.GroupManagement.Models.Group;
+using Tp.UserManagement.Models.App;
 
 
-namespace GroupManagement.Services;
+
+namespace Tp.GroupManagement.Services;
 public class GroupService(ICurrentUser CurrentUser, GroupDbContext dbContext, ILogger<GroupService> logger)
 {
     public async Task CreateNewGroup(string name, string description, List<AppGroupMember>? members)
