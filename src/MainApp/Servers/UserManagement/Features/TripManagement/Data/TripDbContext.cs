@@ -13,6 +13,10 @@ public class TripDbContext(DbContextOptions<TripDbContext> options, ICurrentUser
 {
     private readonly ICurrentUser _currentUser = currentUser;
     public DbSet<Trip> Trips => Set<Trip>();
+    public DbSet<Tour> Tours => Set<Tour>();
+    public DbSet<Room> Rooms => Set<Room>();
+    public DbSet<Member> Members => Set<Member>();
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

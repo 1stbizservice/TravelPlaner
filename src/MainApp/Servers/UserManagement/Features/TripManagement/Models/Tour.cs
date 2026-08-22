@@ -13,7 +13,7 @@ public enum TourStatus
 public class Tour : IAuditable
 {
     public Guid Id { get; private set; } = Guid.CreateVersion7();
-    public Guid OwnerId { get; private set; }          // soft ref, no FK
+    public int OwnerId { get; private set; }          // user Id
     public string Name { get; private set; } = null!;
     public TourStatus Status { get; private set; } = TourStatus.Planning;
     private readonly List<Trip> _trips = [];
@@ -49,3 +49,4 @@ public class TourConfiguration : IEntityTypeConfiguration<Tour>
             """ "Status" IN ('Planning','OnGoing','Archived') """));
     }
 }
+

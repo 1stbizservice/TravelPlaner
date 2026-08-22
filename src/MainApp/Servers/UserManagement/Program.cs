@@ -21,6 +21,7 @@ using Tp.AuthenScheme.Services;
 using Tp.TripManagement.Data;
 using Tp.UserManagement.Services.Handler;
 using Tp.UserManagement.Data;
+using Tp.Cqrs.Common.Behaviors;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -56,7 +57,7 @@ builder.Services.AddCors(options =>
               .AllowCredentials());
 
 });
-builder.Services.AddCqrsServices();
+builder.Services.AddCqrsCommonBehaviors();
 
 builder.Services.TpAddGlobalExceptionHandlers();
 
@@ -76,6 +77,14 @@ builder.Services.AddOpenApi(options =>
             schema.Type = "string";
             schema.Format = null;
             schema.Enum = [.. Enum.GetNames(context.JsonTypeInfo.Type).Select(name => (IOpenApiAny)new OpenApiString(name))];
+        }
+        if (context.JsonTypeInfo.Type == typeof(SortTerm))
+        {
+            schema.Type = "string";
+            schema.Properties?.Clear();
+            schema.Required?.Clear();
+            schema.Example = new OpenApiString("-createdAt");
+            schema.Description = "Sort key, prefix with '-' for descending.";
         }
         return Task.CompletedTask;
     });
