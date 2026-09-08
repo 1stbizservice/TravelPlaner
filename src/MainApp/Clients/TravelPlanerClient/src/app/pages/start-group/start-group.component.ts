@@ -20,8 +20,8 @@ import {ProgressService} from "../../services/progress-service";
 import {AddTrips} from "./add-trips/add-trips";
 
 @Component({
-  selector: "app-start-group",
-  imports: [MatStepperModule, MatIconModule, RouterModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatChipsModule, MatDatepickerModule, MatCheckboxModule, RegisterOrganizer, AddTrips],
+  selector: "clapp-start-group",
+  imports: [MatStepperModule, MatIconModule, RouterModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatChipsModule, MatDatepickerModule, MatCheckboxModule],
   templateUrl: "./start-group.component.html",
   styleUrl: "./start-group.component.scss",
 })

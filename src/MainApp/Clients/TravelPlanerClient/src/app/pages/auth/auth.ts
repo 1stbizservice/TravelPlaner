@@ -11,7 +11,7 @@ import {MatButton} from "@angular/material/button";
 import {ForgotPassword} from "./forms/forgot-password/forgot-password";
 
 @Component({
-  selector: "app-auth",
+  selector: "clapp-auth",
   imports: [
     AuthCard,
     ReactiveFormsModule,

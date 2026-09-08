@@ -50,7 +50,9 @@ export const routes: Routes = [
     {
         path: 'manage-trips', loadComponent: ()=> import('./pages/manage-trips/manage-trips').then(x=> x.ManageTrips),
         canMatch: [AuthGuard],
-
+    },
+    {
+        path: 'tour', loadChildren: () => import('./pages/tour/routes/tour.routes').then(x=>x.TOUR_ROUTES)
     }
 ];
 

@@ -7,7 +7,7 @@ import {AuthComponent} from "../../../../services/interfaces/AuthComponent";
 import {Observable} from "rxjs";
 
 @Component({
-  selector: "app-forgot-password",
+  selector: "clapp-forgot-password",
     imports: [
         FormsModule,
         MatButton,

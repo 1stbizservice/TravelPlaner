@@ -2,7 +2,7 @@ import {Component, input} from "@angular/core";
 import {MatIcon} from "@angular/material/icon";
 
 @Component({
-  selector: "app-alert-bar",
+  selector: "clapp-alert-bar",
     imports: [
         MatIcon
     ],

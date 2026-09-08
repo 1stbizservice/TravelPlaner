@@ -5,7 +5,7 @@ import {StandardProgressBar} from "../standard-progress-bar/standard-progress-ba
 import {ProgressState} from "../../services/progress-service";
 
 @Component({
-  selector: "app-freeze-pane",
+  selector: "clapp-freeze-pane",
   imports: [MatDialogModule, MatProgressBarModule, StandardProgressBar],
   templateUrl: "./freeze-pane.html",
   styleUrl: "./freeze-pane.scss",

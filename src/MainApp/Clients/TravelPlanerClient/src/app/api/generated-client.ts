@@ -460,19 +460,52 @@ export class UserClient implements IUserClient {
     }
 }
 
-export interface IGroupClient {
+export interface ITourClient {
+    /**
+     * @param pageSize (optional) 
+     * @param pageNumber (optional) 
+     * @param sort (optional) 
+     * @param tourId (optional) 
+     * @param name (optional) 
+     * @param status (optional) 
+     * @param createdFrom (optional) 
+     * @param createdTo (optional) 
+     * @return OK
+     */
+    tourMany(groupId: string, pageSize: number | undefined, pageNumber: number | undefined, sort: string[] | undefined, tourId: string | undefined, name: string | undefined, status: string | undefined, createdFrom: Date | undefined, createdTo: Date | undefined): Observable<PageResultDtoOfTourDto>;
+    /**
+     * @param pageSize (optional) 
+     * @param pageNumber (optional) 
+     * @param sort (optional) 
+     * @param tripId (optional) 
+     * @param location (optional) 
+     * @param dateFrom (optional) 
+     * @param dateTo (optional) 
+     * @return OK
+     */
+    tourSingle(tourId: string, groupId: string, pageSize: number | undefined, pageNumber: number | undefined, sort: string[] | undefined, tripId: string | undefined, location: string | undefined, dateFrom: Date | undefined, dateTo: Date | undefined): Observable<PageResultDtoOfTripDto>;
+    /**
+     * @param pageSize (optional) 
+     * @param pageNumber (optional) 
+     * @param sort (optional) 
+     * @param roomId (optional) 
+     * @param roomName (optional) 
+     * @return OK
+     */
+    trip(tripId: string, pageSize: number | undefined, pageNumber: number | undefined, sort: string[] | undefined, roomId: string | undefined, roomName: string | undefined, groupId: string): Observable<PageResultDtoOfRoomDto>;
     /**
      * @return OK
      */
-    browse(): Observable<void>;
+    addNewGroup(groupId: string): Observable<void>;
     /**
+     * @param query (optional) 
      * @return OK
      */
-    addNewGroup(): Observable<void>;
+    testType(query: string[] | undefined, groupId: string): Observable<void>;
 }
 
 @Injectable()
-export class GroupClient implements IGroupClient {
+export class TourClient implements ITourClient {
     private http: HttpClient;
     private baseUrl: string;
     protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
@@ -483,34 +516,78 @@ export class GroupClient implements IGroupClient {
     }
 
     /**
+     * @param pageSize (optional) 
+     * @param pageNumber (optional) 
+     * @param sort (optional) 
+     * @param tourId (optional) 
+     * @param name (optional) 
+     * @param status (optional) 
+     * @param createdFrom (optional) 
+     * @param createdTo (optional) 
      * @return OK
      */
-    browse(): Observable<void> {
-        let url_ = this.baseUrl + "/api/Group/Browse";
+    tourMany(groupId: string, pageSize: number | undefined, pageNumber: number | undefined, sort: string[] | undefined, tourId: string | undefined, name: string | undefined, status: string | undefined, createdFrom: Date | undefined, createdTo: Date | undefined): Observable<PageResultDtoOfTourDto> {
+        let url_ = this.baseUrl + "/api/Tour/{GroupId}?";
+        if (groupId === undefined || groupId === null)
+            throw new globalThis.Error("The parameter 'groupId' must be defined.");
+        url_ = url_.replace("{GroupId}", encodeURIComponent("" + groupId));
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
+        if (pageNumber === null)
+            throw new globalThis.Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "pageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (sort === null)
+            throw new globalThis.Error("The parameter 'sort' cannot be null.");
+        else if (sort !== undefined)
+            sort && sort.forEach(item => { url_ += "sort=" + encodeURIComponent("" + item) + "&"; });
+        if (tourId === null)
+            throw new globalThis.Error("The parameter 'tourId' cannot be null.");
+        else if (tourId !== undefined)
+            url_ += "TourId=" + encodeURIComponent("" + tourId) + "&";
+        if (name === null)
+            throw new globalThis.Error("The parameter 'name' cannot be null.");
+        else if (name !== undefined)
+            url_ += "Name=" + encodeURIComponent("" + name) + "&";
+        if (status === null)
+            throw new globalThis.Error("The parameter 'status' cannot be null.");
+        else if (status !== undefined)
+            url_ += "Status=" + encodeURIComponent("" + status) + "&";
+        if (createdFrom === null)
+            throw new globalThis.Error("The parameter 'createdFrom' cannot be null.");
+        else if (createdFrom !== undefined)
+            url_ += "CreatedFrom=" + encodeURIComponent(createdFrom ? "" + createdFrom.toISOString() : "") + "&";
+        if (createdTo === null)
+            throw new globalThis.Error("The parameter 'createdTo' cannot be null.");
+        else if (createdTo !== undefined)
+            url_ += "CreatedTo=" + encodeURIComponent(createdTo ? "" + createdTo.toISOString() : "") + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
+                "Accept": "application/json"
             })
         };
 
         return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processBrowse(response_);
+            return this.processTourMany(response_);
         })).pipe(_observableCatch((response_: any) => {
             if (response_ instanceof HttpResponseBase) {
                 try {
-                    return this.processBrowse(response_ as any);
+                    return this.processTourMany(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<void>;
+                    return _observableThrow(e) as any as Observable<PageResultDtoOfTourDto>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<void>;
+                return _observableThrow(response_) as any as Observable<PageResultDtoOfTourDto>;
         }));
     }
 
-    protected processBrowse(response: HttpResponseBase): Observable<void> {
+    protected processTourMany(response: HttpResponseBase): Observable<PageResultDtoOfTourDto> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -519,7 +596,181 @@ export class GroupClient implements IGroupClient {
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
         if (status === 200) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return _observableOf(null as any);
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PageResultDtoOfTourDto;
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param pageSize (optional) 
+     * @param pageNumber (optional) 
+     * @param sort (optional) 
+     * @param tripId (optional) 
+     * @param location (optional) 
+     * @param dateFrom (optional) 
+     * @param dateTo (optional) 
+     * @return OK
+     */
+    tourSingle(tourId: string, groupId: string, pageSize: number | undefined, pageNumber: number | undefined, sort: string[] | undefined, tripId: string | undefined, location: string | undefined, dateFrom: Date | undefined, dateTo: Date | undefined): Observable<PageResultDtoOfTripDto> {
+        let url_ = this.baseUrl + "/api/Tour/{GroupId}/{TourId}?";
+        if (tourId === undefined || tourId === null)
+            throw new globalThis.Error("The parameter 'tourId' must be defined.");
+        url_ = url_.replace("{TourId}", encodeURIComponent("" + tourId));
+        if (groupId === undefined || groupId === null)
+            throw new globalThis.Error("The parameter 'groupId' must be defined.");
+        url_ = url_.replace("{GroupId}", encodeURIComponent("" + groupId));
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
+        if (pageNumber === null)
+            throw new globalThis.Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "pageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (sort === null)
+            throw new globalThis.Error("The parameter 'sort' cannot be null.");
+        else if (sort !== undefined)
+            sort && sort.forEach(item => { url_ += "sort=" + encodeURIComponent("" + item) + "&"; });
+        if (tripId === null)
+            throw new globalThis.Error("The parameter 'tripId' cannot be null.");
+        else if (tripId !== undefined)
+            url_ += "TripId=" + encodeURIComponent("" + tripId) + "&";
+        if (location === null)
+            throw new globalThis.Error("The parameter 'location' cannot be null.");
+        else if (location !== undefined)
+            url_ += "Location=" + encodeURIComponent("" + location) + "&";
+        if (dateFrom === null)
+            throw new globalThis.Error("The parameter 'dateFrom' cannot be null.");
+        else if (dateFrom !== undefined)
+            url_ += "DateFrom=" + encodeURIComponent(dateFrom ? "" + dateFrom.toISOString() : "") + "&";
+        if (dateTo === null)
+            throw new globalThis.Error("The parameter 'dateTo' cannot be null.");
+        else if (dateTo !== undefined)
+            url_ += "DateTo=" + encodeURIComponent(dateTo ? "" + dateTo.toISOString() : "") + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processTourSingle(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processTourSingle(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PageResultDtoOfTripDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PageResultDtoOfTripDto>;
+        }));
+    }
+
+    protected processTourSingle(response: HttpResponseBase): Observable<PageResultDtoOfTripDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PageResultDtoOfTripDto;
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param pageSize (optional) 
+     * @param pageNumber (optional) 
+     * @param sort (optional) 
+     * @param roomId (optional) 
+     * @param roomName (optional) 
+     * @return OK
+     */
+    trip(tripId: string, pageSize: number | undefined, pageNumber: number | undefined, sort: string[] | undefined, roomId: string | undefined, roomName: string | undefined, groupId: string): Observable<PageResultDtoOfRoomDto> {
+        let url_ = this.baseUrl + "/api/Tour/{GroupId}/Trip/{TripId}?";
+        if (tripId === undefined || tripId === null)
+            throw new globalThis.Error("The parameter 'tripId' must be defined.");
+        url_ = url_.replace("{TripId}", encodeURIComponent("" + tripId));
+        if (groupId === undefined || groupId === null)
+            throw new globalThis.Error("The parameter 'groupId' must be defined.");
+        url_ = url_.replace("{GroupId}", encodeURIComponent("" + groupId));
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
+        if (pageNumber === null)
+            throw new globalThis.Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "pageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (sort === null)
+            throw new globalThis.Error("The parameter 'sort' cannot be null.");
+        else if (sort !== undefined)
+            sort && sort.forEach(item => { url_ += "sort=" + encodeURIComponent("" + item) + "&"; });
+        if (roomId === null)
+            throw new globalThis.Error("The parameter 'roomId' cannot be null.");
+        else if (roomId !== undefined)
+            url_ += "RoomId=" + encodeURIComponent("" + roomId) + "&";
+        if (roomName === null)
+            throw new globalThis.Error("The parameter 'roomName' cannot be null.");
+        else if (roomName !== undefined)
+            url_ += "RoomName=" + encodeURIComponent("" + roomName) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processTrip(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processTrip(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PageResultDtoOfRoomDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PageResultDtoOfRoomDto>;
+        }));
+    }
+
+    protected processTrip(response: HttpResponseBase): Observable<PageResultDtoOfRoomDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PageResultDtoOfRoomDto;
+            return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -532,8 +783,11 @@ export class GroupClient implements IGroupClient {
     /**
      * @return OK
      */
-    addNewGroup(): Observable<void> {
-        let url_ = this.baseUrl + "/api/Group/AddNewGroup";
+    addNewGroup(groupId: string): Observable<void> {
+        let url_ = this.baseUrl + "/api/Tour/{GroupId}/AddNewGroup";
+        if (groupId === undefined || groupId === null)
+            throw new globalThis.Error("The parameter 'groupId' must be defined.");
+        url_ = url_.replace("{GroupId}", encodeURIComponent("" + groupId));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -575,6 +829,372 @@ export class GroupClient implements IGroupClient {
         }
         return _observableOf(null as any);
     }
+
+    /**
+     * @param query (optional) 
+     * @return OK
+     */
+    testType(query: string[] | undefined, groupId: string): Observable<void> {
+        let url_ = this.baseUrl + "/api/Tour/{GroupId}/TestType?";
+        if (groupId === undefined || groupId === null)
+            throw new globalThis.Error("The parameter 'groupId' must be defined.");
+        url_ = url_.replace("{GroupId}", encodeURIComponent("" + groupId));
+        if (query === null)
+            throw new globalThis.Error("The parameter 'query' cannot be null.");
+        else if (query !== undefined)
+            query && query.forEach(item => { url_ += "query=" + encodeURIComponent("" + item) + "&"; });
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processTestType(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processTestType(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processTestType(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+export interface IGroupClient {
+    /**
+     * @param pageNumber (optional) 
+     * @param pageSize (optional) 
+     * @param sorts (optional) 
+     * @param name (optional) 
+     * @param createdAtFrom (optional) 
+     * @param createdAtTo (optional) 
+     * @return OK
+     */
+    many(pageNumber: number | undefined, pageSize: number | undefined, sorts: string[] | undefined, name: string | undefined, createdAtFrom: Date | undefined, createdAtTo: Date | undefined): Observable<PageResultDtoOfGroupDto>;
+    /**
+     * @param pageNumber (optional) 
+     * @param pageSize (optional) 
+     * @param sorts (optional) 
+     * @return OK
+     */
+    single(pageNumber: number | undefined, pageSize: number | undefined, sorts: string[] | undefined, groupId: string): Observable<GroupDto>;
+    /**
+     * @param pageNumber (optional) 
+     * @param pageSize (optional) 
+     * @param sorts (optional) 
+     * @return OK
+     */
+    members(pageNumber: number | undefined, pageSize: number | undefined, sorts: string[] | undefined, groupId: string): Observable<PageResultDtoOfGroupMemberDto>;
+    /**
+     * @return OK
+     */
+    addNewGroup2(): Observable<void>;
+}
+
+@Injectable()
+export class GroupClient implements IGroupClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "https://localhost:8051/";
+    }
+
+    /**
+     * @param pageNumber (optional) 
+     * @param pageSize (optional) 
+     * @param sorts (optional) 
+     * @param name (optional) 
+     * @param createdAtFrom (optional) 
+     * @param createdAtTo (optional) 
+     * @return OK
+     */
+    many(pageNumber: number | undefined, pageSize: number | undefined, sorts: string[] | undefined, name: string | undefined, createdAtFrom: Date | undefined, createdAtTo: Date | undefined): Observable<PageResultDtoOfGroupDto> {
+        let url_ = this.baseUrl + "/api/Group?";
+        if (pageNumber === null)
+            throw new globalThis.Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        if (sorts === null)
+            throw new globalThis.Error("The parameter 'sorts' cannot be null.");
+        else if (sorts !== undefined)
+            sorts && sorts.forEach(item => { url_ += "Sorts=" + encodeURIComponent("" + item) + "&"; });
+        if (name === null)
+            throw new globalThis.Error("The parameter 'name' cannot be null.");
+        else if (name !== undefined)
+            url_ += "Name=" + encodeURIComponent("" + name) + "&";
+        if (createdAtFrom === null)
+            throw new globalThis.Error("The parameter 'createdAtFrom' cannot be null.");
+        else if (createdAtFrom !== undefined)
+            url_ += "CreatedAtFrom=" + encodeURIComponent(createdAtFrom ? "" + createdAtFrom.toISOString() : "") + "&";
+        if (createdAtTo === null)
+            throw new globalThis.Error("The parameter 'createdAtTo' cannot be null.");
+        else if (createdAtTo !== undefined)
+            url_ += "CreatedAtTo=" + encodeURIComponent(createdAtTo ? "" + createdAtTo.toISOString() : "") + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processMany(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processMany(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PageResultDtoOfGroupDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PageResultDtoOfGroupDto>;
+        }));
+    }
+
+    protected processMany(response: HttpResponseBase): Observable<PageResultDtoOfGroupDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PageResultDtoOfGroupDto;
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param pageNumber (optional) 
+     * @param pageSize (optional) 
+     * @param sorts (optional) 
+     * @return OK
+     */
+    single(pageNumber: number | undefined, pageSize: number | undefined, sorts: string[] | undefined, groupId: string): Observable<GroupDto> {
+        let url_ = this.baseUrl + "/api/Group/{GroupId}?";
+        if (groupId === undefined || groupId === null)
+            throw new globalThis.Error("The parameter 'groupId' must be defined.");
+        url_ = url_.replace("{GroupId}", encodeURIComponent("" + groupId));
+        if (pageNumber === null)
+            throw new globalThis.Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        if (sorts === null)
+            throw new globalThis.Error("The parameter 'sorts' cannot be null.");
+        else if (sorts !== undefined)
+            sorts && sorts.forEach(item => { url_ += "Sorts=" + encodeURIComponent("" + item) + "&"; });
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processSingle(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processSingle(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<GroupDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<GroupDto>;
+        }));
+    }
+
+    protected processSingle(response: HttpResponseBase): Observable<GroupDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as GroupDto;
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param pageNumber (optional) 
+     * @param pageSize (optional) 
+     * @param sorts (optional) 
+     * @return OK
+     */
+    members(pageNumber: number | undefined, pageSize: number | undefined, sorts: string[] | undefined, groupId: string): Observable<PageResultDtoOfGroupMemberDto> {
+        let url_ = this.baseUrl + "/api/Group/{GroupId}/Members?";
+        if (groupId === undefined || groupId === null)
+            throw new globalThis.Error("The parameter 'groupId' must be defined.");
+        url_ = url_.replace("{GroupId}", encodeURIComponent("" + groupId));
+        if (pageNumber === null)
+            throw new globalThis.Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        if (sorts === null)
+            throw new globalThis.Error("The parameter 'sorts' cannot be null.");
+        else if (sorts !== undefined)
+            sorts && sorts.forEach(item => { url_ += "Sorts=" + encodeURIComponent("" + item) + "&"; });
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processMembers(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processMembers(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PageResultDtoOfGroupMemberDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PageResultDtoOfGroupMemberDto>;
+        }));
+    }
+
+    protected processMembers(response: HttpResponseBase): Observable<PageResultDtoOfGroupMemberDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PageResultDtoOfGroupMemberDto;
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    addNewGroup2(): Observable<void> {
+        let url_ = this.baseUrl + "/api/Group/AddNewGroup";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processAddNewGroup2(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processAddNewGroup2(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processAddNewGroup2(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+export enum AppMemberRole {
+    PRIMARY = "PRIMARY",
+    PARTICIPANT = "PARTICIPANT",
 }
 
 export enum AppUserStatus {
@@ -598,6 +1218,78 @@ export enum DeviceType {
     MOBILE = "MOBILE",
 }
 
+export interface GroupDto {
+    id: string;
+    name: string;
+    description: string;
+    totalMembers: number;
+    createdAt: Date;
+
+    [key: string]: any;
+}
+
+export interface GroupMemberDto {
+    id: string;
+    groupId: string;
+    name: string;
+    role: AppMemberRole;
+
+    [key: string]: any;
+}
+
+export interface PageResultDtoOfGroupDto {
+    payload: GroupDto[];
+    pageNumber: number;
+    pageSize: number;
+    total: number;
+
+    [key: string]: any;
+}
+
+export interface PageResultDtoOfGroupMemberDto {
+    payload: GroupMemberDto[];
+    pageNumber: number;
+    pageSize: number;
+    total: number;
+
+    [key: string]: any;
+}
+
+export interface PageResultDtoOfRoomDto {
+    payload: RoomDto[];
+    pageNumber: number;
+    pageSize: number;
+    total: number;
+
+    [key: string]: any;
+}
+
+export interface PageResultDtoOfTourDto {
+    payload: TourDto[];
+    pageNumber: number;
+    pageSize: number;
+    total: number;
+
+    [key: string]: any;
+}
+
+export interface PageResultDtoOfTripDto {
+    payload: TripDto[];
+    pageNumber: number;
+    pageSize: number;
+    total: number;
+
+    [key: string]: any;
+}
+
+export interface RoomDto {
+    id: string;
+    name: string;
+    memberIds: string[];
+
+    [key: string]: any;
+}
+
 export interface SignInUserPasswordCommand {
     deviceType: DeviceType;
     email: string;
@@ -615,6 +1307,38 @@ export interface StringPoliciesDto {
     minLength: number;
     maxLength: number;
     uniqueChars: number;
+
+    [key: string]: any;
+}
+
+export interface TourDto {
+    id: string;
+    name: string;
+    status: TourStatus;
+
+    [key: string]: any;
+}
+
+export enum TourStatus {
+    Planning = "Planning",
+    OnGoing = "OnGoing",
+    Archived = "Archived",
+}
+
+export interface TripAllocSummaryDto {
+    tripId: string;
+    roomCount: number;
+    memberCount: number;
+
+    [key: string]: any;
+}
+
+export interface TripDto {
+    id: string;
+    location: string;
+    dateFrom: Date;
+    dateTo: Date;
+    allocs: TripAllocSummaryDto;
 
     [key: string]: any;
 }

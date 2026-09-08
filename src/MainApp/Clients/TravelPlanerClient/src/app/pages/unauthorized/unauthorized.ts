@@ -5,7 +5,7 @@ import {MatButton} from "@angular/material/button";
 import {Router} from "@angular/router";
 
 @Component({
-  selector: "app-unauthorized",
+  selector: "clapp-unauthorized",
   imports: [
     TranslocoDirective,
     MatIcon,

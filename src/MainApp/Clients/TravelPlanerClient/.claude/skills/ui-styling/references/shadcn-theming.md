@@ -29,7 +29,7 @@ export function ThemeProvider({
 
 **3. Wrap app:**
 ```tsx
-// app/layout.tsx
+// clapp/layout.tsx
 import { ThemeProvider } from "@/components/theme-provider"
 
 export default function RootLayout({ children }) {

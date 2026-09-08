@@ -5,10 +5,10 @@ import {MatIconModule} from "@angular/material/icon";
 import {TranslocoDirective} from "@jsverse/transloco";
 import {injectDateTransfer, stringAgg} from "../../../../utils/helpers/validateString";
 import {Moment} from "moment";
-import {MemberData, TripData} from "../../../../services/trips-service";
+import {MemberData, TripData} from "../../../../services/trips/trips-service";
 
 @Component({
-  selector: "app-trip-card",
+  selector: "clapp-trip-card",
   imports: [MatButtonModule, ToggleDirective, MatIconModule, TranslocoDirective],
   templateUrl: "./trip-card.html",
   styleUrl: "./trip-card.scss",

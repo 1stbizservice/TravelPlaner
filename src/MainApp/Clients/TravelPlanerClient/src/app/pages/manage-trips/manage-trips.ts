@@ -3,7 +3,7 @@ import {MatFormField, MatInput, MatLabel} from "@angular/material/input";
 import {UserService} from "../../services/user-service";
 
 @Component({
-  selector: "app-manage-trips",
+  selector: "clapp-manage-trips",
   imports: [
     MatFormField,
     MatLabel,

@@ -21,7 +21,7 @@ import {StandardProgressBar} from "../standard-progress-bar/standard-progress-ba
 import {REQUIRED} from "@angular/forms/signals";
 
 @Component({
-  selector: "app-nav-bar",
+  selector: "clapp-nav-bar",
     imports: [MatSidenavModule, RouterModule, MatToolbarModule, MatIconModule, MatButton, MatIconButton, NgTemplateOutlet, FormsModule, MatMenuModule, TranslocoPipe, TranslocoDirective, MatProgressBarModule, StandardProgressBar],
   templateUrl: "./nav-bar.html",
   styleUrl: "./nav-bar.scss",

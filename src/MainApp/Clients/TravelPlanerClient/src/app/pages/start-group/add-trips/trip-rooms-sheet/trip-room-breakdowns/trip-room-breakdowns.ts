@@ -34,11 +34,11 @@ import {TripMembersList} from "./trip-members-list/trip-members-list";
 import {toSignal} from "@angular/core/rxjs-interop";
 import {MatDialog, MatDialogModule, MatDialogTitle} from "@angular/material/dialog";
 import {TripAddMember} from "./trip-add-member/trip-add-member";
-import {MemberData, TripsService} from "../../../../../services/trips-service";
+import {MemberData, TripsService} from "../../../../../services/trips/trips-service";
 import {MatToolbar} from "@angular/material/toolbar";
 
 @Component({
-  selector: "app-trip-room-breakdowns",
+  selector: "clapp-trip-room-breakdowns",
   imports: [
     ReactiveFormsModule,
     MatButton,

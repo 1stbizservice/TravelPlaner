@@ -20,10 +20,9 @@ import {SingleFormArrayComponent} from "../../../../services/interfaces/SingleFo
 import {toObservable, toSignal} from "@angular/core/rxjs-interop";
 import {startWith, switchMap} from "rxjs";
 import {TripRoomBreakdowns} from "./trip-room-breakdowns/trip-room-breakdowns";
-import {RoomBreakDown} from "../../../../services/trips-service";
 
 @Component({
-    selector: "app-trip-rooms-sheet",
+    selector: "clapp-trip-rooms-sheet",
     imports: [MatButtonModule, MatIconModule, MatCheckboxModule, MatAccordion, MatExpansionModule, MatBadge, MatSelectionList, MatListOption, ReactiveFormsModule, TripRoomBreakdowns],
     templateUrl: "./trip-rooms-sheet.html",
     styleUrl: "./trip-rooms-sheet.scss",

@@ -23,16 +23,16 @@ python3 ~/.claude/skills/design/scripts/cip/search.py "tech startup" --cip-brief
 
 ```bash
 # Deliverables
-python3 ~/.claude/skills/design/scripts/cip/search.py "business card letterhead" --domain deliverable
+python3 ~/.claude/skills/design/scripts/cip/search.py "business card letterhead" --cldomain deliverable
 
 # Design styles
-python3 ~/.claude/skills/design/scripts/cip/search.py "luxury premium elegant" --domain style
+python3 ~/.claude/skills/design/scripts/cip/search.py "luxury premium elegant" --cldomain style
 
 # Industry guidelines
-python3 ~/.claude/skills/design/scripts/cip/search.py "hospitality hotel" --domain industry
+python3 ~/.claude/skills/design/scripts/cip/search.py "hospitality hotel" --cldomain industry
 
 # Mockup contexts
-python3 ~/.claude/skills/design/scripts/cip/search.py "office reception" --domain mockup
+python3 ~/.claude/skills/design/scripts/cip/search.py "office reception" --cldomain mockup
 ```
 
 ### Generate Mockups

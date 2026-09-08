@@ -18,12 +18,12 @@ import {
 } from "@angular/forms";
 import {SingleFormArrayComponent} from "../../../../../../services/interfaces/SingleFormArrayComponent";
 import {toSignal} from "@angular/core/rxjs-interop";
-import {MemberData, TripsService} from "../../../../../../services/trips-service";
+import {MemberData, TripsService} from "../../../../../../services/trips/trips-service";
 import {MatIconButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 
 @Component({
-  selector: "app-trip-members-list",
+  selector: "clapp-trip-members-list",
     imports: [
         MatListOption,
         MatSelectionList,

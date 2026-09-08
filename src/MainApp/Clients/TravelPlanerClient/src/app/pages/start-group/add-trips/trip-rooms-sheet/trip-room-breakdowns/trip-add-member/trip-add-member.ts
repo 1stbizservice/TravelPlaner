@@ -10,7 +10,7 @@ import {
 } from "@angular/material/dialog";
 import {MatFormField, MatInput, MatLabel, MatPrefix} from "@angular/material/input";
 import {FormsModule} from "@angular/forms";
-import {MemberData, TripsService} from "../../../../../../services/trips-service";
+import {MemberData, TripsService} from "../../../../../../services/trips/trips-service";
 import {MatIcon} from "@angular/material/icon";
 
 
@@ -20,7 +20,7 @@ export interface DialogData {
 }
 
 @Component({
-  selector: "app-trip-add-member",
+  selector: "clapp-trip-add-member",
   imports: [
     MatButton,
     MatDialogActions,

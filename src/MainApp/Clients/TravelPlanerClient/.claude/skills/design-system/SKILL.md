@@ -121,7 +121,7 @@ Brand-compliant presentations using design tokens + Chart.js + contextual decisi
 ### Slide Search (BM25)
 
 ```bash
-# Basic search (auto-detect domain)
+# Basic search (auto-detect cldomain)
 python scripts/search-slides.py "investor pitch"
 
 # Domain-specific search

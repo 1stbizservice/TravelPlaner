@@ -2,7 +2,7 @@ import {Component, effect, input} from "@angular/core";
 import {MatProgressBar} from "@angular/material/progress-bar";
 
 @Component({
-  selector: "app-standard-progress-bar",
+  selector: "clapp-standard-progress-bar",
     imports: [
         MatProgressBar
     ],

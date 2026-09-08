@@ -1,0 +1,34 @@
+<ng-container *transloco="let t; prefix: 'group.browse'">
+    <app-listing-page name="Group" [title]="t('page-title')" [subtitle]="t('page-subtitle')"
+                      [totalItems]="GroupStore.TotalRecords()" [currentPage]="GroupStore.PageNumber()" [pageSize]="GroupStore.PageSize()"
+                        (toPage)="GroupStore.toPage($event)" (setPageSize)="GroupStore.setPageSize($event)"
+                        (filterSortChange)="setCriteria($event)"
+    >
+        <div class="group-browse-list">
+            <ul class="listing-grid">
+                @for (g of GroupStore.entities(); track  g.id) {
+                    <li>
+                        <mat-card class="listing-card mat-mdc-card mdc-card mat-mdc-card-outlined mdc-card--outlined" appearance="outlined">
+                            <mat-card-header class="mat-mdc-card-header">
+                                <div class="mat-mdc-card-header-text">
+                                    <mat-card-title class="mat-mdc-card-title">{{g.name}}</mat-card-title>
+                                </div>
+                            </mat-card-header>
+                            <mat-card-content class="mat-mdc-card-content">
+                                <p>{{g.description}}</p>
+                            </mat-card-content>
+                            <mat-card-footer class="mat-mdc-card-footer">
+                                <div class="listing-card__meta">
+                                    <div class="listing-card__meta-row"><span>{{ t('created') }}</span><strong>{{g.createdAt}}</strong></div>
+                                    <div class="listing-card__meta-row"><span>{{ t('members') }}</span><strong>{{g.totalMembers}}</strong></div>
+                                </div>
+                            </mat-card-footer>
+                        </mat-card>
+                    </li>
+                }
+
+            </ul>
+        </div>
+
+    </app-listing-page>
+</ng-container>

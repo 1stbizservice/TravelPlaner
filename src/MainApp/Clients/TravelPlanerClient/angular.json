@@ -33,6 +33,7 @@
               "src/styles/theme.scss",
               "src/styles/tokens.css",
               "src/styles/utilities.css",
+              "src/styles/layout.css",
               "src/styles.css"
             ],
 

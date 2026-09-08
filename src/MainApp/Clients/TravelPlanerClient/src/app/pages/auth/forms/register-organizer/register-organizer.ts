@@ -30,7 +30,7 @@ import {RETURN_URL} from "../../../../utils/constants/strings";
 
 
 @Component({
-    selector: "app-register-organizer",
+    selector: "clapp-register-organizer",
     imports: [
         ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatCheckboxModule, MatButton, TranslocoDirective, MatIcon, AlertBar
     ],

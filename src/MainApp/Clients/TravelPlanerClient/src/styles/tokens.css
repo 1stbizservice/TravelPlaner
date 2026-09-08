@@ -73,4 +73,12 @@
   --color-destructive: var(--mat-sys-error);
   --color-ring: var(--mat-sys-primary);
 
+  --ease-standard: cubic-bezier(.4,0,.2,1);
+  --ease-out:      cubic-bezier(0,0,.2,1);
+  --ease-bounce:   cubic-bezier(.34,1.56,.64,1); /* toggles / playful reveals only */
+  --duration-fast:   150ms;  /* hovers, presses, icon buttons */
+  --duration-base:   220ms;  /* card lift, FAB, most transitions */
+  --duration-slow:   400ms;
+  --duration-slower: 700ms;
+
 }

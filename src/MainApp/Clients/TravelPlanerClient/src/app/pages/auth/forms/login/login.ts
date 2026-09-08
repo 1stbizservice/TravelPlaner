@@ -31,7 +31,7 @@ import {AlertBar} from "../../../../components/alert-bar/alert-bar";
 import {AuthComponent} from "../../../../services/interfaces/AuthComponent";
 
 @Component({
-  selector: "app-login",
+  selector: "clapp-login",
   imports: [MatFormFieldModule, ReactiveFormsModule, MatIconModule, MatInputModule, MatButtonModule, MatCheckboxModule,  TranslocoDirective, ToggleDirective, AlertBar],
   templateUrl: "./login.html",
   styleUrl: "./login.scss",

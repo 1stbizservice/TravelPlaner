@@ -22,13 +22,13 @@ python3 ~/.claude/skills/design/scripts/logo/search.py "tech startup modern" --d
 
 ```bash
 # Styles
-python3 ~/.claude/skills/design/scripts/logo/search.py "minimalist clean" --domain style
+python3 ~/.claude/skills/design/scripts/logo/search.py "minimalist clean" --cldomain style
 
 # Color palettes
-python3 ~/.claude/skills/design/scripts/logo/search.py "tech professional" --domain color
+python3 ~/.claude/skills/design/scripts/logo/search.py "tech professional" --cldomain color
 
 # Industry guidelines
-python3 ~/.claude/skills/design/scripts/logo/search.py "healthcare medical" --domain industry
+python3 ~/.claude/skills/design/scripts/logo/search.py "healthcare medical" --cldomain industry
 ```
 
 ### Generate Logo

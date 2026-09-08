@@ -426,7 +426,7 @@ python3 skills/ui-ux-pro-max/scripts/search.py "internal analytics dashboard" --
 After getting the design system, use domain searches to get additional details:
 
 ```bash
-python3 skills/ui-ux-pro-max/scripts/search.py "<keyword>" --domain <domain> [-n <max_results>]
+python3 skills/ui-ux-pro-max/scripts/search.py "<keyword>" --cldomain <cldomain> [-n <max_results>]
 ```
 
 **When to use detailed searches:**
@@ -510,10 +510,10 @@ python3 skills/ui-ux-pro-max/scripts/search.py "AI search tool modern minimal" -
 
 ```bash
 # Get style options for a modern tool product
-python3 skills/ui-ux-pro-max/scripts/search.py "minimalism dark mode" --domain style
+python3 skills/ui-ux-pro-max/scripts/search.py "minimalism dark mode" --cldomain style
 
 # Get UX best practices for search interaction and loading
-python3 skills/ui-ux-pro-max/scripts/search.py "search loading animation" --domain ux
+python3 skills/ui-ux-pro-max/scripts/search.py "search loading animation" --cldomain ux
 ```
 
 ### Step 4: Stack Guidelines

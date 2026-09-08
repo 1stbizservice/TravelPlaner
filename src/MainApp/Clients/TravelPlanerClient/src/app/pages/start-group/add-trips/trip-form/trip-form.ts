@@ -25,10 +25,10 @@ import {TripFormGroup} from "../add-trips";
 import {MatAccordion} from "@angular/material/expansion";
 import {TripRoomBreakdowns} from "../trip-rooms-sheet/trip-room-breakdowns/trip-room-breakdowns";
 import {randomUUID} from "node:crypto";
-import {RoomBreakDown, TripData} from "../../../../services/trips-service";
+import {RoomBreakDown, TripData} from "../../../../services/trips/trips-service";
 
 @Component({
-  selector: "app-trip-form",
+  selector: "clapp-trip-form",
   imports: [
     ToggleDirective,
     ReactiveFormsModule,

@@ -1,0 +1,87 @@
+import {
+    patchState,
+    signalStore,
+    signalStoreFeature,
+    type,
+    withComputed, withHooks,
+    withMethods,
+    withState
+} from "@ngrx/signals";
+import {computed} from "@angular/core";
+import {CalculateNextPage, CalculatePreviousPage, CalculateTotalPages} from "../../../utils/helpers/pages";
+import {RoomDto} from "../../../api/generated-client";
+import {distinctUntilChanged, filter, Observable, pipe, switchMap, tap} from "rxjs";
+import {rxMethod} from "@ngrx/signals/rxjs-interop";
+import {Trip} from "../cldomain/tour.model";
+import {EntityId, EntityState, SelectEntityId, upsertEntities, withEntities} from "@ngrx/signals/entities";
+import {tapResponse} from "@ngrx/operators";
+import {EntityConvert, PageDto} from "../cldomain/contracts";
+
+export interface SelectedEntityState  {
+    selectedEntityId: EntityId | null;
+}
+export interface PageState<TFilter extends  Object> extends  SelectedEntityState {
+    PageNumber: number, PageSize: number, TotalRecords: number,  Loading: boolean, Errors: string, Filter: TFilter, Sorts: string[]
+}
+export const DefaultInitPageState : PageState<{}> =  {
+    PageNumber: 1, PageSize: 50, TotalRecords: 0, Loading: true, Errors: '', Filter: {}, Sorts: [], selectedEntityId: null
+}
+export interface PageQueryParams<TFilter extends  Object>  {
+    PageNumber: number, PageSize: number,  Filter: TFilter, Sorts: string[]
+}
+
+export type PageEntityConfig<TEntity> = {
+    entity: TEntity, collection: string, selectId: SelectEntityId<NoInfer<TEntity>>
+}
+
+export  interface  withPaginationParams<TEntity, TFilter extends  Object, EntityDto, TQueryParams extends  PageQueryParams<TFilter>>  {
+    repoLoader: (params: TQueryParams) => Observable<PageDto<EntityDto>>,  entityConvert: EntityConvert<TEntity, EntityDto>, pageEntityConfig: PageEntityConfig<TEntity>
+    , initState: PageState<TFilter>
+}
+
+export function withPagination<TEntity, TFilter extends  Object, EntityDto, TQueryParams extends  PageQueryParams<TFilter>>(
+    {
+        repoLoader, entityConvert, pageEntityConfig, initState
+    }:withPaginationParams<TEntity, TFilter, EntityDto, TQueryParams>
+) {
+    return signalStoreFeature(
+
+        withState<PageState<TFilter>>(initState),
+        withEntities<TEntity>(pageEntityConfig),
+        withComputed((store, entityMap = store.entityMap, selectedEntityId = store.selectedEntityId())=> ({
+            TotalPages: computed(()=> CalculateTotalPages(store.PageSize(), store.TotalRecords())),
+            IsPending: computed(()=> store.Loading()),
+            IsFulfilled: computed(()=> !store.Loading() && store.Errors() === '' ),
+            IsError: computed(()=> !store.Loading() && store.Errors() !== ''),
+            selectedEntity: computed(()=> selectedEntityId ? entityMap()[selectedEntityId] : null)
+        })),
+        withMethods((store)=> ({
+            nextPage: () => {patchState(store, {PageNumber: CalculateNextPage(store.PageNumber(), store.TotalPages())})},
+            previousPage: () => {patchState(store, {PageNumber: CalculatePreviousPage(store.PageNumber(), store.TotalPages())})},
+            toPage: (pageNumber: number) => {patchState(store, {PageNumber: pageNumber})},
+            setPageSize: (pageSize: number) => {patchState(store, {PageSize: pageSize})},
+            loadPage: rxMethod<TQueryParams| null>(
+                pipe(
+                    filter((p) => p !== null ),
+                    distinctUntilChanged(),
+                    tap(()=> patchState(store, {Loading: true})),
+                    switchMap((p)=> repoLoader(p).pipe(
+                        tapResponse({
+                            next: (pageDto)=> {
+                                let entities = pageDto.payload.map<TEntity>(entityConvert);
+                                patchState(store, {TotalRecords: pageDto.total, Errors: ''}, upsertEntities<TEntity>(entities, pageEntityConfig))
+                            },
+                            error: (error) => patchState(store, {Errors: `cannot-load-${pageEntityConfig.collection}`}),
+                            finalize: ()=> {patchState(store, {Loading: false})}
+                        })
+                    ))
+                )
+            ),
+            setFilter: (filter: Partial<TFilter>) => patchState(store, (state)=> ({Filter: {...state.Filter, ...filter}, PageNumber: 1})),
+            setSorts: (sorts: string[]) => patchState(store, (state=> ({Sorts: sorts, PageNumber: 1}))),
+            setSelectedEntityId: (id: string) => patchState(store, {selectedEntityId: id})
+        })),
+
+    )
+}
+

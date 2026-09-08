@@ -1,0 +1,61 @@
+<div class="listing-page" *transloco="let t, prefix: 'layout.listing-page'">
+    <div class="listing-page__container">
+        <header class="listing-header">
+            <div class="listing-header__text">
+                <h1 class="listing-header__title">{{title()}}</h1>
+                <p class="listing-header__subtitle">{{subtitle()}}</p>
+            </div>
+        </header>
+
+        <div class="listing-stats">
+            @for ( item of stats();track item.name) {
+                <span class="listing-stats__item"><span class="listing-stats__value">{{item.value}}</span><span class="listing-stats__label">{{item.name}}</span></span>
+                <span class="listing-stats__divider"></span>
+            }
+        </div>
+
+        <div class="listing-filters--sticky">
+            @for (item of filters();track item.key) {
+                <div [class]="'listing-filters__field' + item.isWide ? ' listing-filters__field--wide' : '' ">
+                    <label class="listing-filters__label">{{item.name}}</label>
+                    <mat-form-field   subscriptSizing="dynamic" appearance="outline">
+                        @switch (item.type) {
+                            @case (LPFilterType.date) {
+                                <input matInput [matDatepicker]="dp" [formControl]="filtersForm.controls[item.key]" class="listing-filters__control" >
+                                <mat-datepicker-toggle matIconSuffix [for]="dp"></mat-datepicker-toggle>
+                                <mat-datepicker #dp ></mat-datepicker>
+                            }
+                            @case (LPFilterType.select) {
+                                <mat-select [formControl]="filtersForm.controls[item.key]" class="listing-filters__control" >
+                                    @for (option of item.options; track  option.label) {
+                                        <mat-option [value]="option.value">{{option.label}}</mat-option>
+                                    }
+                                </mat-select>
+                            }
+                            @default {
+                                <input matInput [type]="item.type.toString()" [formControl]="filtersForm.controls[item.key]" class="listing-filters__control">
+                            }
+                        }
+                    </mat-form-field>
+                </div>
+            }
+            <div class="listing-filters__actions">
+                <button type="button" matIconButton class="listing-filters__icon-btn listing-filters__icon-btn--apply" title="Apply filters" aria-label="Apply filters">
+                    <mat-icon>filter_alt</mat-icon>
+                </button>
+                <button type="button" matIconButton class="listing-filters__icon-btn listing-filters__icon-btn--clear" title="Clear filters" aria-label="Clear filters">
+                    <mat-icon>close</mat-icon>
+                </button>
+            </div>
+        </div>
+        <ng-content></ng-content>
+
+        <mat-paginator class="listing-paginator mat-mdc-paginator"
+            (page)="handlePageEvent($event)" [length]="totalItems()" [pageSize]="pageSize()" showFirstLastButtons="true"
+                       [pageSizeOptions]="PageSizes" [pageIndex]="currentPage()"
+        >
+        </mat-paginator>
+
+        <button matButton="filled" class="listing-fab" (click)="addItem.emit()"><mat-icon>add</mat-icon>{{ t('new-item') + name() }}</button>
+    </div>
+</div>

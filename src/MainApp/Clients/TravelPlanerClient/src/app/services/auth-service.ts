@@ -1,4 +1,4 @@
-import {inject, Service, signal} from "@angular/core";
+import {computed, inject, Service, signal} from "@angular/core";
 import {AppUserStatus, DeviceType, UserClient} from "../api/generated-client";
 import {catchError, finalize, map, Observable, of, shareReplay, Subscription, switchMap, tap, throwError} from "rxjs";
 import {LC_ACCESS_KEY} from "../utils/constants/strings";
@@ -13,7 +13,7 @@ export class AuthService {
     private readonly _userClient = inject(UserClient);
     private readonly _authenState = signal<'idle'| 'running'>('idle');
     private readonly _authorState = signal<'empty'|'pending'|'activated'>('empty');
-
+    public readonly IsAuthorized = computed(()=> this.AuthorState() != 'empty')
     public readonly AuthenState = this._authenState.asReadonly();
     public readonly AuthorState = this._authorState.asReadonly();
     private _refreshed$: Observable<void> | undefined;

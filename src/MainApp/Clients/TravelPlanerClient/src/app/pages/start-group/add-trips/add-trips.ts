@@ -18,11 +18,12 @@ import {FormControl, FormGroup, NG_VALIDATORS, NG_VALUE_ACCESSOR, ReactiveFormsM
 import {SingleFormArrayComponent} from "../../../services/interfaces/SingleFormArrayComponent";
 import moment, {Moment} from "moment";
 import {toSignal} from "@angular/core/rxjs-interop";
-import {MemberData, RoomBreakDown, TripData, TripsService} from "../../../services/trips-service";
+import {MemberData, RoomBreakDown, TripData, TripsService} from "../../../services/trips/trips-service";
+import { signalStore, withState, withMethods, withComputed, patchState } from '@ngrx/signals';
 
 
 @Component({
-  selector: "app-add-trips",
+  selector: "clapp-add-trips",
   imports: [
     TranslocoDirective, MatButtonModule, MatIconModule, TripCard, TripForm, ReactiveFormsModule
   ],
@@ -60,6 +61,7 @@ export class AddTrips extends SingleFormArrayComponent<TripData, FormControl<Tri
   scrollTrack(dir: number): void {
     this.track?.nativeElement.scrollBy({ left: dir * 300, behavior: 'smooth' });
   }
+  private selectedTrip = 0;
 
   constructor() {
     super("addTrips");
@@ -68,7 +70,7 @@ export class AddTrips extends SingleFormArrayComponent<TripData, FormControl<Tri
       const serviceTrips = this._tripsService.Trips();
 
       this.Rebuild(serviceTrips);
-      this.selectTrip(0);
+      this.selectTrip(this.selectedTrip);
     });
 
   }
@@ -79,6 +81,7 @@ export class AddTrips extends SingleFormArrayComponent<TripData, FormControl<Tri
   }
 
   protected selectTrip($index: number)  {
+    this.selectedTrip = $index;
     const control =  this.GetControl($index);
     if (!control) this.CurrentTripControl.set(this.defaultEmptyTripControl);
     else  this.CurrentTripControl.set(control);

@@ -10,7 +10,7 @@ import {RouterLink} from "@angular/router";
 interface Feature { icon: string; title: string; desc: string; images: string[]; index: WritableSignal<number>; }
 
 @Component({
-  selector: 'app-landing',
+  selector: 'clapp-landing',
     imports: [MatToolbarModule, MatButtonModule, MatCardModule, MatIconModule, MatChipsModule, NgOptimizedImage, RouterLink],
   templateUrl: './landing.html',
   styleUrl: './landing.css',
@@ -37,7 +37,7 @@ export class Landing implements OnDestroy {
   ];
 
   reviews = [
-    { name: 'Priya S.', quote: 'Finally a group trip app that keeps the chaos out of group chats.' },
+    { name: 'Priya S.', quote: 'Finally a group trip clapp that keeps the chaos out of group chats.' },
     { name: 'Marcus T.', quote: 'Splitting costs after the trip used to take an hour. Now it\u2019s instant.' },
     { name: 'Elena R.', quote: 'The timeline view alone is worth it — nobody misses a flight anymore.' },
   ];

@@ -50,9 +50,9 @@ python3 ~/.claude/skills/design/scripts/logo/search.py "tech startup modern" --d
 ### Logo: Search Styles/Colors/Industries
 
 ```bash
-python3 ~/.claude/skills/design/scripts/logo/search.py "minimalist clean" --domain style
-python3 ~/.claude/skills/design/scripts/logo/search.py "tech professional" --domain color
-python3 ~/.claude/skills/design/scripts/logo/search.py "healthcare medical" --domain industry
+python3 ~/.claude/skills/design/scripts/logo/search.py "minimalist clean" --cldomain style
+python3 ~/.claude/skills/design/scripts/logo/search.py "tech professional" --cldomain color
+python3 ~/.claude/skills/design/scripts/logo/search.py "healthcare medical" --cldomain industry
 ```
 
 ### Logo: Generate with AI
@@ -81,10 +81,10 @@ python3 ~/.claude/skills/design/scripts/cip/search.py "tech startup" --cip-brief
 ### CIP: Search Domains
 
 ```bash
-python3 ~/.claude/skills/design/scripts/cip/search.py "business card letterhead" --domain deliverable
-python3 ~/.claude/skills/design/scripts/cip/search.py "luxury premium elegant" --domain style
-python3 ~/.claude/skills/design/scripts/cip/search.py "hospitality hotel" --domain industry
-python3 ~/.claude/skills/design/scripts/cip/search.py "office reception" --domain mockup
+python3 ~/.claude/skills/design/scripts/cip/search.py "business card letterhead" --cldomain deliverable
+python3 ~/.claude/skills/design/scripts/cip/search.py "luxury premium elegant" --cldomain style
+python3 ~/.claude/skills/design/scripts/cip/search.py "hospitality hotel" --cldomain industry
+python3 ~/.claude/skills/design/scripts/cip/search.py "office reception" --cldomain mockup
 ```
 
 ### CIP: Generate Mockups

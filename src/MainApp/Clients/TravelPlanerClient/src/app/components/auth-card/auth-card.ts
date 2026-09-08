@@ -4,7 +4,7 @@ import {MatButtonToggle, MatButtonToggleGroup} from "@angular/material/button-to
 import {TranslocoDirective} from "@jsverse/transloco";
 
 @Component({
-  selector: "app-auth-card",
+  selector: "clapp-auth-card",
   imports: [
     MatButton,
     MatButtonToggleGroup,
