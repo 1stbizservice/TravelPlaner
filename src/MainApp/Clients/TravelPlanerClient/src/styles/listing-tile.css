@@ -1,0 +1,86 @@
+/* =============================================================================
+   listing-tile.css — member tile + role pill
+   Requires layout.css (tokens, .listing-btn, .listing-icon-btn) and tokens.css.
+   Load after layout.css.
+   ========================================================================== */
+
+/* [15] MEMBER TILE -------------------------------------------------------
+   A one-row card: avatar, name + role, trailing actions.
+
+     <li>
+       <article class="listing-card listing-card--tile">
+         <span class="listing-tile__avatar">AL</span>
+         <div class="listing-tile__text">
+           <h2 class="listing-tile__name">…</h2>
+           <p class="listing-tile__role">…</p>
+         </div>
+         <div class="listing-tile__actions">…</div>
+       </article>
+     </li>                                                                 */
+.listing-card--tile {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-md);
+    padding: 14px var(--space-md);
+}
+.listing-card--tile:hover { transform: none; box-shadow: var(--shadow-md); }
+
+.listing-tile__avatar {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--tp-radius-pill);
+    background: var(--gradient-primary);
+    color: var(--color-on-primary);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.listing-tile__text { flex: 1; min-width: 0; }
+
+.listing-tile__name {
+    margin: 0;
+    font-size: var(--text-base);
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.listing-tile__role {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
+}
+
+.listing-tile__actions {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+/* Role pill — shared by tile and table */
+.listing-role {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: var(--tp-radius-pill);
+    background: var(--color-muted);
+    color: var(--color-primary);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+}
+.listing-role--owner { background: var(--color-accent); color: var(--color-accent-foreground); }
+
+@media (max-width: 600px) {
+    .listing-card--tile { align-items: flex-start; }
+    .listing-tile__actions { align-self: center; }
+}

@@ -1,30 +1,63 @@
 import {inject, Injectable} from "@angular/core";
-import {Group, GroupMember} from "./group.model";
-import {GroupClient, GroupDto, GroupMemberDto} from "../../../api/generated-client";
+import {Group, GroupMember, GroupRole} from "./group.model";
+import {
+    AppMemberRole,
+    GroupClient,
+    GroupDto,
+    GroupMemberDto,
+    GroupStatDto,
+    UserGroupMemberDto
+} from "../../../api/generated-client";
 import {EntityConvert, PageDto} from "./contracts";
-import {Observable} from "rxjs";
+import {catchError, Observable, of} from "rxjs";
+import {Filterable, FilterFrom, FilterField, FilterableFieldDef} from "../../../utils/types/type-pivoter";
 
 export interface EGroupDto extends  GroupDto{}
 export interface EGroupMemberDto extends GroupMemberDto{}
+export interface EUserGroupMemberDto extends UserGroupMemberDto{}
+export interface GroupStat extends GroupStatDto {}
 
-export type GroupFilter = {
-    Name?: string, CreatedAtFrom?: Date, CreatedAtTo?: Date
-}
-export enum GroupSort {CreatedAtAsc='CreateAt', CreatedAtDesc = '-CreatedAt',  Name='Name'}
+export const GroupFilterFields = {
+    Name:          { type: Filterable.String, name: 'filterByName' },
+    CreatedAtFrom: { type: Filterable.Date,   name: 'filterByDateFrom' },
+    CreatedAtTo:   { type: Filterable.Date,   name: 'filterByDateTo' },
+} satisfies Record<string, FilterableFieldDef>;
 
-export type GroupMemberFilter = {}
-export enum GroupMemberSort { Name='Name'}
+export type GroupFilter = FilterFrom<typeof GroupFilterFields>
+
+export enum GroupSort {CreatedAtAsc='CreatedAt', CreatedAtDesc = '-CreatedAt',  Name='Name'}
+
+export const GroupMemberFilterFields = {
+    Name:            { type: Filterable.String, name: 'filterByName' },
+    Role: {type: Filterable.Enum, name: 'filterByGroupRole', options: [
+            {name: 'groupRolePRIMARY', value:  AppMemberRole.PRIMARY},
+            {name: 'groupRolePARTICIPANT', value: AppMemberRole.PARTICIPANT}
+    ]}
+} satisfies Record<string, FilterableFieldDef>;
+export type GroupMemberFilter = FilterFrom<typeof GroupMemberFilterFields>
+export enum GroupMemberSort { Name='Name', Role='Role'}
 
 
-@Injectable()
+@Injectable(
+    {
+        providedIn: 'root'
+    }
+)
 export class GroupRepo {
     private readonly GroupClient = inject(GroupClient);
     loadGroups(pageNumber: number, pageSize: number, sorts: string[], filter: GroupFilter) : Observable<PageDto<EGroupDto>> {
         return  this.GroupClient.many(pageNumber, pageSize, sorts, filter.Name, filter.CreatedAtFrom, filter.CreatedAtTo)
     }
-    loadGroupMembers(groupId: string, pageNumber: number, pageSize: number, sorts: string[]) : Observable<PageDto<EGroupMemberDto>> {
-        return  this.GroupClient.members(pageNumber, pageSize, sorts,groupId);
+    loadGroupMembers(groupId: string, pageNumber: number, pageSize: number, sorts: string[], filter: GroupMemberFilter) : Observable<PageDto<EGroupMemberDto>> {
+        return  this.GroupClient.members(pageNumber, pageSize, sorts, filter.Name, filter.Role, groupId);
     }
     groupEntityConverter : EntityConvert<Group, GroupDto> = (pl: GroupDto) => ({id: pl.id, name: pl.name, description: pl.description, totalMembers: pl.totalMembers, createdAt: pl.createdAt})
-    groupMemberEntityConverter : EntityConvert<GroupMember, EGroupMemberDto> = (pl: EGroupMemberDto) => ({id: pl.id, name: pl.name, groupId: pl.groupId})
+    groupMemberEntityConverter : EntityConvert<GroupMember, EGroupMemberDto> = (pl: EGroupMemberDto) => ({id: pl.id, name: pl.name, groupId: pl.groupId, groupRole: pl.role})
+
+    loadGroupsStat() : Observable<GroupStat>{
+        return this.GroupClient.groupStat();
+    }
+    loadUserMember(groupId: string) : Observable<EUserGroupMemberDto> {
+        return this.GroupClient.currentMember(groupId);
+    }
 }

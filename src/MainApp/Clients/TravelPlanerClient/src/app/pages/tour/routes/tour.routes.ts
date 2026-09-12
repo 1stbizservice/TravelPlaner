@@ -3,12 +3,13 @@ import {TourList} from "../components/tour-list/tour-list";
 import {inject} from "@angular/core";
 import {AuthService} from "../../../services/auth-service";
 import {TourAuth} from "./tour.guard";
+import {AuthGuard} from "../../../app.routes";
 
 export const TOUR_ROUTES: Routes = [
     {
         path: '',
-        canActivate: [TourAuth],
-        loadComponent: ()=> import('../components/tour-list/tour-list').then((m)=>m.TourList)
+        canActivate: [AuthGuard],
+        loadComponent: ()=> import('../components/group-browse/group-browse').then((m)=>m.GroupBrowse)
     },
     {
         path: 'create',

@@ -8,8 +8,9 @@ export const sortTripsByDate = (trips: Trip[], asc: boolean = true ) =>
 export const sortToursByStatus = (tours: Tour[], asc: boolean = true) =>
     [...tours].sort(byProp('status',  asc ? 1 : -1 ))
 
-export type FilterValue = string | Date | number | null;
-
+export type FilterValue = string | Date | number | null | boolean ;
+export const filterBool = (v: FilterValue) : boolean | undefined =>
+    typeof v === 'boolean' ? v : undefined
 
 export const filterStr = (v: FilterValue) : string | undefined =>
     typeof v === 'string' && v.trim() !== '' ? v.trim() : undefined;

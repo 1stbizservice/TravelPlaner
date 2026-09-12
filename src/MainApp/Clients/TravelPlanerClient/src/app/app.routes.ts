@@ -1,6 +1,5 @@
 import {CanMatchFn, ResolveFn, Router, Routes} from '@angular/router';
 import {Landing} from "./pages/landing/landing";
-import {StartGroup} from "./pages/start-group/start-group.component";
 import {inject} from "@angular/core";
 import {PasswordPolicyService} from "./services/password-policy-service";
 import {StringPoliciesDto} from "./api/generated-client";
@@ -26,7 +25,6 @@ export const AuthGuard: CanMatchFn = (route, state, currentSnapshot) => {
 export const routes: Routes = [
     { path: '', component: Landing },
     {path: 'unauthorized',loadComponent: () => import('./pages/unauthorized/unauthorized').then(m=>m.Unauthorized)},
-    { path: 'start-group', component: StartGroup},
     { path: 'logout', canMatch: [() => {
             const authService = inject(AuthService);
             const router =  inject(Router);

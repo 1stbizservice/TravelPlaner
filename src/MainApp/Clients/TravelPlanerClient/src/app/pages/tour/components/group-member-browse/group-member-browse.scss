@@ -1,0 +1,9 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: var(--tp-surface);
+  box-shadow: 0 0 24px rgb(0 0 0 / 0.18);
+  overflow-y: auto;
+}

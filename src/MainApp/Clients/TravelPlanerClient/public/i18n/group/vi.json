@@ -1,6 +1,27 @@
 {
   "browse": {
     "page-title": "Nhóm",
-    "page-subtitle": "Tất cả các nhóm mà bạn cùng lên kế hoạch, tập trung tại một nơi."
+    "page-subtitle": "Tất cả các nhóm mà bạn cùng lên kế hoạch, tập trung tại một nơi.",
+    "created": "Ngày tạo ",
+    "members": "Thành viên  ",
+    "groupsCount": "Nhóm ",
+    "membersCount": "Thành viên",
+    "latestCreation": "Ngày thêm gần nhất",
+    "filterByName": "Tên nhóm",
+    "filterByDateFrom": "Ngày tạo từ",
+    "filterByDateTo": "Ngày tạo đến",
+    "sortByName": "Tên nhóm",
+    "sortByCreatedAtAsc": "Cũ nhất",
+    "sortByCreatedAtDesc": "Mới nhất"
+  },
+  "member-browse" : {
+    "page-title": "Thành viên",
+    "totalMembers": "Thành viên",
+    "filterByName": "Tên thành viên",
+    "filterByGroupRole": "Vai trò",
+    "groupRolePRIMARY": "Người tổ chức",
+    "groupRolePARTICIPANT": "Người tham gia",
+    "sortByName": "Tên thành viên",
+    "sortByRole": "Vai trò"
   }
 }

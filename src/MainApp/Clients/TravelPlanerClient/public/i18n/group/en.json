@@ -1,6 +1,28 @@
 {
   "browse": {
     "page-title": "Groups",
-    "page-subtitle": "Every crew you plan with, in one place."
+    "page-subtitle": "Every crew you plan with, in one place.",
+    "created": "Created at",
+    "members": "Members ",
+    "groupsCount": "Groups ",
+    "membersCount": "Members",
+    "latestCreation": "Last added at",
+    "filterByName": "Name",
+    "filterByDateFrom": "Date created from",
+    "filterByDateTo": "Date created to",
+    "sortByName": "Name",
+    "sortByCreatedAtAsc": "Oldest",
+    "sortByCreatedAtDesc": "Lastest"
+  },
+  "member-browse" : {
+    "page-title": "Group members",
+    "totalMembers": "Members",
+    "filterByName": "Member name",
+    "filterByGroupRole": "Member role",
+    "groupRolePRIMARY": "Organiser",
+    "groupRolePARTICIPANT": "Participant",
+    "sortByName": "Member name",
+    "sortByRole": "Role"
+
   }
 }

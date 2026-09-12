@@ -10,7 +10,7 @@ import {AuthService} from "./services/auth-service";
 import {FreezePane} from "./components/freeze-pane/freeze-pane";
 import {sign} from "node:crypto";
 @Component({
-  selector: 'clapp-root',
+  selector: 'app-root',
   imports: [RouterOutlet, FreezePane, NavBar],
   templateUrl: './app.html',
   styleUrl: './app.css'

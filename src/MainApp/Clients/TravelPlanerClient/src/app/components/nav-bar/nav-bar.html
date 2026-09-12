@@ -31,7 +31,7 @@
                <mat-icon>luggage</mat-icon>{{t('manage-trips')}}
            </button>
        }
-        <button matButton="filled" class="nav-auth" routerLink="/start-group" routerLinkActive="menu-item-active" >
+        <button matButton="filled" class="nav-auth" routerLink="/tour" routerLinkActive="menu-item-active" >
             <mat-icon>group_add</mat-icon>{{t('start-a-group')}}
         </button>
     </ng-container>
@@ -74,7 +74,7 @@
 
             </mat-toolbar>
             <section class="progress-indicator" >
-                <app-standard-progress-bar [state]="ProgressState()"/>
+                <clapp-standard-progress-bar [state]="ProgressState()"/>
             </section>
         </div>
 

@@ -4,10 +4,7 @@ import {translateObjectSignal, translateSignal, TranslocoDirective, TranslocoSer
 import {Login} from "./forms/login/login";
 import {FormBuilder, FormControl, ReactiveFormsModule, Validators} from "@angular/forms";
 import {RegisterOrganizer} from "./forms/register-organizer/register-organizer";
-import {MatError, MatFormField, MatInput, MatLabel} from "@angular/material/input";
-import {JsonPipe} from "@angular/common";
 import {tap} from "rxjs";
-import {MatButton} from "@angular/material/button";
 import {ForgotPassword} from "./forms/forgot-password/forgot-password";
 
 @Component({

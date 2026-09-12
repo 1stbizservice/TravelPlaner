@@ -38,11 +38,11 @@ export const RosterStore = signalStore(
                 Status: {...s.Status, [groupId]: RosterGroupStatus.Loading}
             }) )),
             switchMap((groupId) =>{
-                return groupRepo.loadGroupMembers(groupId, 1, LoadPageSize, []).pipe(
+                return groupRepo.loadGroupMembers(groupId, 1, LoadPageSize, [], {}).pipe(
                     expand(page => {
                         let totalPages =  CalculateTotalPages(page.pageSize, page.total);
                         let nextPage = CalculateNextPage(page.pageNumber, totalPages);
-                        return page.pageNumber < totalPages ? groupRepo.loadGroupMembers(groupId, nextPage, LoadPageSize, []) : EMPTY
+                        return page.pageNumber < totalPages ? groupRepo.loadGroupMembers(groupId, nextPage, LoadPageSize, [], {}) : EMPTY
                     }),
                     tap(page => {
                         patchState(store, (s) => ({
@@ -53,7 +53,8 @@ export const RosterStore = signalStore(
                                     ...s.Members[groupId], ...Object.fromEntries(page.payload.map((m) => [m.id, {
                                         id: m.id,
                                         name: m.name,
-                                        groupId: m.groupId
+                                        groupId: m.groupId,
+                                        groupRole: m.role
                                     }]))
                                 }
                             }

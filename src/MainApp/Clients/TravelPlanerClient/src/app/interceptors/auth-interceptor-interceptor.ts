@@ -8,7 +8,6 @@ import {Router} from "@angular/router";
 export const authInterceptorInterceptor: HttpInterceptorFn = (req, next) => {
 
     if (!req.url.includes('/api/')) return next(req);
-    console.log(req.url);
     const authService = inject(AuthService);
     const router = inject(Router);
          return  next(req)
@@ -29,8 +28,9 @@ export const authInterceptorInterceptor: HttpInterceptorFn = (req, next) => {
                   switchMap((_) => {
                     return next(req);
                   }),
-                  catchError(refreshErr => {
-                      router.navigateByUrl('logout').then();
+                  catchError((refreshErr : HttpErrorResponse) => {
+                      if (refreshErr.status === 401) router.navigateByUrl('logout').then();
+
                     return throwError(() => refreshErr);
                   })
               );

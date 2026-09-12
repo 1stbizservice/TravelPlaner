@@ -23,7 +23,7 @@ import {
 import {TourRepo, TripFilter, TripSortCategory} from "../cldomain/tour.repo";
 
 
-const TripEntityConfig : PageEntityConfig<Trip> = {entity: type<Trip>(), collection: 'Trip', selectId: (e)=> e.id}
+const TripEntityConfig : PageEntityConfig<Trip> = {entity: type<Trip>(), name: 'Trip', selectId: (e)=> e.id}
 
 interface TripState extends PageState<TripFilter> {
 }
@@ -32,9 +32,10 @@ interface TripQueryParams extends PageQueryParams<TripFilter>{
     GroupId: string, TourId: string
 }
 export  const TripStore = signalStore(
+    withState(TripInitState),
     withFeature((store, tourRepo = inject(TourRepo)) => withPagination(
         {
-            entityConvert: tourRepo.TripEntityConvert, pageEntityConfig: TripEntityConfig, initState: TripInitState
+            entityConvert: tourRepo.TripEntityConvert, pageEntityConfig: TripEntityConfig
             , repoLoader: (q: TripQueryParams ) => tourRepo.loadTrips(q.TourId, q.GroupId, q.PageSize, q.PageNumber, q.Sorts, q.Filter.TripId, q.Filter.Location, q.Filter.DateFrom, q.Filter.DateTo)
         }
     )),

@@ -898,6 +898,10 @@ export interface IGroupClient {
      */
     many(pageNumber: number | undefined, pageSize: number | undefined, sorts: string[] | undefined, name: string | undefined, createdAtFrom: Date | undefined, createdAtTo: Date | undefined): Observable<PageResultDtoOfGroupDto>;
     /**
+     * @return OK
+     */
+    groupStat(): Observable<GroupStatDto>;
+    /**
      * @param pageNumber (optional) 
      * @param pageSize (optional) 
      * @param sorts (optional) 
@@ -908,9 +912,15 @@ export interface IGroupClient {
      * @param pageNumber (optional) 
      * @param pageSize (optional) 
      * @param sorts (optional) 
+     * @param name (optional) 
+     * @param role (optional) 
      * @return OK
      */
-    members(pageNumber: number | undefined, pageSize: number | undefined, sorts: string[] | undefined, groupId: string): Observable<PageResultDtoOfGroupMemberDto>;
+    members(pageNumber: number | undefined, pageSize: number | undefined, sorts: string[] | undefined, name: string | undefined, role: string | undefined, groupId: string): Observable<PageResultDtoOfGroupMemberDto>;
+    /**
+     * @return OK
+     */
+    currentMember(groupId: string): Observable<UserGroupMemberDto>;
     /**
      * @return OK
      */
@@ -1009,6 +1019,56 @@ export class GroupClient implements IGroupClient {
     }
 
     /**
+     * @return OK
+     */
+    groupStat(): Observable<GroupStatDto> {
+        let url_ = this.baseUrl + "/api/Group/stat";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGroupStat(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGroupStat(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<GroupStatDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<GroupStatDto>;
+        }));
+    }
+
+    protected processGroupStat(response: HttpResponseBase): Observable<GroupStatDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as GroupStatDto;
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
      * @param pageNumber (optional) 
      * @param pageSize (optional) 
      * @param sorts (optional) 
@@ -1080,9 +1140,11 @@ export class GroupClient implements IGroupClient {
      * @param pageNumber (optional) 
      * @param pageSize (optional) 
      * @param sorts (optional) 
+     * @param name (optional) 
+     * @param role (optional) 
      * @return OK
      */
-    members(pageNumber: number | undefined, pageSize: number | undefined, sorts: string[] | undefined, groupId: string): Observable<PageResultDtoOfGroupMemberDto> {
+    members(pageNumber: number | undefined, pageSize: number | undefined, sorts: string[] | undefined, name: string | undefined, role: string | undefined, groupId: string): Observable<PageResultDtoOfGroupMemberDto> {
         let url_ = this.baseUrl + "/api/Group/{GroupId}/Members?";
         if (groupId === undefined || groupId === null)
             throw new globalThis.Error("The parameter 'groupId' must be defined.");
@@ -1099,6 +1161,14 @@ export class GroupClient implements IGroupClient {
             throw new globalThis.Error("The parameter 'sorts' cannot be null.");
         else if (sorts !== undefined)
             sorts && sorts.forEach(item => { url_ += "Sorts=" + encodeURIComponent("" + item) + "&"; });
+        if (name === null)
+            throw new globalThis.Error("The parameter 'name' cannot be null.");
+        else if (name !== undefined)
+            url_ += "Name=" + encodeURIComponent("" + name) + "&";
+        if (role === null)
+            throw new globalThis.Error("The parameter 'role' cannot be null.");
+        else if (role !== undefined)
+            url_ += "Role=" + encodeURIComponent("" + role) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -1134,6 +1204,59 @@ export class GroupClient implements IGroupClient {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PageResultDtoOfGroupMemberDto;
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    currentMember(groupId: string): Observable<UserGroupMemberDto> {
+        let url_ = this.baseUrl + "/api/Group/{GroupId}/Member";
+        if (groupId === undefined || groupId === null)
+            throw new globalThis.Error("The parameter 'groupId' must be defined.");
+        url_ = url_.replace("{GroupId}", encodeURIComponent("" + groupId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processCurrentMember(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processCurrentMember(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<UserGroupMemberDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<UserGroupMemberDto>;
+        }));
+    }
+
+    protected processCurrentMember(response: HttpResponseBase): Observable<UserGroupMemberDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as UserGroupMemberDto;
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -1233,6 +1356,14 @@ export interface GroupMemberDto {
     groupId: string;
     name: string;
     role: AppMemberRole;
+
+    [key: string]: any;
+}
+
+export interface GroupStatDto {
+    groupsCount: number;
+    membersCount: number;
+    latestCreation: Date;
 
     [key: string]: any;
 }
@@ -1349,6 +1480,16 @@ export interface UserDetailDto {
     createdAt: Date;
     displayName: string;
     email: string;
+
+    [key: string]: any;
+}
+
+export interface UserGroupMemberDto {
+    id: string;
+    groupId: string;
+    name: string;
+    role: AppMemberRole;
+    isOwner: boolean;
 
     [key: string]: any;
 }

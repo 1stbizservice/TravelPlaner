@@ -4,55 +4,75 @@
    header → stats bar → filter bar → card grid → pagination, plus a floating
    "add new" button.
 
-   Depends on the design-system token files (colors / spacing / radius /
-   shadows / motion / effects). Everything tweakable lives in [1] CONFIG.
+   NO ANGULAR MATERIAL SELECTORS, with one deliberate exception: section [12]
+   restyles <mat-paginator>. Everything else styles a custom class or a native
+   element (input, select, button, ul/li, p) and never overrides
+   Material's internals (.mat-mdc-* selectors, --mat- and --mdc- tokens), so this file
+   can't be broken by a Material version bump — and Material's own components
+   keep their default look wherever you still use them.
+
+   Values come only from tokens.css (--tp-radius-*, --space-*, --text-*,
+   --shadow-*, --glass-*, --gradient-*, --color-*, --duration-*, --ease-*).
 
    CONTENTS
      [1]  Config knobs
      [2]  Page shell & container
-     [3]  Page header (title + subtitle + header action)
+     [3]  Page header
      [4]  Stats bar
-     [5]  Filter bar (fields, sort, apply/clear icon buttons)
+     [5]  Filter bar (field, label, control box, action buttons)
      [6]  Result summary
      [7]  Content zone (card grid + card internals)
-     [8]  Pagination — [8a] mat-paginator, [8b] plain numbered
+     [8]  Pagination
      [9]  Floating action button
      [10] Empty state
      [11] Responsive
+   (Angular Material overrides — mat-paginator, mat-table, mat-drawer — live
+    in listing-material.css. They must be loaded GLOBALLY, not in a
+    component stylesheet: view encapsulation rewrites those selectors with
+    the host attribute and they then match nothing.)
+     [13] Buttons (text + icon, used by tiles, dialogs and the view switch)
+     [14] View switch (cards ⇄ table)
    ========================================================================== */
+
+/* Split out into siblings — link them after this file, in this order:
+     listing-tile.css     member tile (avatar + name + role + remove)
+     listing-table.css    table view of the same rows
+     listing-dialog.css   confirm dialog
+     listing-drawer.css   members side sheet over the group list
+     listing-material.css Angular Material overrides (paginator/table/drawer) */
 
 
 /* [1] CONFIG ---------------------------------------------------------------
    Change these, not the rules below.                                        */
 .listing-page {
     --lp-max-width: 1600px;          /* content width cap                      */
-    --lp-page-padding-x: 24px;       /* gutter left/right                      */
+    --lp-page-padding-x: var(--space-lg);
     --lp-page-padding-top: 40px;
-    --lp-page-padding-bottom: 96px;  /* room for the floating button           */
-    --lp-block-gap: 24px;            /* vertical gap between page blocks       */
+    --lp-page-padding-bottom: var(--space-3xl);  /* room for the floating button */
+    --lp-block-gap: var(--space-lg);
 
     --lp-card-min: 300px;            /* card grid: min column width            */
-    --lp-card-gap: 24px;
-    --lp-card-padding: 24px;
+    --lp-card-gap: var(--space-lg);
+    --lp-card-padding: var(--space-lg);
 
-    --lp-bar-padding: 12px 16px;     /* stats bar / filter bar padding         */
+    --lp-bar-padding: 12px var(--space-md);
     --lp-field-min: 180px;           /* min width of one filter field          */
     --lp-control-height: 44px;       /* inputs, selects, icon buttons          */
 
     --lp-fab-size: 56px;
-    --lp-fab-offset: 24px;           /* distance from viewport corner          */
+    --lp-fab-offset: var(--space-lg);
 
-    --lp-radius-bar: var(--radius-lg, 16px);
-    --lp-radius-card: var(--radius-lg, 16px);
+    --lp-radius-bar: var(--tp-radius-lg);
+    --lp-radius-card: var(--tp-radius-lg);
 }
 
 
 /* [2] PAGE SHELL & CONTAINER ---------------------------------------------- */
 .listing-page {
     min-height: 100vh;
-    background: var(--gradient-aurora-soft), var(--color-background, #f0f9ff);
-    font-family: var(--font-sans, Inter, system-ui, sans-serif);
-    color: var(--color-foreground, #0c4a6e);
+    background: var(--gradient-aurora-soft), var(--color-background);
+    font-family: Inter, system-ui, sans-serif;
+    color: var(--color-foreground);
 }
 
 .listing-page__container {
@@ -71,7 +91,7 @@
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
-    gap: var(--space-md, 16px);
+    gap: var(--space-md);
 }
 
 .listing-header__text { min-width: 260px; }
@@ -80,13 +100,13 @@
     margin: 0 0 4px;
     font-size: 2.25rem;
     font-weight: 800;
-    letter-spacing: -0.03em;
+    letter-spacing: var(--tracking-tight);
     line-height: 1.1;
 }
 
 .listing-header__subtitle {
     margin: 0;
-    color: var(--color-muted-foreground, #4a7a94);
+    color: var(--color-muted-foreground);
     text-wrap: pretty;
 }
 
@@ -99,14 +119,14 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-xs, 8px) var(--space-lg, 24px);
+    gap: var(--space-sm) var(--space-lg);
     width: fit-content;
-    padding: 8px 14px;
-    background: var(--color-surface, #fff);
-    border: 1px solid var(--color-border, #bae6fd);
-    border-radius: 999px;
+    padding: var(--space-sm) 14px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--tp-radius-pill);
     box-shadow: var(--shadow-sm);
-    font-size: var(--text-sm, 0.875rem);
+    font-size: var(--text-sm);
 }
 
 .listing-stats__item {
@@ -120,12 +140,12 @@
     font-variant-numeric: tabular-nums;
 }
 
-.listing-stats__label { color: var(--color-muted-foreground, #4a7a94); }
+.listing-stats__label { color: var(--color-muted-foreground); }
 
 .listing-stats__divider {
     width: 1px;
     height: 14px;
-    background: var(--color-border, #bae6fd);
+    background: var(--color-border);
 }
 
 /* Variant: stat tiles instead of one pill row */
@@ -135,7 +155,7 @@
     padding: var(--lp-bar-padding);
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: var(--space-md, 16px);
+    gap: var(--space-md);
 }
 .listing-stats--tiles .listing-stats__item { flex-direction: column; align-items: flex-start; gap: 2px; }
 .listing-stats--tiles .listing-stats__value { font-size: 1.5rem; }
@@ -147,14 +167,14 @@
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
-    gap: var(--space-sm, 12px);
+    gap: 12px;
     padding: var(--lp-bar-padding);
     border-radius: var(--lp-radius-bar);
     box-shadow: var(--shadow-md);
     /* frosted surface — drop these three lines for a flat white bar */
-    background: var(--glass-bg-strong, rgba(255, 255, 255, 0.74));
-    border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.6));
-    backdrop-filter: blur(var(--glass-blur, 18px));
+    background: var(--glass-bg-strong);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(var(--glass-blur));
 }
 
 /* Keep the bar pinned while scrolling a long list */
@@ -165,184 +185,186 @@
 }
 
 /* --- [5a] FIELD ---------------------------------------------------------
-   Wrapper <div>: holds a static label above the control. The control is
-   either a raw input or a <mat-form-field appearance="outline"
-   subscriptSizing="dynamic"> (no <mat-label> inside — the label lives
-   outside so it never floats). `--lp-grow` sets its share of the row.     */
+   Wrapper <div>: a static label above one control box. flex-basis 0 gives
+   every field an equal share of the row; --lp-grow buys a bigger share.   */
 .listing-filters__field {
-    flex: var(--lp-grow, 1) 1 var(--lp-field-min);
+    flex: var(--lp-grow, 1) 1 0;
     min-width: var(--lp-field-min);
     display: flex;
     flex-direction: column;
     gap: 6px;
 }
 .listing-filters__field--wide { --lp-grow: 2; }
-/* fields carrying a prefix/suffix icon (search, datepicker toggle) lose ~40px
-   of inner width to it — give them a bigger floor so nothing clips */
-.listing-filters__field--icon { min-width: 190px; }
-
-/* Sort field: push it (and everything after) to the right edge */
-.listing-filters__field--sort { margin-left: auto; min-width: 200px; }
 
 
 /* --- [5b] LABEL --------------------------------------------------------
-   A plain <label> ABOVE the field — sits outside <mat-form-field>, so
-   Material never turns it into a floating/notched label.                  */
+   A plain <label> ABOVE the field — never a floating/notched label.       */
 .listing-filters__label {
-    font-size: var(--text-xs, 0.75rem);
+    font-size: var(--text-sm);
     font-weight: 600;
     line-height: 1.2;
-    color: var(--color-muted-foreground, #4a7a94);
+    color: var(--color-muted-foreground);
 }
 
 
-/* --- [5c] CONTROL (raw input / select) --------------------------------- */
-.listing-filters__control { height: var(--lp-control-height); width: 100%; }
-/* harmless when it's a matInput: Material owns the height */
-.mat-mdc-form-field .listing-filters__control { height: auto; }
+/* --- [5c] CONTROL BOX --------------------------------------------------
+   The bordered shell around an input / select / icon. It owns height,
+   radius, background, border and the focus ring:
 
-
-/* --- [5d] MATERIAL FORM-FIELD OVERRIDES -------------------------------
-   Theming goes through Material's own CSS custom-property tokens, so it
-   survives version bumps. Only the three geometry selectors below reach
-   into internals (.mat-mdc-* / .mdc-notched-outline, stable since v15).
-   Applies when .listing-filters__field is on the <mat-form-field>.        */
-.listing-filters__field mat-form-field {
-    /* height + shape */
-    --mat-form-field-container-height: var(--lp-control-height);
-    --mat-form-field-container-vertical-padding: 10px;
-    --mat-form-field-outlined-container-shape: var(--radius-md, 12px);
-    /* colors, from the design-system tokens */
-    --mat-form-field-outlined-outline-color: var(--color-border, #bae6fd);
-    --mat-form-field-outlined-hover-outline-color: var(--color-border-strong, #7dd3fc);
-    --mat-form-field-outlined-focus-outline-color: var(--color-primary, #1c77c3);
-    --mat-form-field-outlined-label-text-color: var(--color-muted-foreground, #4a7a94);
-    --mat-form-field-outlined-focus-label-text-color: var(--color-primary, #1c77c3);
-    --mat-form-field-outlined-input-text-color: var(--color-foreground, #0c4a6e);
-    --mat-form-field-outlined-input-text-placeholder-color: var(--color-muted-foreground, #4a7a94);
-    --mat-form-field-outlined-error-outline-color: var(--color-danger, #d63230);
-    --mat-form-field-outlined-error-label-text-color: var(--color-danger, #d63230);
-    --mat-form-field-outlined-outline-width: 1px;
-    --mat-form-field-outlined-focus-outline-width: 2px;
-    --mat-form-field-outlined-label-text-size: var(--text-sm, 0.875rem);
-    /* select trigger + datepicker toggle inherit the same ink */
-    --mat-select-enabled-trigger-text-color: var(--color-foreground, #0c4a6e);
-    --mat-select-enabled-arrow-color: var(--color-primary, #1c77c3);
-    --mat-datepicker-toggle-icon-color: var(--color-primary, #1c77c3);
-
-    display: block;            /* Material defaults to inline-block */
-    width: 100%;
-    font-family: var(--font-sans, Inter, system-ui, sans-serif);
-}
-
-/* the white pill behind the outline — glass bars need an opaque field */
-.listing-filters__field mat-form-field .mat-mdc-text-field-wrapper {
-    background: var(--color-surface, #fff);
-    border-radius: var(--radius-md, 12px);
-}
-
-/* Height lives on the flex row, not the infix — the infix is content-sized
-   (an <input> and a <mat-select> trigger differ), which would otherwise make
-   fields in the same row disagree by a couple of px. */
-.listing-filters__field mat-form-field .mat-mdc-form-field-flex {
-    box-sizing: border-box;
-    min-height: var(--lp-control-height);
-    align-items: center;
-}
-.listing-filters__field mat-form-field .mat-mdc-form-field-infix {
-    box-sizing: border-box;
-    min-height: 0;
-    padding-top: 0;
-    padding-bottom: 0;
+     <div class="listing-filters__box">
+       <svg class="listing-filters__box-icon">…</svg>   (optional prefix)
+       <input class="listing-filters__input">
+       <button class="listing-filters__box-btn">…</button>  (optional suffix)
+     </div>                                                                */
+.listing-filters__box {
     display: flex;
     align-items: center;
+    gap: var(--space-sm);
+    box-sizing: border-box;
+    height: var(--lp-control-height);
+    padding: 0 12px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--tp-radius-md);
+    transition: border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+.listing-filters__box:hover { border-color: var(--color-border-strong); }
+.listing-filters__box:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 1px var(--color-primary);
 }
 
-/* soften the notched outline corners to match our radius */
-.listing-filters__field mat-form-field .mdc-notched-outline__leading { border-radius: var(--radius-md, 12px) 0 0 var(--radius-md, 12px); width: 12px; }
-.listing-filters__field mat-form-field .mdc-notched-outline__trailing { border-radius: 0 var(--radius-md, 12px) var(--radius-md, 12px) 0; }
+/* the control itself: no chrome of its own, the box provides it */
+.listing-filters__input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    background: none;
+    outline: none;
+    font: inherit;
+    font-size: var(--text-sm);
+    color: var(--color-foreground);
+}
+.listing-filters__input::placeholder { color: var(--color-muted-foreground); }
+select.listing-filters__input { appearance: none; cursor: pointer; }
 
-/* prefix / suffix icons (search, datepicker toggle) */
-.listing-filters__field mat-form-field .mat-mdc-form-field-icon-prefix > mat-icon,
-.listing-filters__field mat-form-field .mat-mdc-form-field-icon-suffix > mat-icon {
-    color: var(--color-muted-foreground, #4a7a94);
-    font-size: 20px;
+/* prefix/suffix glyph */
+.listing-filters__box-icon {
+    flex: 0 0 auto;
     width: 20px;
     height: 20px;
+    color: var(--color-muted-foreground);
 }
 
-/* belt-and-braces: if a <mat-label> ever slips back in, don't let it float */
-.listing-filters__field mat-form-field .mdc-notched-outline__notch { border-top-style: solid; }
+/* suffix button (datepicker toggle, clear-in-field) */
+.listing-filters__box-btn {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--tp-radius-sm);
+    background: none;
+    color: var(--color-primary);
+    cursor: pointer;
+}
+.listing-filters__box-btn:hover { background: var(--color-muted); }
+.listing-filters__box-btn > svg { width: 18px; height: 18px; }
+.listing-filters__box-btn:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 1px; }
 
-/* dynamic subscript: no reserved space until an error actually shows */
-.listing-filters__field mat-form-field .mat-mdc-form-field-subscript-wrapper { font-size: var(--text-xs, 0.75rem); }
+/* select variant: chevron is decorative, clicks fall through to the select */
+.listing-filters__box--select .listing-filters__box-icon:last-child {
+    pointer-events: none;
+    color: var(--color-primary);
+}
 
-/* Icon-only apply / clear buttons */
+/* error state */
+.listing-filters__box--error { border-color: var(--color-destructive); }
+.listing-filters__hint { font-size: var(--text-sm); color: var(--color-muted-foreground); }
+.listing-filters__hint--error { color: var(--color-destructive); }
+
+/* compact variant (pagination page-size) */
+.listing-filters__box--sm { height: 36px; padding: 0 var(--space-sm) 0 10px; gap: 4px; }
+
+
+/* --- [5d] ICON-ONLY APPLY / CLEAR BUTTONS -----------------------------
+   Fixed width: they never stretch or shrink with the fields.              */
 .listing-filters__actions {
     display: flex;
     align-items: center;
-    gap: var(--space-xs, 8px);
+    gap: var(--space-sm);
     flex: 0 0 auto;
+    align-self: flex-end;
 }
 
 .listing-filters__icon-btn {
     width: var(--lp-control-height);
     height: var(--lp-control-height);
+    padding: 0;
     display: grid;
     place-items: center;
     border: 1px solid transparent;
-    border-radius: var(--radius-md, 12px);
+    border-radius: var(--tp-radius-md);
     cursor: pointer;
-    transition: transform var(--duration-fast, 150ms) var(--ease-standard, ease),
-    box-shadow var(--duration-fast, 150ms) var(--ease-standard, ease),
-    background-color var(--duration-fast, 150ms) var(--ease-standard, ease);
+    transition: transform var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
 }
 .listing-filters__icon-btn > svg { width: 20px; height: 20px; }
 .listing-filters__icon-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--shadow-md); }
 .listing-filters__icon-btn:active:not(:disabled) { transform: scale(0.92); }
 .listing-filters__icon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.listing-filters__icon-btn:focus-visible { outline: 2px solid var(--color-ring, #1c77c3); outline-offset: 2px; }
+.listing-filters__icon-btn:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
 
 /* apply = the dominant action on this bar */
 .listing-filters__icon-btn--apply {
-    background: var(--color-accent, #f39237);
-    color: var(--color-accent-foreground, #fff);
+    background: var(--color-accent);
+    color: var(--color-accent-foreground);
 }
-.listing-filters__icon-btn--apply:hover:not(:disabled) { background: var(--color-accent-hover, #d97b1f); }
+.listing-filters__icon-btn--apply:hover:not(:disabled) { background: var(--color-accent-hover); }
 
 /* clear = quiet */
 .listing-filters__icon-btn--clear {
     background: transparent;
-    border-color: var(--color-border, #bae6fd);
-    color: var(--color-primary, #1c77c3);
+    border-color: var(--color-border);
+    color: var(--color-primary);
 }
-.listing-filters__icon-btn--clear:hover:not(:disabled) { background: var(--color-muted, #e8f2f8); }
-
-/* On an Angular Material icon button (<button matIconButton class="…">):
-   Material sets its own 40px size and ripple, so neutralise those.        */
-button.listing-filters__icon-btn {
-    --mat-icon-button-state-layer-color: transparent;
-    --mdc-icon-button-state-layer-size: var(--lp-control-height);
-    padding: 0;
-    border-radius: var(--radius-md, 12px);
-}
-button.listing-filters__icon-btn > mat-icon { font-size: 20px; width: 20px; height: 20px; }
+.listing-filters__icon-btn--clear:hover:not(:disabled) { background: var(--color-muted); }
 
 
 /* [6] RESULT SUMMARY ------------------------------------------------------ */
 .listing-summary {
     margin: 0;
-    font-size: var(--text-sm, 0.875rem);
-    color: var(--color-muted-foreground, #4a7a94);
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
 }
 .listing-summary strong {
-    color: var(--color-foreground, #0c4a6e);
-    font-size: var(--text-base, 1rem);
+    color: var(--color-foreground);
+    font-size: var(--text-base);
     font-variant-numeric: tabular-nums;
 }
 
 
-/* [7] CONTENT ZONE -------------------------------------------------------- */
+/* [7] CONTENT ZONE --------------------------------------------------------
+   Card markup is plain HTML — no mat-card, so no Material padding to undo:
+
+     <li>
+       <article class="listing-card">
+         <span class="listing-card__accent"></span>
+         <div class="listing-card__head">
+           <h2 class="listing-card__title">…</h2>
+         </div>
+         <p class="listing-card__body">…</p>
+         <div class="listing-card__footer">…</div>
+       </article>
+     </li>                                                                 */
 .listing-grid {
     list-style: none;
     margin: 0;
@@ -357,47 +379,22 @@ button.listing-filters__icon-btn > mat-icon { font-size: 20px; width: 20px; heig
 
 .listing-grid > li { display: flex; }
 
-/* The card is <mat-card appearance="outlined"> from MatCardModule:
-     mat-card > mat-card-header > mat-card-title
-             > mat-card-content
-             > mat-card-footer
-   Material's own padding/typography is overridden below, partly through its
-   `--mat-card-*` tokens (so real Angular Material picks them up) and partly
-   by zeroing the paddings its structural CSS applies to the sub-elements. */
-mat-card.listing-card {
-    /* Material design tokens — respected by @angular/material's card CSS */
-    --mat-card-outlined-container-color: var(--color-surface, #fff);
-    --mat-card-outlined-outline-color: var(--color-border, #bae6fd);
-    --mat-card-outlined-outline-width: 1px;
-    --mat-card-outlined-container-shape: var(--lp-radius-card);
-    --mat-card-outlined-container-elevation: var(--shadow-sm);
-    --mat-card-title-text-size: var(--text-lg, 1.125rem);
-    --mat-card-title-text-weight: 700;
-    --mat-card-title-text-tracking: -0.02em;
-    --mat-card-subtitle-text-color: var(--color-muted-foreground, #4a7a94);
-
+.listing-card {
     position: relative;
     overflow: hidden;
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: var(--space-xs, 8px);
+    gap: var(--space-sm);
     padding: var(--lp-card-padding);
-    background: var(--color-surface, #fff);
-    border: 1px solid var(--color-border, #bae6fd);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
     border-radius: var(--lp-radius-card);
     box-shadow: var(--shadow-sm);
-    transition: transform var(--duration-base, 220ms) var(--ease-standard, ease),
-    box-shadow var(--duration-base, 220ms) var(--ease-standard, ease);
+    transition: transform var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard);
 }
-mat-card.listing-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
-
-/* Material pads header/content/footer itself; the card owns padding here. */
-mat-card.listing-card .mat-mdc-card-header,
-mat-card.listing-card .mat-mdc-card-content,
-mat-card.listing-card .mat-mdc-card-content:first-child,
-mat-card.listing-card .mat-mdc-card-content:last-child,
-mat-card.listing-card .mat-mdc-card-footer { padding: 0; }
+.listing-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
 
 /* gradient hairline across the top of the card */
 .listing-card__accent {
@@ -407,176 +404,92 @@ mat-card.listing-card .mat-mdc-card-footer { padding: 0; }
     background: var(--gradient-primary);
 }
 
-mat-card.listing-card .mat-mdc-card-header {
+.listing-card__head {
     display: flex;
     align-items: flex-start;
-    gap: var(--space-sm, 12px);
+    gap: 12px;
     margin-top: 4px;
 }
-mat-card.listing-card .mat-mdc-card-header-text { flex: 1; margin: 0; }
 
-mat-card.listing-card .mat-mdc-card-title {
-    display: block;
+.listing-card__title {
+    flex: 1;
     margin: 0;
-    font-size: var(--text-lg, 1.125rem);
+    font-size: var(--text-lg);
     font-weight: 700;
     line-height: 1.3;
     letter-spacing: -0.02em;
-    color: var(--color-foreground, #0c4a6e);
+    color: var(--color-foreground);
 }
 
-mat-card.listing-card .mat-mdc-card-content {
-    display: block;
-    font-size: var(--text-sm, 0.875rem);
+.listing-card__body {
+    margin: 0;
+    font-size: var(--text-sm);
     line-height: 1.55;
-    color: var(--color-muted-foreground, #4a7a94);
+    color: var(--color-muted-foreground);
     text-wrap: pretty;
 }
-mat-card.listing-card .mat-mdc-card-content > p { margin: 0; }
 
 /* Footer sticks to the bottom so cards of unequal text length still align */
-mat-card.listing-card .mat-mdc-card-footer {
+.listing-card__footer {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    gap: var(--space-md, 16px);
+    gap: var(--space-md);
     margin-top: auto;
-    padding-top: var(--space-md, 16px);
-    border-top: 1px solid var(--color-border, #bae6fd);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-border);
 }
 
 .listing-card__meta {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    font-size: var(--text-sm, 0.875rem);
+    font-size: var(--text-sm);
 }
-.listing-card__meta-row { display: flex; align-items: center; gap: var(--space-xs, 8px); }
+.listing-card__meta-row { display: flex; align-items: center; gap: var(--space-sm); }
 .listing-card__meta-row strong { font-weight: 700; font-variant-numeric: tabular-nums; }
 
 
 /* [8] PAGINATION ----------------------------------------------------------
-   [8a] Angular Material <mat-paginator> — the primary path.
-   [8b] Plain-HTML numbered pagination — kept for non-Material use.
-
-   Note what mat-paginator does and doesn't do: it gives you the range label
-   ("1 – 9 of 42"), an items-per-page select, and first/prev/next/last icon
-   buttons — but NO numbered page buttons. If numbered pages are a hard
-   requirement, keep [8b] and drive it from the paginator's page event, or
-   add `showFirstLastButtons` and accept range-based navigation.           */
-
-/* --- [8a] MAT-PAGINATOR ------------------------------------------------ */
-mat-paginator.listing-paginator {
-    /* Material 3 tokens */
-    --mat-paginator-container-background-color: transparent;
-    --mat-paginator-container-text-color: var(--color-muted-foreground, #4a7a94);
-    --mat-paginator-container-text-size: var(--text-sm, 0.875rem);
-    --mat-paginator-container-text-font: var(--font-sans, Inter, system-ui, sans-serif);
-    --mat-paginator-container-size: 56px;
-    --mat-paginator-enabled-icon-color: var(--color-primary, #1c77c3);
-    --mat-paginator-disabled-icon-color: var(--gray-300, #a9c6d6);
-    /* the embedded items-per-page select */
-    --mat-form-field-outlined-outline-color: var(--color-border, #bae6fd);
-    --mat-form-field-outlined-focus-outline-color: var(--color-primary, #1c77c3);
-    --mat-form-field-outlined-container-shape: var(--radius-md, 12px);
-    --mat-select-enabled-trigger-text-color: var(--color-foreground, #0c4a6e);
-    --mat-select-enabled-arrow-color: var(--color-primary, #1c77c3);
-
-    display: block;
-    border-radius: var(--lp-radius-bar);
-    background: var(--color-surface, #fff);
-    border: 1px solid var(--color-border, #bae6fd);
-    box-shadow: var(--shadow-sm);
-}
-
-/* the row itself: keep it on one line, range label pushed left of the nav */
-mat-paginator.listing-paginator .mat-mdc-paginator-container {
-    min-height: 56px;
-    padding: 0 var(--space-md, 16px);
-    gap: var(--space-md, 16px);
-    justify-content: flex-end;
-    flex-wrap: wrap;
-}
-
-/* Real DOM order is [page-size] [range-label] [nav buttons], so the auto
-   margin goes on the page-size block to split left/right. */
-mat-paginator.listing-paginator .mat-mdc-paginator-range-label {
-    margin: 0 var(--space-lg, 24px) 0 0;
-    font-variant-numeric: tabular-nums;
-    color: var(--color-muted-foreground, #4a7a94);
-}
-
-/* items-per-page block */
-mat-paginator.listing-paginator .mat-mdc-paginator-page-size {
-    align-items: center;
-    margin-right: auto;
-}
-mat-paginator.listing-paginator .mat-mdc-paginator-page-size-label {
-    margin-right: var(--space-xs, 8px);
-    font-weight: 600;
-    color: var(--color-muted-foreground, #4a7a94);
-}
-mat-paginator.listing-paginator .mat-mdc-paginator-page-size-select {
-    width: 84px;
-    margin: 0;
-}
-mat-paginator.listing-paginator .mat-mdc-paginator-page-size-select .mat-mdc-form-field-infix {
-    min-height: 40px;
-    padding: 8px 0;
-    display: flex;
-    align-items: center;
-}
-mat-paginator.listing-paginator .mat-mdc-paginator-page-size-select .mat-mdc-text-field-wrapper {
-    background: var(--color-surface, #fff);
-}
-
-/* nav icon buttons — same lift/press language as the rest of the page */
-mat-paginator.listing-paginator .mat-mdc-paginator-range-actions { gap: 4px; }
-
-mat-paginator.listing-paginator .mat-mdc-icon-button {
-    --mdc-icon-button-state-layer-size: 40px;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    border-radius: var(--radius-md, 12px);
-    border: 1px solid var(--color-border, #bae6fd);
-    transition: background-color var(--duration-fast, 150ms) var(--ease-standard, ease),
-    transform var(--duration-fast, 150ms) var(--ease-standard, ease);
-}
-mat-paginator.listing-paginator .mat-mdc-icon-button:not([disabled]):hover {
-    background: var(--color-muted, #e8f2f8);
-    transform: translateY(-1px);
-}
-mat-paginator.listing-paginator .mat-mdc-icon-button:not([disabled]):active { transform: scale(0.92); }
-mat-paginator.listing-paginator .mat-mdc-icon-button[disabled] {
-    border-color: var(--gray-100, #e3f1f8);
-    transform: none;
-}
-mat-paginator.listing-paginator .mat-mdc-paginator-icon { width: 20px; }
-
-/* Variant: drop the card chrome and let it sit flush under the grid */
-mat-paginator.listing-paginator--bare {
-    background: transparent;
-    border: none;
-    box-shadow: none;
-}
-
-
-/* --- [8b] PLAIN NUMBERED PAGINATION ----------------------------------- */
+   Plain HTML: a status line, an optional page-size box, and native
+   <button>s — including real numbered pages, which mat-paginator can't do.
+   Mark the active page with aria-current="page"; that attribute, not a
+   class, drives the current-page styling.                                 */
 .listing-pagination {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-md, 16px);
-    padding-top: var(--space-xs, 8px);
+    gap: var(--space-md);
+    padding: 12px var(--space-md);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--lp-radius-bar);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Variant: no card chrome, sits flush under the grid */
+.listing-pagination--bare {
+    padding: var(--space-sm) 0 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
 }
 
 /* "Showing 1–9 of 42" */
 .listing-pagination__status {
-    font-size: var(--text-sm, 0.875rem);
-    color: var(--color-muted-foreground, #4a7a94);
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
     font-variant-numeric: tabular-nums;
+}
+
+/* page-size picker on the left — reuses the filter control box, --sm */
+.listing-pagination__size {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
 }
 
 .listing-pagination__pages {
@@ -592,76 +505,75 @@ mat-paginator.listing-paginator--bare {
     padding: 0 10px;
     display: grid;
     place-items: center;
-    background: var(--color-surface, #fff);
-    border: 1px solid var(--color-border, #bae6fd);
-    border-radius: var(--radius-md, 12px);
-    color: var(--color-primary, #1c77c3);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--tp-radius-md);
+    color: var(--color-primary);
     font: inherit;
-    font-size: var(--text-sm, 0.875rem);
+    font-size: var(--text-sm);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
-    transition: background-color var(--duration-fast, 150ms) var(--ease-standard, ease),
-    transform var(--duration-fast, 150ms) var(--ease-standard, ease);
+    transition: background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
 }
 .listing-pagination__btn:hover:not(:disabled):not([aria-current="page"]) {
-    background: var(--color-muted, #e8f2f8);
+    background: var(--color-muted);
     transform: translateY(-1px);
 }
+.listing-pagination__btn:active:not(:disabled) { transform: scale(0.92); }
 .listing-pagination__btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.listing-pagination__btn:focus-visible { outline: 2px solid var(--color-ring, #1c77c3); outline-offset: 2px; }
+.listing-pagination__btn:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
 
 /* current page */
 .listing-pagination__btn[aria-current="page"] {
-    background: var(--color-primary, #1c77c3);
-    border-color: var(--color-primary, #1c77c3);
-    color: var(--color-primary-foreground, #fff);
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
     cursor: default;
 }
 
-/* prev / next hold an icon */
+/* prev / next / first / last hold an icon */
+.listing-pagination__btn--nav { padding: 0; }
 .listing-pagination__btn--nav > svg { width: 18px; height: 18px; }
 
 /* the "…" gap marker */
 .listing-pagination__ellipsis {
     min-width: 24px;
     text-align: center;
-    color: var(--color-muted-foreground, #4a7a94);
+    color: var(--color-muted-foreground);
 }
-
-/* optional page-size picker on the left */
-.listing-pagination__size { display: flex; align-items: center; gap: var(--space-xs, 8px); font-size: var(--text-sm, 0.875rem); }
 
 
 /* [9] FLOATING ACTION BUTTON --------------------------------------------- */
 .listing-fab {
     position: fixed;
     right: var(--lp-fab-offset);
-    bottom: var(--lp-fab-offset);
+    top: 150px;
     z-index: 40;
     width: var(--lp-fab-size);
     height: var(--lp-fab-size);
     display: grid;
     place-items: center;
     border: none;
-    border-radius: 999px;
+    border-radius: var(--tp-radius-pill);
     background: var(--gradient-cta);
-    color: var(--color-accent-foreground, #fff);
-    box-shadow: var(--shadow-lg), 0 8px 24px rgba(243, 146, 55, 0.35);
+    color: var(--color-accent-foreground);
+    box-shadow: var(--shadow-glow-accent);
     cursor: pointer;
-    transition: transform var(--duration-base, 220ms) var(--ease-standard, ease),
-    box-shadow var(--duration-base, 220ms) var(--ease-standard, ease);
+    transition: transform var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard);
 }
 .listing-fab > svg { width: 24px; height: 24px; }
-.listing-fab:hover { transform: translateY(-2px) scale(1.03); box-shadow: var(--shadow-xl), 0 12px 32px rgba(243, 146, 55, 0.45); }
+.listing-fab:hover { transform: translateY(-2px) scale(1.03); box-shadow: var(--shadow-glow-accent-hover); }
 .listing-fab:active { transform: scale(0.95); }
-.listing-fab:focus-visible { outline: 2px solid var(--color-primary, #1c77c3); outline-offset: 3px; }
+.listing-fab:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
 
 /* Extended variant: icon + label pill */
 .listing-fab--extended {
     width: auto;
     padding: 0 20px;
-    gap: var(--space-xs, 8px);
+    gap: var(--space-sm);
     grid-auto-flow: column;
     font: inherit;
     font-weight: 700;
@@ -673,10 +585,10 @@ mat-paginator.listing-paginator--bare {
     display: grid;
     justify-items: center;
     text-align: center;
-    gap: var(--space-xs, 8px);
-    padding: var(--space-3xl, 64px) var(--space-lg, 24px);
-    background: var(--color-surface, #fff);
-    border: 1px solid var(--color-border, #bae6fd);
+    gap: var(--space-sm);
+    padding: var(--space-3xl) var(--space-lg);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
     border-radius: var(--lp-radius-card);
     box-shadow: var(--shadow-sm);
 }
@@ -685,47 +597,181 @@ mat-paginator.listing-paginator--bare {
     height: 56px;
     display: grid;
     place-items: center;
-    border-radius: 999px;
-    background: var(--color-muted, #e8f2f8);
-    color: var(--color-primary, #1c77c3);
+    border-radius: var(--tp-radius-pill);
+    background: var(--color-muted);
+    color: var(--color-primary);
 }
-.listing-empty__title { margin: 0; font-size: var(--text-lg, 1.125rem); font-weight: 700; }
-.listing-empty__text { margin: 0 0 var(--space-xs, 8px); color: var(--color-muted-foreground, #4a7a94); }
+.listing-empty__title { margin: 0; font-size: var(--text-lg); font-weight: 700; }
+.listing-empty__text { margin: 0 0 var(--space-sm); color: var(--color-muted-foreground); }
 
 
 /* [11] RESPONSIVE -------------------------------------------------------- */
 @media (max-width: 900px) {
     .listing-page {
-        --lp-page-padding-x: 16px;
-        --lp-page-padding-top: 24px;
+        --lp-page-padding-x: var(--space-md);
+        --lp-page-padding-top: var(--space-lg);
         --lp-card-min: 260px;
-        --lp-card-gap: 16px;
+        --lp-card-gap: var(--space-md);
     }
     .listing-header__title { font-size: 1.75rem; }
-    .listing-filters__field--sort { margin-left: 0; }
 }
 
 @media (max-width: 600px) {
-    .listing-page { --lp-card-min: 100%; --lp-fab-offset: 16px; }
+    .listing-page { --lp-card-min: 100%; --lp-fab-offset: var(--space-md); }
     .listing-filters { flex-direction: column; align-items: stretch; }
     .listing-filters__actions { justify-content: flex-end; }
     .listing-pagination { justify-content: center; }
     .listing-pagination__pages { margin-left: 0; }
-    /* stack the paginator: label on its own line, controls centred */
-    mat-paginator.listing-paginator .mat-mdc-paginator-container { justify-content: center; gap: var(--space-xs, 8px); }
-    mat-paginator.listing-paginator .mat-mdc-paginator-range-label { margin: 0; width: 100%; text-align: center; }
-    mat-paginator.listing-paginator .mat-mdc-paginator-page-size { display: none; }
+    .listing-pagination__size { display: none; }
     /* keep pagination compact: hide numbers, keep prev/next + status */
     .listing-pagination--compact .listing-pagination__btn:not(.listing-pagination__btn--nav),
     .listing-pagination--compact .listing-pagination__ellipsis { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    mat-card.listing-card,
+    .listing-card,
     .listing-fab,
     .listing-pagination__btn,
-    .listing-filters__icon-btn,
-    mat-paginator.listing-paginator .mat-mdc-icon-button { transition: none; }
-    mat-card.listing-card:hover,
+    .listing-filters__icon-btn { transition: none; }
+    .listing-card:hover,
     .listing-fab:hover { transform: none; }
+}
+
+
+/* [13] BUTTONS -----------------------------------------------------------
+   Plain <button class="listing-btn listing-btn--primary">. Variants:
+   --primary (blue), --accent (orange CTA), --ghost (quiet), --danger.     */
+.listing-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    height: var(--lp-control-height);
+    padding: 0 18px;
+    border: 1px solid transparent;
+    border-radius: var(--tp-radius-md);
+    background: var(--color-surface);
+    color: var(--color-foreground);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+.listing-btn > svg { width: 18px; height: 18px; flex: 0 0 auto; }
+.listing-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.listing-btn:active:not(:disabled) { transform: scale(0.97); }
+.listing-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.listing-btn:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+
+.listing-btn--primary { background: var(--color-primary); color: var(--color-on-primary); }
+.listing-btn--accent  { background: var(--color-accent);  color: var(--color-accent-foreground); }
+.listing-btn--accent:hover:not(:disabled) { background: var(--color-accent-hover); }
+.listing-btn--ghost   { background: transparent; border-color: var(--color-border); color: var(--color-primary); }
+.listing-btn--ghost:hover:not(:disabled) { background: var(--color-muted); }
+.listing-btn--danger  { background: var(--color-destructive); color: var(--color-on-primary); }
+.listing-btn--sm { height: 36px; padding: 0 12px; }
+
+/* icon-only, quiet by default — the row-level remove action */
+.listing-icon-btn {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid transparent;
+    border-radius: var(--tp-radius-md);
+    background: transparent;
+    color: var(--color-muted-foreground);
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+.listing-icon-btn > svg { width: 18px; height: 18px; }
+.listing-icon-btn:hover { background: var(--color-muted); color: var(--color-primary); }
+.listing-icon-btn:active { transform: scale(0.92); }
+.listing-icon-btn:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+.listing-icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+/* also kills the --danger hover tint below, which would otherwise fire */
+.listing-icon-btn:disabled:hover { background: transparent; color: var(--color-muted-foreground); }
+.listing-icon-btn--danger:hover { background: color-mix(in srgb, var(--color-destructive) 12%, transparent); color: var(--color-destructive); }
+
+
+/* [14] VIEW SWITCH -------------------------------------------------------
+   Segmented pair of buttons; the active one carries aria-pressed="true".  */
+.listing-viewswitch {
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: 2px;
+    padding: 3px;
+    background: var(--color-muted);
+    border: 1px solid var(--color-border);
+    border-radius: var(--tp-radius-pill);
+}
+
+.listing-viewswitch__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--tp-radius-pill);
+    background: transparent;
+    color: var(--color-muted-foreground);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+.listing-viewswitch__btn > svg { width: 16px; height: 16px; }
+.listing-viewswitch__btn:hover { color: var(--color-primary); }
+.listing-viewswitch__btn[aria-pressed="true"] {
+    background: var(--color-surface);
+    color: var(--color-primary);
+    box-shadow: var(--shadow-sm);
+    cursor: default;
+}
+.listing-viewswitch__btn:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .listing-btn, .listing-icon-btn { transition: none; }
+    .listing-btn:hover { transform: none; }
+}
+
+
+/* SCREEN-READER-ONLY -----------------------------------------------------
+   For labels that must exist for assistive tech but not on screen, e.g. the
+   table's trailing actions column header.                                */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.tp-drawer {
+    width: 100vw;
+    height: 100dvh;
+}
+
+@media (min-width: 900px) {
+    .tp-drawer { width: 50vw; }
+}
+
+.tp-drawer .cdk-dialog-container {
+    display: flex;
+    height: 100%;
+    outline: none;
 }

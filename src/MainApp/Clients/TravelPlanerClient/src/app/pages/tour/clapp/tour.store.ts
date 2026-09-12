@@ -24,7 +24,7 @@ import {ETourDto, TourFilter, TourRepo, TourSortCategory} from "../cldomain/tour
 
 
 
-export const TourEntityCfg : PageEntityConfig<Tour> =  {entity: type<Tour>(), collection: 'Tour', selectId: (e)=> e.id};
+export const TourEntityCfg : PageEntityConfig<Tour> =  {entity: type<Tour>(), name: 'Tour', selectId: (e)=> e.id};
 
 export interface TourState extends PageState<TourFilter>{
 
@@ -37,8 +37,9 @@ interface TourQueryParams extends PageQueryParams<TourFilter> {
 }
 
 export const TourStore = signalStore(
+    withState(TourInitState),
     withFeature((store, tourRepo = inject(TourRepo) )=> withPagination({
-        initState: TourInitState, entityConvert: tourRepo.TourEntityConverter, pageEntityConfig: TourEntityCfg
+         entityConvert: tourRepo.TourEntityConverter, pageEntityConfig: TourEntityCfg
         , repoLoader: (queryParams: TourQueryParams) => tourRepo.loadTours(queryParams.GroupId,queryParams.PageNumber, queryParams.PageSize, queryParams.Sorts
             , queryParams.Filter.TourId, queryParams.Filter.Name, queryParams.Filter.Status, queryParams.Filter.CreatedFrom, queryParams.Filter.CreatedTo )
     })),

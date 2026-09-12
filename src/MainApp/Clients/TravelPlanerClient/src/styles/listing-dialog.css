@@ -1,0 +1,65 @@
+/* =============================================================================
+   listing-dialog.css — confirm dialog (native <dialog>)
+   Requires layout.css (tokens, .listing-btn, .listing-icon-btn) and tokens.css.
+   Opened with showModal(); sits above the drawer.
+   ========================================================================== */
+
+/* [17] CONFIRM DIALOG ----------------------------------------------------
+   Native <dialog class="listing-dialog"> opened with showModal().         */
+.listing-dialog {
+    width: min(420px, calc(100vw - 2 * var(--space-lg)));
+    padding: var(--space-lg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--tp-radius-xl, var(--tp-radius-lg));
+    background: var(--glass-bg-strong, var(--color-surface));
+    backdrop-filter: blur(var(--glass-blur));
+    box-shadow: var(--shadow-lg);
+    color: var(--color-foreground);
+    font-family: Inter, system-ui, sans-serif;
+}
+.listing-dialog::backdrop {
+    background: rgba(12, 74, 110, 0.35);
+    backdrop-filter: blur(3px);
+}
+
+.listing-dialog__icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    margin-bottom: var(--space-md);
+    border-radius: var(--tp-radius-pill);
+    background: color-mix(in srgb, var(--color-destructive) 14%, transparent);
+    color: var(--color-destructive);
+}
+.listing-dialog__icon > svg { width: 22px; height: 22px; }
+
+.listing-dialog__title {
+    margin: 0 0 6px;
+    font-size: var(--text-lg);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.listing-dialog__text {
+    margin: 0;
+    color: var(--color-muted-foreground);
+    line-height: 1.55;
+    text-wrap: pretty;
+}
+.listing-dialog__text strong { color: var(--color-foreground); }
+
+.listing-dialog__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-sm);
+    margin-top: var(--space-lg);
+}
+
+/* Above .listing-drawer (z-index 41) so confirming never hides the drawer. */
+.listing-dialog { z-index: 50; }
+
+@media (max-width: 600px) {
+    .listing-dialog__actions { flex-direction: column-reverse; }
+    .listing-dialog__actions .listing-btn { width: 100%; }
+}

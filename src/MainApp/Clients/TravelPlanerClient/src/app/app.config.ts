@@ -9,7 +9,8 @@ import {enGB, enUS} from 'date-fns/locale';
 
 import { routes } from "./app.routes";
 import { provideClientHydration } from "@angular/platform-browser";
-import { API_BASE_URL, UserClient } from "./api/generated-client";
+import {API_BASE_URL, GroupClient, TourClient, UserClient} from "./api/generated-client";
+
 import {HttpInterceptorFn, provideHttpClient, withInterceptors} from "@angular/common/http";
 import { TranslocoHttpLoader } from "./transloco-loader";
 import {provideTransloco, provideTranslocoScope} from "@jsverse/transloco";
@@ -29,10 +30,10 @@ export const MY_DATE_FORMATS = {
     dateInput: ['dd/MM/yyyy', 'd/M/yyyy', 'ddMMyyyy'],
   },
   display: {
-    dateInput: "DD/MM/YYYY",
-    monthYearLabel: "MMMM YYYY",
+    dateInput: "dd/MM/yyyy",
+    monthYearLabel: "MMMM yyyy",
     dateA11yLabel: "LL",
-    monthYearA11yLabel: "MMMM YYYY",
+    monthYearA11yLabel: "MMMM yyyy",
   },
 };
 export const appConfig: ApplicationConfig = {
@@ -42,10 +43,12 @@ export const appConfig: ApplicationConfig = {
     provideDateFnsAdapter(MY_DATE_FORMATS),
     { provide: MAT_DATE_LOCALE, useValue: enGB },
     UserClient,
+      TourClient,
+      GroupClient,
     { provide: API_BASE_URL, useValue: "" },
     { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { appearance: 'outline', floatLabel: 'always',subscriptSizing: 'dynamic'}},
     provideHttpClient(withInterceptors([progressInterceptor, authInterceptorInterceptor])),
-    provideTranslocoScope('common', 'landing', 'start-group', 'auth'),
+    provideTranslocoScope('common', 'landing', 'start-group', 'auth', 'layout', 'group'),
     provideTransloco({
       config: {
 

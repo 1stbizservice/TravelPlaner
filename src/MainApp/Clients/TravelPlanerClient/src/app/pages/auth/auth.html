@@ -1,5 +1,5 @@
 <div >
-    <app-auth-card
+    <clapp-auth-card
             [headerText]="currentMode().translation.title"
             [subHeaderText]="currentMode().translation.subtitle"
             [switchText]="currentMode().translation.switchPrompt"
@@ -13,19 +13,19 @@
         <ng-container *transloco="let t; prefix 'auth'"  class="card-form"  >
             <form [formGroup]="Fg">
                 <div [hidden]="currentMode().mode.value != 'login'">
-                    <app-login [formControl]="Fg.controls.login" ></app-login>
+                    <clapp-login [formControl]="Fg.controls.login" ></clapp-login>
                     <button type="button" class="link-btn forgot-link" (click)="toForgotPassword()">{{ t('forgotLink') }}</button>
                 </div>
                 <div [hidden]="currentMode().mode.value != 'register'">
-                    <app-register-organizer [formControl]="Fg.controls.register" ></app-register-organizer>
+                    <clapp-register-organizer [formControl]="Fg.controls.register" ></clapp-register-organizer>
                 </div>
                 <div [hidden]="currentMode().mode.value != 'forgot'">
-                    <app-forgot-password [formControl]="Fg.controls.forgetPw"></app-forgot-password>
+                    <clapp-forgot-password [formControl]="Fg.controls.forgetPw"></clapp-forgot-password>
                 </div>
             </form>
         </ng-container>
 
-    </app-auth-card>
+    </clapp-auth-card>
 
 
 

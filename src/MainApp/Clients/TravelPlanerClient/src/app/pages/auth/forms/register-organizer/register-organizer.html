@@ -1,7 +1,7 @@
 
 <ng-container *transloco="let t; prefix 'auth'" [formGroup]="MainFG" (blur)="onTouched()"  >
     @if (ErrorMessage()) {
-        <app-alert-bar [message]="ErrorMessage()" type="error"></app-alert-bar>
+        <clapp-alert-bar [message]="ErrorMessage()" type="error"></clapp-alert-bar>
     }
     <mat-form-field >
         <mat-label>{{t('displayNameLabel')}}</mat-label>

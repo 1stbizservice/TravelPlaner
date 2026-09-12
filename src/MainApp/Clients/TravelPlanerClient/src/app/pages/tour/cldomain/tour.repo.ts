@@ -3,6 +3,7 @@ import {Room, Tour, TourStatus, Trip} from "./tour.model";
 import { RoomDto, TourClient, TourDto, TripDto} from "../../../api/generated-client";
 import {inject, Injectable} from "@angular/core";
 import {EntityConvert, PageDto} from "./contracts";
+import {enumOptions, FilterableFieldDef, FilterFrom, Filterable} from "../../../utils/types/type-pivoter";
 
 
 export interface ETourDto extends TourDto{}
@@ -10,9 +11,21 @@ export interface ETripDto extends TripDto{}
 export interface ERoomDto extends RoomDto{}
 
 export enum  TourSortCategory {name = 'name', statusAsc = 'status', statusDesc = '-status'}
-export interface TourFilter {
-    TourId?: string, Name?: string, Status? :TourStatus, CreatedFrom? : Date, CreatedTo? : Date
-}
+
+
+export const TourFilterFields = {
+    TourId:          { type: Filterable.String, name: 'filterByTourId' },
+    Name: { type: Filterable.String,   name: 'filterByName' },
+    Status:   { type: Filterable.Enum,   name: 'filterByTourStatus', options: enumOptions(TourStatus, {
+        [TourStatus.OnGoing] : 'tourOnGoing',[TourStatus.Planning] : 'tourPlaning',[TourStatus.Archived] : 'tourArchived',
+    }) },
+    CreatedFrom: { type: Filterable.Date,   name: 'filterByDateFrom' },
+    CreatedTo: { type: Filterable.Date,   name: 'filterByDateTo' },
+
+} satisfies Record<string, FilterableFieldDef>;
+
+export type TourFilter = FilterFrom<typeof TourFilterFields>
+
 export enum TripSortCategory {location="location", dateFromAsc="dateFrom", dateToAsc="dateTo", dateFromDesc="-dateFrom", dateToDesc="-dateTo" }
 export interface TripFilter {
     TripId?: string, Location? : string, DateFrom? : Date, DateTo? : Date
