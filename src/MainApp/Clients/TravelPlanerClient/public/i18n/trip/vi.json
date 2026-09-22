@@ -1,0 +1,35 @@
+{
+  "browse": {
+    "page-title": "Chuyến đi & phòng",
+    "page-subtitle": "Chọn một chuyến đi ở phía trên, sau đó sắp xếp mọi người vào các phòng ở phía dưới.",
+    "saved": "Đã lưu",
+    "filterByLocation" : "Vị trí",
+    "filterByDateFrom": "Ngày bắt đầu",
+    "filterByDateTo": "Ngày kết thúc",
+    "sort": "Sắp xếp theo",
+    "sortByLocation": "Vị trí",
+    "sortByDateFromAsc" : "Ngày bắt đầu, cũ nhất",
+    "sortByDateFromDesc": "Ngày bắt đầu, mới nhất",
+    "sortByDateToAsc": "Ngày kết thúc, cũ nhất",
+    "sortByDateToDesc": "Ngày kết thúc, mới nhất",
+    "pageDescription": "{{start}} - {{end}} trên {{total}} Chuyến đi",
+    "pageNoItems": "Không có Chuyến đi",
+    "rooms": "Phòng",
+    "members": "Thành viên",
+    "member": "Khách ",
+    "add": "Thêm",
+    "selectTripPlaceholder" : "Select a trip to see its rooms",
+    "selectTripHint" : "Room assignments save to the trip you pick.",
+    "tripSummary" : "{{dateFrom}} - {{dateTo}} · {{rooms}} phòng· {{allocMembers}} trên {{groupMembers}} thành viên đã được phân bổ",
+    "notInARoom": "Chưa có phòng ",
+    "form": {
+      "emptyDates": "Pick your dates",
+      "firstPicked": "{{dateFromStr}} - pick your end date",
+      "lastPicked": "pick your start date {{dateToStr}}",
+      "bothPicked": "{{dateFromStr}} - {{dateToStr}}"
+    }
+
+
+  }
+}
+

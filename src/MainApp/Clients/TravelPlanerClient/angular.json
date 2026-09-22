@@ -37,6 +37,10 @@
               "src/styles/listing-tile.css",
               "src/styles/listing-drawer.css",
               "src/styles/listing-dialog.css",
+              "src/styles/listing-item.css",
+              "src/styles/listing-table.css",
+              "src/styles/icon.css",
+              "src/styles/filter-bar.css",
               "src/styles.css"
             ],
 

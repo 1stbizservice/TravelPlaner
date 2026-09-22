@@ -1,0 +1,13 @@
+<label class="tp-input-label">
+    <input #labelField class="tp-input-label__input"
+           [value]="draft()"
+           [disabled]="disabled()"
+           [attr.aria-busy]="saving() || null"
+           (input)="onInput($event)"
+           (compositionend)="onInput($event)"
+           (blur)="commit()"
+           (keydown.enter)="labelField.blur()"
+           (keydown.escape)="reset(); labelField.blur()"
+    >
+
+</label>

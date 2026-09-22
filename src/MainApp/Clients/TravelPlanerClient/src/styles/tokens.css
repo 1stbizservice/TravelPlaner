@@ -1,5 +1,7 @@
 /* TravelPlaner tokens — mirrors the design system tokens/*.css, adapted for Angular Material M3.
    Rule: surfaces/text alias --mat-sys-* (theme-aware); brand gradients/glass/shadows are literal (visual fidelity). */
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
+
 :root {
   /* Radii (DS radius.css) */
   --tp-radius-sm: 8px;
@@ -73,6 +75,11 @@
   --color-destructive: var(--mat-sys-error);
   --color-ring: var(--mat-sys-primary);
 
+  --brand-red-500: #d63230;      /* Tomato Jam, if not already there */
+  --color-danger: var(--brand-red-500);
+  --color-danger-hover: #b32725;
+  --color-danger-foreground: #ffffff;
+
   --ease-standard: cubic-bezier(.4,0,.2,1);
   --ease-out:      cubic-bezier(0,0,.2,1);
   --ease-bounce:   cubic-bezier(.34,1.56,.64,1); /* toggles / playful reveals only */
@@ -80,5 +87,8 @@
   --duration-base:   220ms;  /* card lift, FAB, most transitions */
   --duration-slow:   400ms;
   --duration-slower: 700ms;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
 
 }

@@ -1,13 +1,13 @@
 import { TestBed } from "@angular/core/testing";
 
-import { GroupMembersDrawer } from "./group-members-drawer";
+import { SidePanelDrawer } from "./side-panel-drawer";
 
 describe("GroupMembersDrawer", () => {
-  let service: GroupMembersDrawer;
+  let service: SidePanelDrawer;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(GroupMembersDrawer);
+    service = TestBed.inject(SidePanelDrawer);
   });
 
   it("should be created", () => {

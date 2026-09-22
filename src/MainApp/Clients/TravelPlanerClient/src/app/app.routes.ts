@@ -16,7 +16,6 @@ export const AuthGuard: CanMatchFn = (route, state, currentSnapshot) => {
     const _authService = inject(AuthService);
     const _router = inject(Router);
     return _authService.Authenticate().pipe(map((value)=> {
-        console.log(value);
         return value ? true : _router.parseUrl('/');
     }))
 
@@ -45,10 +44,7 @@ export const routes: Routes = [
         path: 'auth', component: Auth
 
     },
-    {
-        path: 'manage-trips', loadComponent: ()=> import('./pages/manage-trips/manage-trips').then(x=> x.ManageTrips),
-        canMatch: [AuthGuard],
-    },
+
     {
         path: 'tour', loadChildren: () => import('./pages/tour/routes/tour.routes').then(x=>x.TOUR_ROUTES)
     }

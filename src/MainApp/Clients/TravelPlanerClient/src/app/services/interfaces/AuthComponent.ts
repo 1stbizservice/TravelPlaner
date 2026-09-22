@@ -8,7 +8,7 @@ import {TranslocoService} from "@jsverse/transloco";
 import {StringValidator} from "../../validators/StringValidator";
 import {finalize, Observable} from "rxjs";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {safeReturnUrl} from "../../utils/helpers/validateString";
+import {safeReturnUrl} from "../../utils/helpers/strings";
 import {RETURN_URL} from "../../utils/constants/strings";
 
 export abstract class AuthComponent extends PasswordPolicyAccess {

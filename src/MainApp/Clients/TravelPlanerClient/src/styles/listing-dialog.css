@@ -1,65 +1,159 @@
-/* =============================================================================
-   listing-dialog.css — confirm dialog (native <dialog>)
-   Requires layout.css (tokens, .listing-btn, .listing-icon-btn) and tokens.css.
-   Opened with showModal(); sits above the drawer.
-   ========================================================================== */
+/* Add members to room — page-level dialog, plus the "put member in…" picker */
 
-/* [17] CONFIRM DIALOG ----------------------------------------------------
-   Native <dialog class="listing-dialog"> opened with showModal().         */
-.listing-dialog {
-    width: min(420px, calc(100vw - 2 * var(--space-lg)));
+.tp-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     padding: var(--space-lg);
+    background: rgba(12, 74, 110, 0.42);
+}
+
+.tp-dialog {
+    display: flex;
+    flex-direction: column;
+    width: 420px;
+    max-width: 100%;
+    max-height: 80vh;
+    padding: var(--space-lg);
+    background: var(--glass-bg-strong);
+    backdrop-filter: blur(var(--glass-blur-lg));
+    -webkit-backdrop-filter: blur(var(--glass-blur-lg));
     border: 1px solid var(--glass-border);
-    border-radius: var(--tp-radius-xl, var(--tp-radius-lg));
-    background: var(--glass-bg-strong, var(--color-surface));
-    backdrop-filter: blur(var(--glass-blur));
-    box-shadow: var(--shadow-lg);
-    color: var(--color-foreground);
-    font-family: Inter, system-ui, sans-serif;
-}
-.listing-dialog::backdrop {
-    background: rgba(12, 74, 110, 0.35);
-    backdrop-filter: blur(3px);
+    border-radius: var(--tp-radius-lg);
+    box-shadow: var(--shadow-xl), var(--shadow-inner-glass);
 }
 
-.listing-dialog__icon {
-    width: 44px;
-    height: 44px;
-    display: grid;
-    place-items: center;
-    margin-bottom: var(--space-md);
-    border-radius: var(--tp-radius-pill);
-    background: color-mix(in srgb, var(--color-destructive) 14%, transparent);
-    color: var(--color-destructive);
+.tp-dialog__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
 }
-.listing-dialog__icon > svg { width: 22px; height: 22px; }
 
-.listing-dialog__title {
-    margin: 0 0 6px;
+.tp-dialog__title {
+    margin: 0;
     font-size: var(--text-lg);
     font-weight: 700;
-    letter-spacing: -0.02em;
+    color: var(--color-foreground);
 }
 
-.listing-dialog__text {
-    margin: 0;
-    color: var(--color-muted-foreground);
-    line-height: 1.55;
-    text-wrap: pretty;
-}
-.listing-dialog__text strong { color: var(--color-foreground); }
-
-.listing-dialog__actions {
+.tp-dialog__search {
     display: flex;
-    justify-content: flex-end;
-    gap: var(--space-sm);
-    margin-top: var(--space-lg);
+    align-items: center;
+    gap: 6px;
+    margin-bottom: var(--space-sm);
+    padding: 8px 10px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--tp-radius-sm);
 }
 
-/* Above .listing-drawer (z-index 41) so confirming never hides the drawer. */
-.listing-dialog { z-index: 50; }
+.tp-dialog__search input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    color: var(--color-foreground);
+}
 
-@media (max-width: 600px) {
-    .listing-dialog__actions { flex-direction: column-reverse; }
-    .listing-dialog__actions .listing-btn { width: 100%; }
+.tp-dialog__list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow-y: auto;
+    min-height: 0
+}
+
+.tp-roster-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: var(--tp-radius-sm);
+    cursor: pointer;
+}
+
+.tp-roster-row:hover {
+    background: var(--color-muted);
+}
+
+.tp-roster-row--disabled {
+    cursor: default;
+}
+
+.tp-roster-row--disabled:hover {
+    background: transparent;
+}
+
+.tp-roster-row__name {
+    font-size: var(--text-sm);
+    color: var(--color-foreground);
+}
+
+.tp-roster-row--disabled .tp-roster-row__name {
+    color: var(--color-muted-foreground);
+}
+
+.tp-roster-row__note {
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
+}
+
+.tp-dialog__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    margin-top: var(--space-sm);
+}
+
+/* "Put <member> in…" room picker */
+.tp-dialog--compact {
+    width: 340px;
+    gap: var(--space-sm);
+    max-height: 500px;
+}
+
+.tp-room-pick {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    width: 100%;
+    padding: 10px 12px;
+    text-align: left;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--tp-radius-sm);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    color: var(--color-foreground);
+    cursor: pointer;
+}
+
+.tp-room-pick:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.tp-room-pick__count {
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
+}
+
+.tp-roster-row__body {
+    flex: 1;
+    min-width: 0;
+}
+
+.tp-dialog__foot--end {
+    justify-content: flex-end;
 }

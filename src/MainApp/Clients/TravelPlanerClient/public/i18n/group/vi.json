@@ -12,7 +12,9 @@
     "filterByDateTo": "Ngày tạo đến",
     "sortByName": "Tên nhóm",
     "sortByCreatedAtAsc": "Cũ nhất",
-    "sortByCreatedAtDesc": "Mới nhất"
+    "sortByCreatedAtDesc": "Mới nhất",
+    "viewMembers": "Thành viên"
+
   },
   "member-browse" : {
     "page-title": "Thành viên",

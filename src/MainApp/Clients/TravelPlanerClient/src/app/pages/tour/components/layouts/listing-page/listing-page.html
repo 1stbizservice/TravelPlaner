@@ -1,87 +1,117 @@
-<div class="listing-page" *transloco="let t, prefix: 'layout.listing-page'">
-    <div class="listing-page__container">
-        <header class="listing-header">
-            <div class="listing-header__text">
-                <h1 class="listing-header__title">{{title()}}</h1>
-                <p class="listing-header__subtitle">{{subtitle()}}</p>
+<div class="tp-page" *transloco="let t, prefix: 'layout.listing-page'">
+    <div>
+        @if (dismissible) {
+            <button type="button" class="tp-icon-btn" (click)="closeDialog()">
+                <span class="tp-icon tp-icon--sm" aria-hidden="true">close</span>
+            </button>
+        }
+
+        <header class="tp-header">
+            <div>
+                <h1 class="tp-header__title">{{title()}}</h1>
+                <p class="tp-header__subtitle">{{subtitle()}}</p>
             </div>
-            <button type="button" class="listing-fab" aria-label="New group" title="New group" (click)="addItem.emit()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            <button type="button" class="tp-btn tp-btn--primary tp-btn--md" (click)="addItem.emit()">
+                <span class="tp-icon tp-icon--sm" aria-hidden="true">add</span>
             </button>
         </header>
-        <ng-container *transloco="let tc; prefix: this.i18nPrefix()">
 
-
-
-        <div class="listing-stats" >
-            @for ( item of stats();track item.name) {
-                <span class="listing-stats__item"><span class="listing-stats__value">{{item.value}}</span><span class="listing-stats__label">
-                    {{tc(item.name)}}</span></span>
-                <span class="listing-stats__divider"></span>
-            }
-        </div>
-
-
-        <div class="listing-filters listing-filters--sticky">
-            @for (item of filterEntries();track item.key) {
-                <div class="listing-filters__field">
-                    <label class="listing-filters__label">{{tc(item.name)}}</label>
-
-                    <div class="listing-filters__box">
-                        @switch (item.type) {
-                            @case (ScalarType.Date) {
-
-                                <input  matInput [matDatepicker]="dp" [formControl]="filtersForm.controls[item.key]" class="listing-filters__input" placeholder="dd/mm/yyyy">
-                                <mat-datepicker-toggle matIconSuffix [for]="dp"></mat-datepicker-toggle>
-                                <mat-datepicker #dp ></mat-datepicker>
-                            }
-                            @case (ScalarType.Enum) {
-                                <select [formControl]="filtersForm.controls[item.key]" class="listing-filters__input" >
-                                    @for (option of item.options; track  option.value) {
-                                        <option [value]="option.value">{{tc(option.name)}}</option>
-                                    }
-                                </select>
-                            }
-                            @default {
-                                <input matInput [type]="item.type.toString()" [formControl]="filtersForm.controls[item.key]" class="listing-filters__input">
-                            }
+        <div  *transloco="let tc; prefix: this.i18nPrefix()">
+            @if (stats().length !== 0) {
+                <div class="sub-row">
+                    <div class="listing-stats" >
+                        @for ( item of stats();track item.name) {
+                            <span class="listing-stats__item"><span class="listing-stats__value">{{item.value}}</span><span class="listing-stats__label">
+                        {{tc(item.name)}}</span></span>
+                            <span class="listing-stats__divider"></span>
                         }
                     </div>
                 </div>
             }
-            <div class="listing-filters__field listing-filters__field--sort">
-                <label class="listing-filters__label">{{t('sort')}}</label>
-                <div class="listing-filters__box listing-filters__box--select">
-                    <select [formControl]="sortControl" class="listing-filters__input"  >
-                        @for (option of sorts(); track  option.key) {
-                            <option [value]="option.key">{{tc(option.name)}}</option>
-                        }
-                    </select>
-                    <mat-icon>keyboard_arrow_down</mat-icon>
+            <div class="tp-filter-bar">
+                <div class="tp-filter-bar__fields">
+                    <div class="tp-filter-actions">
+                        <button type="button" class="tp-filter-actions__btn tp-filter-actions__btn--apply" title="Apply filters" aria-label="Apply filters" (click)="applyFilterSort(false)">
+                            <span class="tp-icon tp-icon--md" aria-hidden="true">filter_alt</span>
+                        </button>
+                        <button type="button" class="tp-filter-actions__btn tp-filter-actions__btn--clear" title="Clear filters" aria-label="Clear filters" (click)="applyFilterSort(true)">
+                            <span class="tp-icon tp-icon--md" aria-hidden="true">close</span>
+                        </button>
+                    </div>
+                    <div class="tp-scroller">
+                        <div class="tp-fade tp-fade--inset tp-fade--left" [style.--tp-fade-opacity]="fieldsFade.left" aria-hidden="true"></div>
+                        <div class="tp-fade tp-fade--inset tp-fade--right" [style.--tp-fade-opacity]="fieldsFade.right" aria-hidden="true"></div>
+                        <div #fieldsTrack class="tp-filter-fields" (scroll)="measureFades()">
+                            @for (item of filterEntries(); track item.key) {
+                                @switch (item.type) {
+                                    @case (ScalarType.Date) {
+                                        <label class="tp-field tp-field--date">
+                                            <span class="tp-field__label">{{tc(item.name)}}</span>
+                                            <input [matDatepicker]="dp" [formControl]="filtersForm.controls[item.key]"
+                                                   class="tp-field__control" placeholder="dd/mm/yyyy">
+                                            <mat-datepicker-toggle matIconSuffix [for]="dp"></mat-datepicker-toggle>
+                                            <mat-datepicker #dp></mat-datepicker>
+                                        </label>
+                                    }
+                                    @case (ScalarType.Enum) {
+                                        <label class="tp-field">
+                                            <span class="tp-field__label">{{ tc(item.name) }}</span>
+                                            <select [formControl]="filtersForm.controls[item.key]" class="tp-field__control" >
+                                                @for (option of item.options; track  option.value) {
+                                                    <option [value]="option.value">{{tc(option.name)}}</option>
+                                                }
+                                            </select>
+                                        </label>
+                                    }
+                                    @default {
+                                        <label class="tp-field">
+                                            <span class="tp-field__label">{{ tc(item.name) }}</span>
+                                            <input matInput [type]="item.type.toString()" [formControl]="filtersForm.controls[item.key]" class="tp-field__control">
+                                        </label>
+                                    }
+                                }
+                            }
+                            <label class="tp-field">
+                                <span class="tp-field__label">{{ t('sort') }}</span>
+                                <select [formControl]="sortControl" class="tp-field__control"  >
+                                    @for (option of sorts(); track  option.key) {
+                                        <option [value]="option.key">{{tc(option.name)}}</option>
+                                    }
+                                </select>
+                            </label>
+                        </div>
+                    </div>
+                    @if (paginatorOnFilter() && totalPages() > 1) {
+                        <div class="tp-paginator">
+                            <span class="tp-paginator__label">{{`${t(rangeLabel().name, rangeLabel().params )}` }}</span>
+                            <div class="tp-paginator__group">
+                                <button type="button" class="tp-paginator__btn" title="First page" aria-label="First page" [disabled]="currentPage() === 1" (click)="toPage.emit(1)">
+                                    <span class="tp-icon tp-icon--sm" aria-hidden="true">first_page</span>
+                                </button>
+                                <button type="button" class="tp-paginator__btn" title="Previous page" aria-label="Previous page" [disabled]="currentPage() === 1" (click)="toPage.emit(currentPage()- 1)">
+                                    <span class="tp-icon tp-icon--sm" aria-hidden="true">chevron_left</span>
+                                </button>
+                                <button type="button" class="tp-paginator__btn" title="Next page" aria-label="Next page" [disabled]="currentPage() === totalPages()" (click)="toPage.emit(currentPage()+ 1)">
+                                    <span class="tp-icon tp-icon--sm" aria-hidden="true">chevron_right</span>
+                                </button>
+                                <button type="button" class="tp-paginator__btn" title="Last page" aria-label="Last page" [disabled]="currentPage() === totalPages()" (click)="toPage.emit(totalPages())">
+                                    <span class="tp-icon tp-icon--sm" aria-hidden="true">last_page</span>
+                                </button>
+                            </div>
+                        </div>
+                    }
                 </div>
             </div>
-            <div class="listing-filters__actions">
-                <button type="button" (click)="applyFilterSort(false)" matIconButton class="listing-filters__icon-btn listing-filters__icon-btn--apply" title="Apply filters" aria-label="Apply filters">
-                    <mat-icon>filter_alt</mat-icon>
-                </button>
-                <button type="button"  (click)="applyFilterSort(true)" matIconButton class="listing-filters__icon-btn listing-filters__icon-btn--clear" title="Clear filters" aria-label="Clear filters">
-                    <mat-icon>close</mat-icon>
-                </button>
-            </div>
+            <ng-content class="tp-main"></ng-content>
+            @if (!paginatorOnFilter()) {
+                <app-paginator
+                        (page)="handlePageEvent($event)" [length]="totalItems()" [pageSize]="pageSize()"
+                        [pageSizeOptions]="PageSizes" [pageIndex]="currentPage()"
+                        [itemName]="title()"
+                >
+                </app-paginator>
+            }
         </div>
-
-
-
-        </ng-container>
-        <ng-content></ng-content>
-<div  class="listing-pagination__pages">
-    <mat-paginator class="listing-paginator"
-            (page)="handlePageEvent($event)" [length]="totalItems()" [pageSize]="pageSize()" showFirstLastButtons="true"
-            [pageSizeOptions]="PageSizes" [pageIndex]="currentPage()"
-    >
-    </mat-paginator>
-</div>
-
-
     </div>
+
 </div>

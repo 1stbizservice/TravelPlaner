@@ -2,6 +2,13 @@
   "listing-page" : {
     "new-item": "New ",
     "sort": "Sort by"
-
-  }
+  },
+  "perPage" : " per page",
+  "Pagination" : "Pagination",
+  "firstLabel": "First page",
+  "previousLabel": "Previous page",
+  "nextLabel": "Next page",
+  "lastLabel": "Last page",
+  "pageNoItems": "No items",
+  "pageDescription": "{{start}} - {{end}} of {{total}} {{itemName}}"
 }

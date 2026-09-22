@@ -1,26 +1,48 @@
-import {CanActivateFn, Router, Routes} from "@angular/router";
-import {TourList} from "../components/tour-list/tour-list";
+import {CanActivateFn, CanMatchFn, Router, Routes} from "@angular/router";
 import {inject} from "@angular/core";
 import {AuthService} from "../../../services/auth-service";
 import {TourAuth} from "./tour.guard";
 import {AuthGuard} from "../../../app.routes";
+import {TourStore} from "../clapp/tour.store";
+import {map} from "rxjs";
+import {GroupStore} from "../clapp/group.store";
+import {TripStore} from "../clapp/trip.store";
+import {RoomStore} from "../clapp/room.store";
+
+export const GroupScopeGuard: CanMatchFn = (route, state, currentSnapshot) => {
+    const groupStore = inject(GroupStore);
+    const _router = inject(Router);
+    return groupStore.selectedEntityId() ? true :  _router.parseUrl('tour');
+}
+export const TourScopeGuard: CanMatchFn = (route, state, currentSnapshot) => {
+    const tourStore = inject(TourStore);
+    const _router = inject(Router);
+    return tourStore.selectedEntityId() ? true :  _router.parseUrl('tour/tours');
+}
 
 export const TOUR_ROUTES: Routes = [
     {
         path: '',
-        canActivate: [AuthGuard],
-        loadComponent: ()=> import('../components/group-browse/group-browse').then((m)=>m.GroupBrowse)
+        canActivate: [],
+        loadComponent: ()=> import('../components/browse/group-browse/group-browse').then((m)=>m.GroupBrowse)
     },
     {
-        path: 'create',
-        loadComponent: ()=> import('../components/tour-create/tour-create').then((m)=>m.TourCreate)
-    },
-    {
-        path: ':tourId',
-        loadComponent: ()=> import('../components/tour-detail/tour-detail').then((m)=>m.TourDetail),
-        providers: [
+        path: 'tours',
+        canActivate: [ GroupScopeGuard ],
+            providers: [TourStore],
+        children: [
+            {
+                path: '',      loadComponent: ()=> import('../components/browse/tour-browse/tour-browse').then((m)=>m.TourBrowse),
 
+            },
+            {
+                path: 'trips', loadComponent: ()=> import('../components/browse/trip-browse/trip-browse').then((m)=>m.TripBrowse),
+                providers: [ TripStore, RoomStore],
+
+
+            }
         ]
     },
+
 ]
 

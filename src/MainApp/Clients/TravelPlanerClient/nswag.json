@@ -15,7 +15,8 @@
       "rxJsVersion": 7.0,
       "generateDtoTypes": true,
       "enumStyle": "Enum",
-      "typeStyle": "Interface",
+      "typeStyle": "Class",
+      "dateTimeType": "Date",
       "output": "src/app/api/generated-client.ts"
     }
   }

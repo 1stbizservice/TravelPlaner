@@ -202,7 +202,8 @@ export class UserClient implements IUserClient {
         if (status === 200) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
-            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as UserSummaryDto;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = UserSummaryDto.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -252,7 +253,8 @@ export class UserClient implements IUserClient {
         if (status === 200) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
-            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as UserDetailDto;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = UserDetailDto.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -448,7 +450,8 @@ export class UserClient implements IUserClient {
         if (status === 200) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
-            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as StringPoliciesDto;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = StringPoliciesDto.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -474,6 +477,10 @@ export interface ITourClient {
      */
     tourMany(groupId: string, pageSize: number | undefined, pageNumber: number | undefined, sort: string[] | undefined, tourId: string | undefined, name: string | undefined, status: string | undefined, createdFrom: Date | undefined, createdTo: Date | undefined): Observable<PageResultDtoOfTourDto>;
     /**
+     * @return OK
+     */
+    tourStat(groupId: string): Observable<TourStatDto>;
+    /**
      * @param pageSize (optional) 
      * @param pageNumber (optional) 
      * @param sort (optional) 
@@ -483,7 +490,7 @@ export interface ITourClient {
      * @param dateTo (optional) 
      * @return OK
      */
-    tourSingle(tourId: string, groupId: string, pageSize: number | undefined, pageNumber: number | undefined, sort: string[] | undefined, tripId: string | undefined, location: string | undefined, dateFrom: Date | undefined, dateTo: Date | undefined): Observable<PageResultDtoOfTripDto>;
+    trips(tourId: string, pageSize: number | undefined, pageNumber: number | undefined, sort: string[] | undefined, tripId: string | undefined, location: string | undefined, dateFrom: Date | undefined, dateTo: Date | undefined, groupId: string): Observable<PageResultDtoOfTripDto>;
     /**
      * @param pageSize (optional) 
      * @param pageNumber (optional) 
@@ -597,7 +604,62 @@ export class TourClient implements ITourClient {
         if (status === 200) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
-            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PageResultDtoOfTourDto;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PageResultDtoOfTourDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    tourStat(groupId: string): Observable<TourStatDto> {
+        let url_ = this.baseUrl + "/api/Tour/{GroupId}/Stat";
+        if (groupId === undefined || groupId === null)
+            throw new globalThis.Error("The parameter 'groupId' must be defined.");
+        url_ = url_.replace("{GroupId}", encodeURIComponent("" + groupId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processTourStat(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processTourStat(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<TourStatDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<TourStatDto>;
+        }));
+    }
+
+    protected processTourStat(response: HttpResponseBase): Observable<TourStatDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = TourStatDto.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -618,7 +680,7 @@ export class TourClient implements ITourClient {
      * @param dateTo (optional) 
      * @return OK
      */
-    tourSingle(tourId: string, groupId: string, pageSize: number | undefined, pageNumber: number | undefined, sort: string[] | undefined, tripId: string | undefined, location: string | undefined, dateFrom: Date | undefined, dateTo: Date | undefined): Observable<PageResultDtoOfTripDto> {
+    trips(tourId: string, pageSize: number | undefined, pageNumber: number | undefined, sort: string[] | undefined, tripId: string | undefined, location: string | undefined, dateFrom: Date | undefined, dateTo: Date | undefined, groupId: string): Observable<PageResultDtoOfTripDto> {
         let url_ = this.baseUrl + "/api/Tour/{GroupId}/{TourId}?";
         if (tourId === undefined || tourId === null)
             throw new globalThis.Error("The parameter 'tourId' must be defined.");
@@ -665,11 +727,11 @@ export class TourClient implements ITourClient {
         };
 
         return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processTourSingle(response_);
+            return this.processTrips(response_);
         })).pipe(_observableCatch((response_: any) => {
             if (response_ instanceof HttpResponseBase) {
                 try {
-                    return this.processTourSingle(response_ as any);
+                    return this.processTrips(response_ as any);
                 } catch (e) {
                     return _observableThrow(e) as any as Observable<PageResultDtoOfTripDto>;
                 }
@@ -678,7 +740,7 @@ export class TourClient implements ITourClient {
         }));
     }
 
-    protected processTourSingle(response: HttpResponseBase): Observable<PageResultDtoOfTripDto> {
+    protected processTrips(response: HttpResponseBase): Observable<PageResultDtoOfTripDto> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -688,7 +750,8 @@ export class TourClient implements ITourClient {
         if (status === 200) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
-            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PageResultDtoOfTripDto;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PageResultDtoOfTripDto.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -769,7 +832,8 @@ export class TourClient implements ITourClient {
         if (status === 200) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
-            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PageResultDtoOfRoomDto;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PageResultDtoOfRoomDto.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -1007,7 +1071,8 @@ export class GroupClient implements IGroupClient {
         if (status === 200) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
-            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PageResultDtoOfGroupDto;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PageResultDtoOfGroupDto.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -1057,7 +1122,8 @@ export class GroupClient implements IGroupClient {
         if (status === 200) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
-            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as GroupStatDto;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = GroupStatDto.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -1125,7 +1191,8 @@ export class GroupClient implements IGroupClient {
         if (status === 200) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
-            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as GroupDto;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = GroupDto.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -1203,7 +1270,8 @@ export class GroupClient implements IGroupClient {
         if (status === 200) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
-            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PageResultDtoOfGroupMemberDto;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PageResultDtoOfGroupMemberDto.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -1256,7 +1324,8 @@ export class GroupClient implements IGroupClient {
         if (status === 200) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
-            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as UserGroupMemberDto;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = UserGroupMemberDto.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -1327,7 +1396,58 @@ export enum AppUserStatus {
     DELETED = "DELETED",
 }
 
-export interface CreateUserWithPasswordCommand {
+export class CreateUserWithPasswordCommand implements ICreateUserWithPasswordCommand {
+    displayName!: string;
+    email!: string;
+    password!: string;
+    isPersistent?: boolean;
+
+    [key: string]: any;
+
+    constructor(data?: ICreateUserWithPasswordCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.displayName = _data["displayName"];
+            this.email = _data["email"];
+            this.password = _data["password"];
+            this.isPersistent = _data["isPersistent"];
+        }
+    }
+
+    static fromJS(data: any): CreateUserWithPasswordCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateUserWithPasswordCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["displayName"] = this.displayName;
+        data["email"] = this.email;
+        data["password"] = this.password;
+        data["isPersistent"] = this.isPersistent;
+        return data;
+    }
+}
+
+export interface ICreateUserWithPasswordCommand {
     displayName: string;
     email: string;
     password: string;
@@ -1341,7 +1461,61 @@ export enum DeviceType {
     MOBILE = "MOBILE",
 }
 
-export interface GroupDto {
+export class GroupDto implements IGroupDto {
+    id!: string;
+    name!: string;
+    description!: string;
+    totalMembers!: number;
+    createdAt!: Date;
+
+    [key: string]: any;
+
+    constructor(data?: IGroupDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.id = _data["id"];
+            this.name = _data["name"];
+            this.description = _data["description"];
+            this.totalMembers = _data["totalMembers"];
+            this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : undefined as any;
+        }
+    }
+
+    static fromJS(data: any): GroupDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new GroupDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["id"] = this.id;
+        data["name"] = this.name;
+        data["description"] = this.description;
+        data["totalMembers"] = this.totalMembers;
+        data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : undefined as any;
+        return data;
+    }
+}
+
+export interface IGroupDto {
     id: string;
     name: string;
     description: string;
@@ -1351,7 +1525,58 @@ export interface GroupDto {
     [key: string]: any;
 }
 
-export interface GroupMemberDto {
+export class GroupMemberDto implements IGroupMemberDto {
+    id!: string;
+    groupId!: string;
+    name!: string;
+    role!: AppMemberRole;
+
+    [key: string]: any;
+
+    constructor(data?: IGroupMemberDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.id = _data["id"];
+            this.groupId = _data["groupId"];
+            this.name = _data["name"];
+            this.role = _data["role"];
+        }
+    }
+
+    static fromJS(data: any): GroupMemberDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new GroupMemberDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["id"] = this.id;
+        data["groupId"] = this.groupId;
+        data["name"] = this.name;
+        data["role"] = this.role;
+        return data;
+    }
+}
+
+export interface IGroupMemberDto {
     id: string;
     groupId: string;
     name: string;
@@ -1360,7 +1585,55 @@ export interface GroupMemberDto {
     [key: string]: any;
 }
 
-export interface GroupStatDto {
+export class GroupStatDto implements IGroupStatDto {
+    groupsCount!: number;
+    membersCount!: number;
+    latestCreation!: Date;
+
+    [key: string]: any;
+
+    constructor(data?: IGroupStatDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.groupsCount = _data["groupsCount"];
+            this.membersCount = _data["membersCount"];
+            this.latestCreation = _data["latestCreation"] ? new Date(_data["latestCreation"].toString()) : undefined as any;
+        }
+    }
+
+    static fromJS(data: any): GroupStatDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new GroupStatDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["groupsCount"] = this.groupsCount;
+        data["membersCount"] = this.membersCount;
+        data["latestCreation"] = this.latestCreation ? this.latestCreation.toISOString() : undefined as any;
+        return data;
+    }
+}
+
+export interface IGroupStatDto {
     groupsCount: number;
     membersCount: number;
     latestCreation: Date;
@@ -1368,7 +1641,69 @@ export interface GroupStatDto {
     [key: string]: any;
 }
 
-export interface PageResultDtoOfGroupDto {
+export class PageResultDtoOfGroupDto implements IPageResultDtoOfGroupDto {
+    payload!: GroupDto[];
+    pageNumber!: number;
+    pageSize!: number;
+    total!: number;
+
+    [key: string]: any;
+
+    constructor(data?: IPageResultDtoOfGroupDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.payload = [];
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            if (Array.isArray(_data["payload"])) {
+                this.payload = [] as any;
+                for (let item of _data["payload"])
+                    this.payload!.push(GroupDto.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.pageSize = _data["pageSize"];
+            this.total = _data["total"];
+        }
+    }
+
+    static fromJS(data: any): PageResultDtoOfGroupDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PageResultDtoOfGroupDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        if (Array.isArray(this.payload)) {
+            data["payload"] = [];
+            for (let item of this.payload)
+                data["payload"].push(item ? item.toJSON() : undefined as any);
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["pageSize"] = this.pageSize;
+        data["total"] = this.total;
+        return data;
+    }
+}
+
+export interface IPageResultDtoOfGroupDto {
     payload: GroupDto[];
     pageNumber: number;
     pageSize: number;
@@ -1377,7 +1712,69 @@ export interface PageResultDtoOfGroupDto {
     [key: string]: any;
 }
 
-export interface PageResultDtoOfGroupMemberDto {
+export class PageResultDtoOfGroupMemberDto implements IPageResultDtoOfGroupMemberDto {
+    payload!: GroupMemberDto[];
+    pageNumber!: number;
+    pageSize!: number;
+    total!: number;
+
+    [key: string]: any;
+
+    constructor(data?: IPageResultDtoOfGroupMemberDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.payload = [];
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            if (Array.isArray(_data["payload"])) {
+                this.payload = [] as any;
+                for (let item of _data["payload"])
+                    this.payload!.push(GroupMemberDto.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.pageSize = _data["pageSize"];
+            this.total = _data["total"];
+        }
+    }
+
+    static fromJS(data: any): PageResultDtoOfGroupMemberDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PageResultDtoOfGroupMemberDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        if (Array.isArray(this.payload)) {
+            data["payload"] = [];
+            for (let item of this.payload)
+                data["payload"].push(item ? item.toJSON() : undefined as any);
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["pageSize"] = this.pageSize;
+        data["total"] = this.total;
+        return data;
+    }
+}
+
+export interface IPageResultDtoOfGroupMemberDto {
     payload: GroupMemberDto[];
     pageNumber: number;
     pageSize: number;
@@ -1386,7 +1783,69 @@ export interface PageResultDtoOfGroupMemberDto {
     [key: string]: any;
 }
 
-export interface PageResultDtoOfRoomDto {
+export class PageResultDtoOfRoomDto implements IPageResultDtoOfRoomDto {
+    payload!: RoomDto[];
+    pageNumber!: number;
+    pageSize!: number;
+    total!: number;
+
+    [key: string]: any;
+
+    constructor(data?: IPageResultDtoOfRoomDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.payload = [];
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            if (Array.isArray(_data["payload"])) {
+                this.payload = [] as any;
+                for (let item of _data["payload"])
+                    this.payload!.push(RoomDto.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.pageSize = _data["pageSize"];
+            this.total = _data["total"];
+        }
+    }
+
+    static fromJS(data: any): PageResultDtoOfRoomDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PageResultDtoOfRoomDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        if (Array.isArray(this.payload)) {
+            data["payload"] = [];
+            for (let item of this.payload)
+                data["payload"].push(item ? item.toJSON() : undefined as any);
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["pageSize"] = this.pageSize;
+        data["total"] = this.total;
+        return data;
+    }
+}
+
+export interface IPageResultDtoOfRoomDto {
     payload: RoomDto[];
     pageNumber: number;
     pageSize: number;
@@ -1395,7 +1854,69 @@ export interface PageResultDtoOfRoomDto {
     [key: string]: any;
 }
 
-export interface PageResultDtoOfTourDto {
+export class PageResultDtoOfTourDto implements IPageResultDtoOfTourDto {
+    payload!: TourDto[];
+    pageNumber!: number;
+    pageSize!: number;
+    total!: number;
+
+    [key: string]: any;
+
+    constructor(data?: IPageResultDtoOfTourDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.payload = [];
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            if (Array.isArray(_data["payload"])) {
+                this.payload = [] as any;
+                for (let item of _data["payload"])
+                    this.payload!.push(TourDto.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.pageSize = _data["pageSize"];
+            this.total = _data["total"];
+        }
+    }
+
+    static fromJS(data: any): PageResultDtoOfTourDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PageResultDtoOfTourDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        if (Array.isArray(this.payload)) {
+            data["payload"] = [];
+            for (let item of this.payload)
+                data["payload"].push(item ? item.toJSON() : undefined as any);
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["pageSize"] = this.pageSize;
+        data["total"] = this.total;
+        return data;
+    }
+}
+
+export interface IPageResultDtoOfTourDto {
     payload: TourDto[];
     pageNumber: number;
     pageSize: number;
@@ -1404,7 +1925,69 @@ export interface PageResultDtoOfTourDto {
     [key: string]: any;
 }
 
-export interface PageResultDtoOfTripDto {
+export class PageResultDtoOfTripDto implements IPageResultDtoOfTripDto {
+    payload!: TripDto[];
+    pageNumber!: number;
+    pageSize!: number;
+    total!: number;
+
+    [key: string]: any;
+
+    constructor(data?: IPageResultDtoOfTripDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.payload = [];
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            if (Array.isArray(_data["payload"])) {
+                this.payload = [] as any;
+                for (let item of _data["payload"])
+                    this.payload!.push(TripDto.fromJS(item));
+            }
+            this.pageNumber = _data["pageNumber"];
+            this.pageSize = _data["pageSize"];
+            this.total = _data["total"];
+        }
+    }
+
+    static fromJS(data: any): PageResultDtoOfTripDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PageResultDtoOfTripDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        if (Array.isArray(this.payload)) {
+            data["payload"] = [];
+            for (let item of this.payload)
+                data["payload"].push(item ? item.toJSON() : undefined as any);
+        }
+        data["pageNumber"] = this.pageNumber;
+        data["pageSize"] = this.pageSize;
+        data["total"] = this.total;
+        return data;
+    }
+}
+
+export interface IPageResultDtoOfTripDto {
     payload: TripDto[];
     pageNumber: number;
     pageSize: number;
@@ -1413,7 +1996,66 @@ export interface PageResultDtoOfTripDto {
     [key: string]: any;
 }
 
-export interface RoomDto {
+export class RoomDto implements IRoomDto {
+    id!: string;
+    name!: string;
+    memberIds!: string[];
+
+    [key: string]: any;
+
+    constructor(data?: IRoomDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.memberIds = [];
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.id = _data["id"];
+            this.name = _data["name"];
+            if (Array.isArray(_data["memberIds"])) {
+                this.memberIds = [] as any;
+                for (let item of _data["memberIds"])
+                    this.memberIds!.push(item);
+            }
+        }
+    }
+
+    static fromJS(data: any): RoomDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new RoomDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["id"] = this.id;
+        data["name"] = this.name;
+        if (Array.isArray(this.memberIds)) {
+            data["memberIds"] = [];
+            for (let item of this.memberIds)
+                data["memberIds"].push(item);
+        }
+        return data;
+    }
+}
+
+export interface IRoomDto {
     id: string;
     name: string;
     memberIds: string[];
@@ -1421,8 +2063,63 @@ export interface RoomDto {
     [key: string]: any;
 }
 
-export interface SignInUserPasswordCommand {
+export class SignInUserPasswordCommand implements ISignInUserPasswordCommand {
+    deviceType!: DeviceType;
+    remember!: boolean;
+    email!: string;
+    password!: string;
+    isPersistent?: boolean;
+
+    [key: string]: any;
+
+    constructor(data?: ISignInUserPasswordCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.deviceType = _data["deviceType"];
+            this.remember = _data["remember"];
+            this.email = _data["email"];
+            this.password = _data["password"];
+            this.isPersistent = _data["isPersistent"];
+        }
+    }
+
+    static fromJS(data: any): SignInUserPasswordCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new SignInUserPasswordCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["deviceType"] = this.deviceType;
+        data["remember"] = this.remember;
+        data["email"] = this.email;
+        data["password"] = this.password;
+        data["isPersistent"] = this.isPersistent;
+        return data;
+    }
+}
+
+export interface ISignInUserPasswordCommand {
     deviceType: DeviceType;
+    remember: boolean;
     email: string;
     password: string;
     isPersistent?: boolean;
@@ -1430,7 +2127,67 @@ export interface SignInUserPasswordCommand {
     [key: string]: any;
 }
 
-export interface StringPoliciesDto {
+export class StringPoliciesDto implements IStringPoliciesDto {
+    requireDigit!: boolean;
+    requireUpperCase!: boolean;
+    requireLowerCase!: boolean;
+    requireNonAlphanumeric!: boolean;
+    minLength!: number;
+    maxLength!: number;
+    uniqueChars!: number;
+
+    [key: string]: any;
+
+    constructor(data?: IStringPoliciesDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.requireDigit = _data["requireDigit"];
+            this.requireUpperCase = _data["requireUpperCase"];
+            this.requireLowerCase = _data["requireLowerCase"];
+            this.requireNonAlphanumeric = _data["requireNonAlphanumeric"];
+            this.minLength = _data["minLength"];
+            this.maxLength = _data["maxLength"];
+            this.uniqueChars = _data["uniqueChars"];
+        }
+    }
+
+    static fromJS(data: any): StringPoliciesDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new StringPoliciesDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["requireDigit"] = this.requireDigit;
+        data["requireUpperCase"] = this.requireUpperCase;
+        data["requireLowerCase"] = this.requireLowerCase;
+        data["requireNonAlphanumeric"] = this.requireNonAlphanumeric;
+        data["minLength"] = this.minLength;
+        data["maxLength"] = this.maxLength;
+        data["uniqueChars"] = this.uniqueChars;
+        return data;
+    }
+}
+
+export interface IStringPoliciesDto {
     requireDigit: boolean;
     requireUpperCase: boolean;
     requireLowerCase: boolean;
@@ -1442,10 +2199,142 @@ export interface StringPoliciesDto {
     [key: string]: any;
 }
 
-export interface TourDto {
+export class TourDto implements ITourDto {
+    id!: string;
+    imageUrl!: string;
+    name!: string;
+    status!: TourStatus;
+    createdAt!: Date;
+    trips!: number;
+    firstDateFrom!: Date | undefined;
+    lastDateTo!: Date | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: ITourDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.id = _data["id"];
+            this.imageUrl = _data["imageUrl"];
+            this.name = _data["name"];
+            this.status = _data["status"];
+            this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : undefined as any;
+            this.trips = _data["trips"];
+            this.firstDateFrom = _data["firstDateFrom"] ? new Date(_data["firstDateFrom"].toString()) : undefined as any;
+            this.lastDateTo = _data["lastDateTo"] ? new Date(_data["lastDateTo"].toString()) : undefined as any;
+        }
+    }
+
+    static fromJS(data: any): TourDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new TourDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["id"] = this.id;
+        data["imageUrl"] = this.imageUrl;
+        data["name"] = this.name;
+        data["status"] = this.status;
+        data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : undefined as any;
+        data["trips"] = this.trips;
+        data["firstDateFrom"] = this.firstDateFrom ? formatDate(this.firstDateFrom) : undefined as any;
+        data["lastDateTo"] = this.lastDateTo ? formatDate(this.lastDateTo) : undefined as any;
+        return data;
+    }
+}
+
+export interface ITourDto {
     id: string;
+    imageUrl: string;
     name: string;
     status: TourStatus;
+    createdAt: Date;
+    trips: number;
+    firstDateFrom: Date | undefined;
+    lastDateTo: Date | undefined;
+
+    [key: string]: any;
+}
+
+export class TourStatDto implements ITourStatDto {
+    total!: number;
+    onGoing!: number;
+    planning!: number;
+    archived!: number;
+    lastAdded!: Date | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: ITourStatDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.total = _data["total"];
+            this.onGoing = _data["onGoing"];
+            this.planning = _data["planning"];
+            this.archived = _data["archived"];
+            this.lastAdded = _data["lastAdded"] ? new Date(_data["lastAdded"].toString()) : undefined as any;
+        }
+    }
+
+    static fromJS(data: any): TourStatDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new TourStatDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["total"] = this.total;
+        data["onGoing"] = this.onGoing;
+        data["planning"] = this.planning;
+        data["archived"] = this.archived;
+        data["lastAdded"] = this.lastAdded ? this.lastAdded.toISOString() : undefined as any;
+        return data;
+    }
+}
+
+export interface ITourStatDto {
+    total: number;
+    onGoing: number;
+    planning: number;
+    archived: number;
+    lastAdded: Date | undefined;
 
     [key: string]: any;
 }
@@ -1456,7 +2345,55 @@ export enum TourStatus {
     Archived = "Archived",
 }
 
-export interface TripAllocSummaryDto {
+export class TripAllocSummaryDto implements ITripAllocSummaryDto {
+    tripId!: string;
+    roomCount!: number;
+    memberCount!: number;
+
+    [key: string]: any;
+
+    constructor(data?: ITripAllocSummaryDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.tripId = _data["tripId"];
+            this.roomCount = _data["roomCount"];
+            this.memberCount = _data["memberCount"];
+        }
+    }
+
+    static fromJS(data: any): TripAllocSummaryDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new TripAllocSummaryDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["tripId"] = this.tripId;
+        data["roomCount"] = this.roomCount;
+        data["memberCount"] = this.memberCount;
+        return data;
+    }
+}
+
+export interface ITripAllocSummaryDto {
     tripId: string;
     roomCount: number;
     memberCount: number;
@@ -1464,7 +2401,64 @@ export interface TripAllocSummaryDto {
     [key: string]: any;
 }
 
-export interface TripDto {
+export class TripDto implements ITripDto {
+    id!: string;
+    location!: string;
+    dateFrom!: Date;
+    dateTo!: Date;
+    allocs!: TripAllocSummaryDto;
+
+    [key: string]: any;
+
+    constructor(data?: ITripDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.allocs = new TripAllocSummaryDto();
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.id = _data["id"];
+            this.location = _data["location"];
+            this.dateFrom = _data["dateFrom"] ? new Date(_data["dateFrom"].toString()) : undefined as any;
+            this.dateTo = _data["dateTo"] ? new Date(_data["dateTo"].toString()) : undefined as any;
+            this.allocs = _data["allocs"] ? TripAllocSummaryDto.fromJS(_data["allocs"]) : new TripAllocSummaryDto();
+        }
+    }
+
+    static fromJS(data: any): TripDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new TripDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["id"] = this.id;
+        data["location"] = this.location;
+        data["dateFrom"] = this.dateFrom ? formatDate(this.dateFrom) : undefined as any;
+        data["dateTo"] = this.dateTo ? formatDate(this.dateTo) : undefined as any;
+        data["allocs"] = this.allocs ? this.allocs.toJSON() : undefined as any;
+        return data;
+    }
+}
+
+export interface ITripDto {
     id: string;
     location: string;
     dateFrom: Date;
@@ -1474,7 +2468,61 @@ export interface TripDto {
     [key: string]: any;
 }
 
-export interface UserDetailDto {
+export class UserDetailDto implements IUserDetailDto {
+    tier!: UserTier;
+    status!: AppUserStatus;
+    createdAt!: Date;
+    displayName!: string;
+    email!: string;
+
+    [key: string]: any;
+
+    constructor(data?: IUserDetailDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.tier = _data["tier"];
+            this.status = _data["status"];
+            this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : undefined as any;
+            this.displayName = _data["displayName"];
+            this.email = _data["email"];
+        }
+    }
+
+    static fromJS(data: any): UserDetailDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new UserDetailDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["tier"] = this.tier;
+        data["status"] = this.status;
+        data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : undefined as any;
+        data["displayName"] = this.displayName;
+        data["email"] = this.email;
+        return data;
+    }
+}
+
+export interface IUserDetailDto {
     tier: UserTier;
     status: AppUserStatus;
     createdAt: Date;
@@ -1484,7 +2532,61 @@ export interface UserDetailDto {
     [key: string]: any;
 }
 
-export interface UserGroupMemberDto {
+export class UserGroupMemberDto implements IUserGroupMemberDto {
+    id!: string;
+    groupId!: string;
+    name!: string;
+    role!: AppMemberRole;
+    isOwner!: boolean;
+
+    [key: string]: any;
+
+    constructor(data?: IUserGroupMemberDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.id = _data["id"];
+            this.groupId = _data["groupId"];
+            this.name = _data["name"];
+            this.role = _data["role"];
+            this.isOwner = _data["isOwner"];
+        }
+    }
+
+    static fromJS(data: any): UserGroupMemberDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new UserGroupMemberDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["id"] = this.id;
+        data["groupId"] = this.groupId;
+        data["name"] = this.name;
+        data["role"] = this.role;
+        data["isOwner"] = this.isOwner;
+        return data;
+    }
+}
+
+export interface IUserGroupMemberDto {
     id: string;
     groupId: string;
     name: string;
@@ -1494,7 +2596,52 @@ export interface UserGroupMemberDto {
     [key: string]: any;
 }
 
-export interface UserSummaryDto {
+export class UserSummaryDto implements IUserSummaryDto {
+    displayName!: string;
+    email!: string;
+
+    [key: string]: any;
+
+    constructor(data?: IUserSummaryDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.displayName = _data["displayName"];
+            this.email = _data["email"];
+        }
+    }
+
+    static fromJS(data: any): UserSummaryDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new UserSummaryDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["displayName"] = this.displayName;
+        data["email"] = this.email;
+        return data;
+    }
+}
+
+export interface IUserSummaryDto {
     displayName: string;
     email: string;
 
@@ -1505,6 +2652,12 @@ export enum UserTier {
     BASIC = "BASIC",
     PRO = "PRO",
     ULTRA = "ULTRA",
+}
+
+function formatDate(d: Date) {
+    return d.getFullYear() + '-' + 
+        (d.getMonth() < 9 ? ('0' + (d.getMonth()+1)) : (d.getMonth()+1)) + '-' +
+        (d.getDate() < 10 ? ('0' + d.getDate()) : d.getDate());
 }
 
 export class ApiException extends Error {

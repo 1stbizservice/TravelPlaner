@@ -1,0 +1,267 @@
+/* =============================================================================
+   listing-item.css — one item, two views (card grid ⇄ table rows)
+   Item data: name, description, image, date1, date2, count1, count2.
+
+   Requires: tokens.css, layout.css (grid, .listing-card, .listing-btn,
+   .listing-viewswitch), listing-table.css (table chrome).
+   Icons: Google "Material Icons" ligature font on a native
+   <span class="listing-icon">name</span> — no component library.
+
+   CONTENTS
+     [1] Icon font sizing
+     [2] View container (which view is visible)
+     [3] Card view — image, text, meta grid
+     [4] Table view — thumbnail cell, date/count cells
+     [5] Responsive
+   ========================================================================== */
+
+
+/* [1] ICON FONT ----------------------------------------------------------
+   Plain <span class="listing-icon">name</span> — the Google Material Icons
+   ligature font, no component library. Fixed box so buttons don't jump.  */
+.listing-icon {
+    font-family: 'Material Icons';
+    font-weight: normal;
+    font-style: normal;
+    font-size: 20px;
+    line-height: 1;
+    width: 1em;
+    height: 1em;
+    display: inline-block;
+    flex: 0 0 auto;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    font-feature-settings: 'liga';
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+}
+.listing-icon--sm { font-size: 16px; }
+.listing-icon--lg { font-size: 24px; }
+.listing-icon--xl { font-size: 40px; }
+
+/* buttons in layout.css size `> svg`; do the same for the icon font */
+.listing-btn > .listing-icon,
+.listing-viewswitch__btn > .listing-icon { font-size: 18px; }
+.listing-icon-btn > .listing-icon,
+.listing-filters__icon-btn > .listing-icon { font-size: 20px; }
+
+
+/* [2] VIEW CONTAINER ----------------------------------------------------
+   Both views ship in the markup; the wrapper's data-view decides which one
+   renders. Swap the attribute (or ngIf the blocks) to switch.            */
+[data-view="cards"] > .listing-tablewrap,
+[data-view="table"] > .listing-grid { display: none; }
+
+
+/* [3] CARD VIEW -----
+----------------------------------------------------
+     <li>
+       <article class="listing-card listing-card--media">
+         <div class="listing-media">…</div>
+         <div class="listing-card__head"><h2 class="listing-card__title">…</h2></div>
+         <p class="listing-card__body">…</p>
+         <dl class="listing-meta">…</dl>
+       </article>
+     </li>                                                                */
+.listing-card--media { padding: 0; gap: 0; }
+
+/* --- image ---------------------------------------------------------- */
+.listing-media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: var(--gradient-primary);
+    overflow: hidden;
+}
+.listing-media__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform var(--duration-slow) var(--ease-standard);
+}
+.listing-card--media:hover .listing-media__img { transform: scale(1.04); }
+
+/* placeholder when no photo exists yet — gradient block + camera glyph */
+.listing-media--empty { display: grid; place-items: center; color: rgba(255,255,255,.9); }
+
+/* pill floating on the image (status, destination, count) */
+.listing-media__tag {
+    position: absolute;
+    top: var(--space-sm);
+    left: var(--space-sm);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: var(--tp-radius-pill);
+    background: var(--glass-bg-strong);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(var(--glass-blur));
+    box-shadow: var(--shadow-sm);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-primary);
+}
+.listing-media__tag > .listing-icon { font-size: 15px; }
+
+/* --- text ----------------------------------------------------------- */
+.listing-card--media .listing-card__head,
+.listing-card--media .listing-card__body { padding: 0 var(--lp-card-padding); }
+.listing-card--media .listing-card__head { margin-top: var(--space-md); }
+.listing-card--media .listing-card__body { margin-top: 6px; }
+
+/* clamp the description so cards in a row stay the same height */
+.listing-card__body--clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* --- meta grid: date1 / date2 / count1 / count2 --------------------- */
+.listing-meta {
+    margin: auto 0 0;
+    padding: var(--space-md) var(--lp-card-padding);
+    border-top: 1px solid var(--color-border);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px var(--space-md);
+    font-size: var(--text-sm);
+}
+.listing-meta__cell { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }
+.listing-meta__cell > .listing-icon { font-size: 18px; color: var(--color-primary); }
+.listing-meta__text { min-width: 0; }
+.listing-meta__label {
+    display: block;
+    font-size: 12px;
+    line-height: 1.2;
+    color: var(--color-muted-foreground);
+}
+.listing-meta__value {
+    display: block;
+    margin: 0;
+    font-weight: 700;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+
+/* [3b] STATUS CHIPS -----------------------------------------------------
+   <span class="listing-chip listing-chip--ongoing">
+     <span class="listing-icon" aria-hidden="true">play_circle</span>Ongoing
+   </span>
+   Three states: --ongoing (live trip, blue), --planing (being planned,
+   orange accent), --archived (finished, quiet grey-blue).                */
+.listing-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: 0 0 auto;
+    height: 26px;
+    padding: 0 10px 0 8px;
+    border: 1px solid transparent;
+    border-radius: var(--tp-radius-pill);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+.listing-chip > .listing-icon { font-size: 15px; }
+
+.listing-chip--ongoing {
+    background: #e0f2fe;
+    border-color: var(--color-border);
+    color: #0a5688;
+}
+.listing-chip--planing {
+    background: #fdf0e1;
+    border-color: #f6d4ab;
+    color: #a25607;
+}
+.listing-chip--archived {
+    background: var(--color-muted);
+    border-color: var(--color-border);
+    color: #45677a;
+}
+
+/* a chip sitting on top of the card image instead of in the head */
+.listing-media .listing-chip {
+    position: absolute;
+    top: var(--space-sm);
+    right: var(--space-sm);
+    box-shadow: var(--shadow-sm);
+}
+
+
+/* [4] TABLE VIEW --------------------------------------------------------
+   Same fields, one row each. Chrome comes from listing-table.css.        */
+
+/* leading cell: thumbnail + name over description */
+.listing-table__media {
+    flex: 0 0 auto;
+    width: 56px;
+    height: 40px;
+    border-radius: var(--tp-radius-sm);
+    overflow: hidden;
+    background: var(--gradient-primary);
+    display: grid;
+    place-items: center;
+    color: rgba(255,255,255,.9);
+}
+.listing-table__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.listing-table__media > .listing-icon { font-size: 18px; }
+
+/* keep the description on one line so rows stay 1 line tall */
+.listing-table__id .listing-table__sub {
+    max-width: 28ch;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* date + count cells — selectors match listing-table.css's th/td specificity,
+   otherwise its `text-align: left` wins */
+.listing-table__date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.listing-table th.listing-table__count,
+.listing-table td.listing-table__count,
+.listing-table th.listing-table__num,
+.listing-table td.listing-table__num,
+.listing-table th.listing-table__actions,
+.listing-table td.listing-table__actions { text-align: right; }
+.listing-table__count {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    white-space: nowrap;
+}
+/* inline glyph in a count cell */
+.listing-table__count > .listing-icon {
+    font-size: 16px;
+    margin-right: 4px;
+    vertical-align: -3px;
+    color: var(--color-muted-foreground);
+}
+
+
+/* [5] RESPONSIVE --------------------------------------------------------
+   The table scrolls horizontally (wrapper handles it); below 700px the
+   secondary date/count columns drop out instead.                         */
+@media (max-width: 1000px) {
+    .listing-table__col--optional { display: none; }
+}
+
+@media (max-width: 700px) {
+    .listing-table__id .listing-table__sub { display: none; }
+    .listing-meta { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .listing-media__img { transition: none; }
+    .listing-card--media:hover .listing-media__img { transform: none; }
+}

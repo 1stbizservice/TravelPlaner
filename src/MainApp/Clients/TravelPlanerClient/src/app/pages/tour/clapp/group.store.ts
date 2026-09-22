@@ -22,6 +22,7 @@ import {GroupFilter, GroupRepo, GroupSort, GroupStat} from "../cldomain/group.re
 import {rxMethod} from "@ngrx/signals/rxjs-interop";
 import {pipe} from "rxjs";
 import {tapResponse} from "@ngrx/operators";
+import {RosterStore} from "./members-roster.store";
 
 
 export interface GroupState extends PageState<GroupFilter> {
@@ -47,7 +48,8 @@ export const GroupStore = signalStore(
         })
     ),
     withComputed((store) => ({
-        groupQueryParams: computed<GroupQueryParams>(()=> ({PageNumber: store.PageNumber(),PageSize: store.PageSize(), Sorts: store.Sorts(), Filter: store.Filter() }))
+        groupQueryParams: computed<GroupQueryParams>(()=> ({PageNumber: store.PageNumber(),PageSize: store.PageSize(), Sorts: store.Sorts(), Filter: store.Filter() })),
+        groupId: computed<string>(() => store.selectedEntityId()?.toString() ?? '')
     })),
     withMethods((store, groupRepo = inject(GroupRepo))=>({
         loadGroupsStat: rxMethod(()=> groupRepo.loadGroupsStat().pipe(
@@ -60,9 +62,10 @@ export const GroupStore = signalStore(
     })),
 
     withHooks({
-        onInit: store => {
+        onInit: (store, rosterStore = inject(RosterStore)) => {
             store.loadPage(store.groupQueryParams);
-            void store.loadGroupsStat(null)
+            void store.loadGroupsStat(null);
+            rosterStore.load(store.groupId);
         }
     })
 )

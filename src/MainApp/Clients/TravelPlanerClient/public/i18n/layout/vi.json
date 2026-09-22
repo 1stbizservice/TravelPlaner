@@ -2,6 +2,14 @@
   "listing-page" : {
     "new-item": "Thêm ",
     "sort": "Sắp xếp theo"
-  }
+  },
+  "perPage" : " trên 1 trang",
+  "Pagination" : "Phân trang",
+  "firstLabel": "Trang đầu",
+  "previousLabel": "Trang cuối",
+  "nextLabel": "Trang tiếp theo",
+  "lastLabel": "Trang cuối",
+  "pageDescription": "{{start}} - {{end}} trên {{total}} {{itemName}}",
+  "pageNoItems": "Không có dữ liệu"
 
 }

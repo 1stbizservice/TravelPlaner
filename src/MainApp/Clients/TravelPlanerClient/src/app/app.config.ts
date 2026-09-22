@@ -48,7 +48,7 @@ export const appConfig: ApplicationConfig = {
     { provide: API_BASE_URL, useValue: "" },
     { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { appearance: 'outline', floatLabel: 'always',subscriptSizing: 'dynamic'}},
     provideHttpClient(withInterceptors([progressInterceptor, authInterceptorInterceptor])),
-    provideTranslocoScope('common', 'landing', 'start-group', 'auth', 'layout', 'group'),
+    provideTranslocoScope('common', 'landing', 'start-group', 'auth', 'layout', 'group', 'tour', 'trip'),
     provideTransloco({
       config: {
 

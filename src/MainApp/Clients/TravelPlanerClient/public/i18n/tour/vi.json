@@ -1,0 +1,28 @@
+{
+  "browse": {
+    "page-title": "Chuyến du lịch",
+    "page-subtitle": "Tất cả các Chuyến du lịch của bạn với những Chuyến đi tuyệt vời.",
+    "created": "Ngày tạo",
+    "trips": "Các chuyến đi",
+    "starts": "Từ",
+    "ends": "Đến",
+    "tripsCount": "Chuyến đi",
+    "toursCount": "Chuyến du lịch",
+    "latestCreation": "Ngày tạo gần nhất",
+    "filterByName": "Tên",
+    "filterByDateFrom": "Ngày tạo từ",
+    "filterByDateTo": "Ngày tạo đến",
+    "filterByStatus": "Trạng thái",
+    "sortByName": "Tên",
+    "sortByCreatedAtAsc": "Cũ nhất",
+    "sortByCreatedAtDesc": "Mới nhất",
+    "viewTrips": "Các chuyến đi",
+    "onGoing": "Đang diễn ra",
+    "planning": "Kế hoạch",
+    "archived": "Lưu trữ",
+    "total": "Chuyến đi",
+    "lastAdded": "Ngày thêm gần nhất"
+
+  }
+
+}

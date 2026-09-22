@@ -5,17 +5,34 @@ import {
     GroupClient,
     GroupDto,
     GroupMemberDto,
-    GroupStatDto,
+    GroupStatDto, IGroupStatDto,
     UserGroupMemberDto
 } from "../../../api/generated-client";
 import {EntityConvert, PageDto} from "./contracts";
 import {catchError, Observable, of} from "rxjs";
 import {Filterable, FilterFrom, FilterField, FilterableFieldDef} from "../../../utils/types/type-pivoter";
 
-export interface EGroupDto extends  GroupDto{}
-export interface EGroupMemberDto extends GroupMemberDto{}
-export interface EUserGroupMemberDto extends UserGroupMemberDto{}
-export interface GroupStat extends GroupStatDto {}
+export interface EGroupDto {
+    id: string;
+    name: string;
+    description: string;
+    totalMembers: number;
+    createdAt: Date;
+}
+export interface EGroupMemberDto {
+    id: string;
+    groupId: string;
+    name: string;
+    role: AppMemberRole;
+}
+export interface EUserGroupMemberDto {
+    id: string;
+    groupId: string;
+    name: string;
+    role: AppMemberRole;
+    isOwner: boolean;
+}
+export interface GroupStat extends IGroupStatDto {}
 
 export const GroupFilterFields = {
     Name:          { type: Filterable.String, name: 'filterByName' },
@@ -51,7 +68,7 @@ export class GroupRepo {
     loadGroupMembers(groupId: string, pageNumber: number, pageSize: number, sorts: string[], filter: GroupMemberFilter) : Observable<PageDto<EGroupMemberDto>> {
         return  this.GroupClient.members(pageNumber, pageSize, sorts, filter.Name, filter.Role, groupId);
     }
-    groupEntityConverter : EntityConvert<Group, GroupDto> = (pl: GroupDto) => ({id: pl.id, name: pl.name, description: pl.description, totalMembers: pl.totalMembers, createdAt: pl.createdAt})
+    groupEntityConverter : EntityConvert<Group, EGroupDto> = (pl: EGroupDto) => ({id: pl.id, name: pl.name, description: pl.description, totalMembers: pl.totalMembers, createdAt: pl.createdAt})
     groupMemberEntityConverter : EntityConvert<GroupMember, EGroupMemberDto> = (pl: EGroupMemberDto) => ({id: pl.id, name: pl.name, groupId: pl.groupId, groupRole: pl.role})
 
     loadGroupsStat() : Observable<GroupStat>{

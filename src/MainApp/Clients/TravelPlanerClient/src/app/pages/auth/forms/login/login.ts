@@ -24,7 +24,7 @@ import {TranslocoDirective, TranslocoService} from "@jsverse/transloco";
 import {ToggleDirective} from "../../../../directives/toggle-directive";
 import {finalize, Observable} from "rxjs";
 import {RETURN_URL} from "../../../../utils/constants/strings";
-import {safeReturnUrl} from "../../../../utils/helpers/validateString";
+import {safeReturnUrl} from "../../../../utils/helpers/strings";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {ProgressService} from "../../../../services/progress-service";
 import {AlertBar} from "../../../../components/alert-bar/alert-bar";

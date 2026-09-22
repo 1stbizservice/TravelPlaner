@@ -25,7 +25,7 @@ import {AlertBar} from "../../../../components/alert-bar/alert-bar";
 import {AuthComponent} from "../../../../services/interfaces/AuthComponent";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {finalize, Observable} from "rxjs";
-import {safeReturnUrl} from "../../../../utils/helpers/validateString";
+import {safeReturnUrl} from "../../../../utils/helpers/strings";
 import {RETURN_URL} from "../../../../utils/constants/strings";
 
 

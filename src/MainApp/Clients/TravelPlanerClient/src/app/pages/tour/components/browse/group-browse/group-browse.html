@@ -1,0 +1,38 @@
+<ng-container *transloco="let t; prefix: 'group.browse'">
+    <app-listing-page name="Group" [title]="t('page-title')" [subtitle]="t('page-subtitle')"
+                      [totalItems]="groupStore.TotalRecords()" [currentPage]="groupStore.PageNumber()" [pageSize]="groupStore.PageSize()"
+                      (toPage)="groupStore.toPage($event)" (setPageSize)="groupStore.setPageSize($event)"
+                      (filterSortChange)="setCriteria($event)"
+                      [filters]="groupFilters"
+                      [sorts]="groupSorts"
+                      [statData]="groupStore.Stat()"
+                      i18nPrefix="group.browse"
+    >
+        <div class="tp-card-grid">
+
+                @for (g of groupStore.entities(); track  g.id) {
+
+                        <article tpCard selectable="true" [selected]="g.id === groupStore.selectedEntityId()" (cardClick)="openGroupDetail(g.id)">
+                            <div card-body >
+                                <h4 class="tp-card__title">{{g.name}}</h4>
+                                <p class="tp-card__subtitle tp-card__subtitle--clamp"> <p>{{g.description}}</p>
+                            </div>
+                            <div card-footer  class="tp-card__split">
+                                <div class="tp-card__split-start">
+                                    <div><span>{{ t('created') }} </span><strong>{{g.createdAt | localDate}}</strong></div>
+                                    <div><span>{{ t('members') }} </span><strong>{{g.totalMembers}}</strong></div>
+                                </div>
+                                <div class="tp-card__split-end">
+                                    <button type="button" class="tp-btn tp-btn--xs tp-btn--outline tp-btn--collapsible" aria-label="View members" (click)="openMemberPage(g.id, $event)">
+                                        <span class="tp-icon tp-icon--sm" aria-hidden="true">people</span>
+                                        <span class="tp-btn__label">View members</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </article>
+
+                }
+        </div>
+
+    </app-listing-page>
+</ng-container>

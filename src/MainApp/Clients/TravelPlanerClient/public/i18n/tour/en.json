@@ -1,0 +1,30 @@
+{
+  "browse": {
+    "page-title": "Tour",
+    "page-subtitle": "All your tours with amazing trips",
+    "created": "Created at",
+    "trips": "Trips",
+    "starts": "From",
+    "ends": "To",
+    "tripsCount": "Trips",
+    "toursCount": "Tours",
+    "latestCreation": "Last added at",
+    "filterByName": "Name",
+    "filterByDateFrom": "Date created from",
+    "filterByDateTo": "Date created to",
+    "filterByStatus": "Status",
+    "sortByName": "Name",
+    "sortByCreatedAtAsc": "Oldest",
+    "sortByCreatedAtDesc": "Lastest",
+    "viewTrips": "Trips",
+    "onGoing": "On going",
+    "planning": "Planing",
+    "archived": "Archived",
+    "viewCards": "Cards",
+    "viewTable": "Table",
+    "total": "Tours",
+    "lastAdded": "Last added date"
+
+  }
+
+}

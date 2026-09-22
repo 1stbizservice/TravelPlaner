@@ -1,0 +1,218 @@
+/* Trips filter + sort bar, with pinned actions and inline paginator */
+
+.tp-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--space-xs) 0;
+  padding: 8px 10px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--tp-radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Left block: pinned actions + scrolling fields */
+.tp-filter-bar__fields {
+  flex: 1 1 460px;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.tp-filter-actions {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 10px;
+  border-right: 1px solid var(--color-border);
+}
+
+.tp-filter-actions__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--tp-radius-sm);
+  background: var(--color-surface);
+  color: var(--color-muted-foreground);
+  cursor: pointer;
+}
+
+.tp-filter-actions__btn--apply {
+  border: none;
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.tp-filter-actions__btn--apply:hover {
+  background: var(--color-primary-hover);
+}
+
+.tp-filter-actions__btn--clear:hover {
+  border-color: var(--color-destructive);
+  color: var(--color-destructive);
+}
+
+/* Field strip: grows into free space, scrolls when cramped.
+   padding-bottom keeps the scrollbar clear of the inputs. */
+.tp-filter-fields {
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 14px;
+}
+
+.tp-field {
+  flex: 1 1 auto;
+  min-width: 122px;
+  max-width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tp-field__label {
+  font-size: 11px;
+  line-height: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+
+.tp-field__control {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 3px 7px;
+  font-size: 16px;
+  color: var(--color-foreground);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--tp-radius-sm);
+  outline: none;
+}
+
+.tp-field__control:focus {
+  border-color: var(--color-primary);
+}
+
+/* ---- Date field: mat-datepicker-toggle is a SIBLING of the input, so it
+   would stack under it in this column flex. Pin it inside the input instead.
+   Works automatically via :has(); .tp-field--date is the explicit opt-in. */
+.tp-field--date,
+.tp-field:has(> .mat-datepicker-toggle) {
+  position: relative;
+}
+
+.tp-field--date > .tp-field__control,
+.tp-field:has(> .mat-datepicker-toggle) > .tp-field__control {
+  padding-right: 38px;
+}
+
+.tp-field--date > .mat-datepicker-toggle,
+.tp-field:has(> .mat-datepicker-toggle) > .mat-datepicker-toggle {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  height: 36px;
+  width: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-muted-foreground);
+}
+
+/* Shrink Material's 48px icon button + kill its ripple/touch-target padding */
+.tp-field .mat-datepicker-toggle .mat-mdc-icon-button {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  line-height: 36px;
+  border-radius: var(--tp-radius-sm);
+  --mat-icon-button-state-layer-size: 36px;
+  --mdc-icon-button-state-layer-size: 36px;
+}
+
+.tp-field .mat-datepicker-toggle .mat-mdc-icon-button .mat-mdc-button-touch-target {
+  width: 36px;
+  height: 36px;
+}
+
+.tp-field .mat-datepicker-toggle svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.tp-field .mat-datepicker-toggle .mat-mdc-icon-button:hover {
+  background: var(--color-muted);
+  color: var(--color-primary);
+}
+
+/* Focused input tints the toggle too */
+.tp-field__control:focus ~ .mat-datepicker-toggle {
+  color: var(--color-primary);
+}
+
+/* Paginator — label on the field-label line, buttons on the input line */
+.tp-paginator {
+  flex: 0 0 auto;
+  margin-left: 50px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 3px;
+  padding-bottom: 14px;
+}
+
+.tp-paginator__label {
+  font-size: 11px;
+  line-height: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-muted-foreground);
+}
+
+.tp-paginator__group {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.tp-paginator__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
+  background: var(--color-muted);
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.tp-paginator__btn:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.tp-paginator__btn:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.tp-paginator__btn:disabled {
+  background: transparent;
+  color: var(--color-border);
+  cursor: default;
+}

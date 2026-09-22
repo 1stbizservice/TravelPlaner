@@ -1,0 +1,15 @@
+.listing-chip--ongoing {
+  background: #e0f2fe;
+  border-color: var(--color-border);
+  color: #0a5688;
+}
+.listing-chip--planing {
+  background: #fdf0e1;
+  border-color: #f6d4ab;
+  color: #a25607;
+}
+.listing-chip--archived {
+  background: var(--color-muted);
+  border-color: var(--color-border);
+  color: #45677a;
+}

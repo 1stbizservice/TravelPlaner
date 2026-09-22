@@ -1,0 +1,35 @@
+{
+  "browse": {
+    "page-title": "Tour",
+    "page-subtitle": "All your tours with amazing trips",
+    "saved": "Saved",
+    "filterByLocation" : "Location",
+    "filterByDateFrom": "From date",
+    "filterByDateTo": "To date",
+    "sort": "Order by",
+    "sortByLocation": "Location",
+    "sortByDateFromAsc" : "Date from, oldest",
+    "sortByDateFromDesc": "Date from, latest",
+    "sortByDateToAsc": "Date to, oldest",
+    "sortByDateToDesc": "Date from, latest",
+    "pageDescription": "{{start}} - {{end}} of {{total}} Trips",
+    "pageNoItems": "No trip",
+    "rooms": "Rooms",
+    "members": "Members",
+    "member": "Member ",
+    "add": "Add",
+
+    "selectTripPlaceholder" : "Select a trip to see its rooms",
+    "selectTripHint" : "Room assignments save to the trip you pick.",
+    "tripSummary" : "{{dateFrom}} - {{dateTo}} · {{rooms}} rooms · {{allocMembers}} of {{groupMembers}} allocated",
+    "addRooms": "Add",
+    "notInARoom": "Not in a room "
+
+  },
+  "form": {
+    "emptyDates": "Pick your dates",
+    "firstPicked": "{{dateFromStr}} - pick your end date",
+    "lastPicked": "pick your start date {{dateToStr}}",
+    "bothPicked": "{{dateFromStr}} - {{dateToStr}}"
+  }
+}

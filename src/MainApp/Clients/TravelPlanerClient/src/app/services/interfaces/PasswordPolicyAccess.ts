@@ -4,7 +4,7 @@ import {UserService} from "../user-service";
 import {translate, translateSignal} from "@jsverse/transloco";
 import {SingleFormGroupComponent} from "./SingleFormGroupComponent";
 import {StringPoliciesDto} from "../../api/generated-client";
-import {stringAgg} from "../../utils/helpers/validateString";
+import {stringAgg} from "../../utils/helpers/strings";
 
 export abstract class PasswordPolicyAccess extends SingleFormGroupComponent {
     private readonly  _passwordPolicyService = inject(PasswordPolicyService);

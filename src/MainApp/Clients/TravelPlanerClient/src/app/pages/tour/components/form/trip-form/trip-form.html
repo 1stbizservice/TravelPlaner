@@ -1,0 +1,125 @@
+<div class="tp-trip-form-scrim"  (click)="closeTripForm()" *transloco="let t; prefix: 'trip.form'">
+    <div class="tp-trip-form" role="dialog" aria-modal="true" aria-labelledby="tp-form-title" (click)="$event.stopPropagation()">
+        <div class="tp-trip-form__head">
+            <h3 class="tp-trip-form__title" id="tp-form-title">{{ mode() === 'edit' ? 'Edit trip' : 'New trip' }}</h3>
+            <button type="button" class="tp-icon-btn tp-icon-btn--sm" aria-label="Close" (click)="closeTripForm()">
+                <span class="tp-icon tp-icon--sm" aria-hidden="true">close</span>
+            </button>
+        </div>
+
+        <form class="tp-trip-form__body"  [formGroup]="formGroup" (ngSubmit)="saveTripForm()">
+
+            <div class="tp-trip-form__field">
+                <label class="tp-trip-form__label" for="tp-destination">Destination</label>
+                <div class="tp-trip-form__input-shell">
+                    <button type="button" class="tp-trip-form__pin" aria-label="Browse suggested destinations" (click)="toggleSuggestions()">
+                        <span class="tp-icon tp-icon--lg" aria-hidden="true">location_on</span>
+                    </button>
+                    <input id="tp-destination" type="text" placeholder="Where to?"
+                          [formControl]="formGroup.controls.location" name="location"  />
+                </div>
+                @if (suggestions().length > 0) {
+                    <div class="tp-suggest">
+                    @for (loc of suggestions(); track  loc.id) {
+                        <div  class="tp-suggest__row">
+                            <div class="tp-suggest__label" (click)="pickLocation(loc.id)">{{ loc.name }}</div>
+                            <button type="button" class="tp-icon-btn tp-icon-btn--xs" aria-label="Open in Google Maps" title="Open in Google Maps" (click)="openMaps(loc.mapUrl)">
+                                <span class="tp-icon tp-icon--sm" aria-hidden="true">map</span>
+                            </button>
+                        </div>
+                    }
+                    </div>
+                }
+
+
+            </div>
+
+            <div>
+                <span class="tp-trip-form__label">Dates</span>
+                @let summary = pickedDateSummary();
+                <div class="tp-date-summary">
+                    <span class="tp-icon tp-icon--md tp-icon--primary" aria-hidden="true">calendar_month</span>
+                    {{ t(summary.name, summary.params) }}
+                </div>
+
+                <div class="tp-calendars">
+                    <div class="tp-calendar">
+                        <div class="tp-calendar__head">
+                            <button  type="button" class="tp-icon-btn tp-icon-btn--sm" aria-label="Previous month" (click)="shiftMonth(true)">
+                                <span class="tp-icon tp-icon--sm" aria-hidden="true">chevron_left</span>
+                            </button>
+                            <span class="tp-calendar__month">{{ firstCalendar.startDateOfMonth.toDate() | date: 'MMM yyyy' }}</span>
+                        </div>
+                        <div class="tp-calendar__weekdays">
+                            @for (wd of weekdays; track $index) {
+                                <div class="tp-calendar__weekday" >{{ wd.slice(0,3) }} </div>
+                            }
+                        </div>
+                        @for (week of firstCalendar.weekDates; track week[0]) {
+                            <div class="tp-calendar__week" >
+                                @for (date of week; track date) {
+                                    <ng-container>
+                                        @if (!firstCalendar.isOfMonth(date)) {
+                                            <span class="tp-day tp-day--empty"></span>
+                                        } @else {
+                                            @let moment = date.toDate();
+                                            <button type="button" class="tp-day"
+                                                    [class.tp-day--edge]="dateRange.isEdge(moment)"
+                                                    [class.tp-day--in-range]="dateRange.isInRange(moment)"
+                                                    (click)="pickDate(moment)">{{ moment.getDate() }}</button>
+                                        }
+                                    </ng-container>
+                                }
+                            </div>
+                        }
+                    </div>
+                    <div class="tp-calendar">
+                        <div class="tp-calendar__head">
+
+                            <span class="tp-calendar__month">{{ secondCalendar.startDateOfMonth.toDate() | date: 'MMM yyyy' }}</span>
+                            <button  type="button" class="tp-icon-btn tp-icon-btn--sm" aria-label="Previous month" (click)="shiftMonth()">
+                                <span class="tp-icon tp-icon--sm" aria-hidden="true">chevron_right</span>
+                            </button>
+                        </div>
+                        <div class="tp-calendar__weekdays">
+                            @for (wd of weekdays; track $index) {
+                                <div class="tp-calendar__weekday" >{{ wd.slice(0,3) }}</div>
+                            }
+                        </div>
+                        @for (week of secondCalendar.weekDates; track week[0]) {
+                            <div class="tp-calendar__week" >
+                                @for (date of week; track date) {
+                                    <ng-container>
+                                        @if (!secondCalendar.isOfMonth(date)) {
+                                            <span class="tp-day tp-day--empty"></span>
+                                        } @else {
+                                            @let moment = date.toDate();
+                                            <button type="button" class="tp-day"
+                                                    [class.tp-day--edge]="dateRange.isEdge(moment)"
+                                                    [class.tp-day--in-range]="dateRange.isInRange(moment)"
+                                                    (click)="pickDate(moment)">{{ moment.getDate() }}</button>
+                                        }
+                                    </ng-container>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="tp-trip-form__actions">
+                <button type="submit" class="tp-btn tp-btn--primary tp-btn--md" [disabled]="!formGroup.valid">
+                    {{ mode() === 'edit' ? 'Save changes' : 'Create trip' }}
+                </button>
+                <button type="button" class="tp-btn tp-btn--ghost tp-btn--md" (click)="closeTripForm()">Cancel</button>
+                @if (mode() === 'edit') {
+                    <button type="button" class="tp-btn tp-btn--danger tp-btn--md tp-trip-form__actions--danger" (click)="deleteTrip(); closeTripForm()">
+                        <span class="tp-icon tp-icon--sm" aria-hidden="true">delete</span>
+                        Delete trip
+                    </button>
+                }
+
+            </div>
+        </form>
+    </div>
+</div>

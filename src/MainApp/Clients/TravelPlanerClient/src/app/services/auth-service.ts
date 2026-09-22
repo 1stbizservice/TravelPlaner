@@ -1,12 +1,17 @@
 import {computed, inject, Service, signal} from "@angular/core";
-import {AppUserStatus, DeviceType, UserClient} from "../api/generated-client";
+import {
+    AppUserStatus, CreateUserWithPasswordCommand,
+    DeviceType,
+    ICreateUserWithPasswordCommand,
+    ISignInUserPasswordCommand, SignInUserPasswordCommand,
+    UserClient
+} from "../api/generated-client";
 import {catchError, finalize, map, Observable, of, shareReplay, Subscription, switchMap, tap, throwError} from "rxjs";
 import {LC_ACCESS_KEY} from "../utils/constants/strings";
 import {jwtDecode} from "jwt-decode";
 import {email} from "@angular/forms/signals";
-import {sign} from "node:crypto";
 import {CookieService} from "ngx-cookie-service";
-import * as domain from "node:domain";
+
 
 @Service()
 export class AuthService {
@@ -40,7 +45,12 @@ export class AuthService {
 
     Login(user: {email: string, password: string, remember: boolean} ) {
         this.KickOutUser();
-        return this._userClient.login({deviceType: DeviceType.BROWSER ,email: user.email, password: user.password, remember: user.remember})
+        const payload :  SignInUserPasswordCommand = {
+            init: () => {}, isPersistent: false, toJSON: ()=>{},
+            deviceType: DeviceType.BROWSER ,email: user.email, password: user.password, remember: user.remember
+
+        }
+        return this._userClient.login(payload)
             .pipe(
                 switchMap((_)=> {
                     return this.GetUserStatus();
@@ -54,9 +64,12 @@ export class AuthService {
 
     Register(user: {displayName: string, email: string, password: string}) {
         this.KickOutUser();
-        return this._userClient.register({
+        const payload : CreateUserWithPasswordCommand = {
+            init: () => {}, isPersistent: false, toJSON: ()=>{},
             displayName: user.displayName, email: user.email, password: user.password
-        }).pipe(
+
+        }
+        return this._userClient.register(payload).pipe(
             switchMap((value)=> {
                 return this.Login({email: user.email, password: user.password, remember: false});
             }),

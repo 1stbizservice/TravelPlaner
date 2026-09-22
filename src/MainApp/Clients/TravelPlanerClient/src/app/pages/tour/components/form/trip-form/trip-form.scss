@@ -1,0 +1,235 @@
+/* Trip form dialog — destination suggest + two-month range calendar */
+
+.tp-trip-form-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: var(--space-lg);
+  overflow-y: auto;
+  background: rgba(12, 74, 110, 0.42);
+}
+
+.tp-trip-form {
+  width: 560px;
+  max-width: 100%;
+  margin: auto;
+  padding: var(--space-xl);
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(var(--glass-blur-lg));
+  -webkit-backdrop-filter: blur(var(--glass-blur-lg));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl), var(--shadow-inner-glass);
+}
+
+.tp-trip-form__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+.tp-trip-form__title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-foreground);
+}
+
+.tp-trip-form__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.tp-trip-form__field {
+  position: relative;
+}
+
+.tp-trip-form__label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-muted-foreground);
+}
+
+.tp-trip-form__input-shell {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.tp-trip-form__input-shell input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 12px 12px 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  color: var(--color-foreground);
+}
+
+.tp-trip-form__pin {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+/* destination suggestions */
+.tp-suggest {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  margin-top: 4px;
+  max-height: 200px;
+  overflow-y: auto;
+  padding: var(--space-2xs);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+
+.tp-suggest__row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tp-suggest__label {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  color: var(--color-foreground);
+  cursor: pointer;
+}
+
+.tp-suggest__label:hover {
+  background: var(--color-muted);
+}
+
+/* date summary + calendars */
+.tp-date-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: var(--space-sm);
+  padding: 11px 14px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-base);
+  color: var(--color-foreground);
+}
+
+.tp-calendars {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-lg);
+}
+
+.tp-calendar {
+  min-width: 224px;
+}
+
+.tp-calendar__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-xs);
+}
+
+.tp-calendar__month {
+  flex: 1;
+  text-align: center;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-foreground);
+}
+
+.tp-calendar__week,
+.tp-calendar__weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 28px);
+  gap: 4px;
+}
+
+.tp-calendar__week {
+  margin-bottom: 4px;
+}
+
+.tp-calendar__weekdays {
+  margin-bottom: 2px;
+}
+
+.tp-calendar__weekday {
+  text-align: center;
+  font-size: var(--text-sm);
+  font-weight: 300;
+  color: var(--color-muted-foreground);
+}
+
+.tp-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-foreground);
+  cursor: pointer;
+}
+
+.tp-day:hover {
+  background: var(--color-muted);
+}
+
+.tp-day--in-range {
+  border-radius: 4px;
+  background: var(--color-muted);
+}
+
+.tp-day--edge {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.tp-day--empty {
+  width: 28px;
+  height: 28px;
+  visibility: hidden;
+}
+
+.tp-trip-form__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-xs);
+}
+
+.tp-trip-form__actions--danger {
+  margin-left: auto;
+}

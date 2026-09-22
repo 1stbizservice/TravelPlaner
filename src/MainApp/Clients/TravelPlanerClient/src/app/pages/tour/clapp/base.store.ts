@@ -29,10 +29,10 @@ export interface SelectedEntityState  {
     selectedEntityId: EntityId | null;
 }
 export interface PageState<TFilter extends  Object> extends  SelectedEntityState {
-    PageNumber: number, PageSize: number, TotalRecords: number,  Loading: boolean, Errors: string, Filter: TFilter, Sorts: string[]
+    PageNumber: number, PageSize: number, TotalRecords: number,  Loading: boolean, Errors: string, Filter: TFilter, Sorts: string[], Saving: boolean
 }
 export const DefaultInitPageState : PageState<{}> =  {
-    PageNumber: 1, PageSize: 50, TotalRecords: 0, Loading: true, Errors: '', Filter: {}, Sorts: [], selectedEntityId: null
+    PageNumber: 1, PageSize: 50, TotalRecords: 0, Loading: true, Errors: '', Filter: {}, Sorts: [], selectedEntityId: null, Saving: false
 }
 export interface PageQueryParams<TFilter extends  Object>  {
     PageNumber: number, PageSize: number,  Filter: TFilter, Sorts: string[]
@@ -42,12 +42,12 @@ export type PageEntityConfig<TEntity> = {
     entity: TEntity, name: string, selectId: SelectEntityId<NoInfer<TEntity>>
 }
 
-export  interface  withPaginationParams<TEntity, TFilter extends  Object, EntityDto, TQueryParams extends  PageQueryParams<TFilter>>  {
+export  interface  withPaginationParams< TEntity extends { id: string } , TFilter extends  Object, EntityDto, TQueryParams extends  PageQueryParams<TFilter>>  {
     repoLoader: (params: TQueryParams) => Observable<PageDto<EntityDto>>,  entityConvert: EntityConvert<TEntity, EntityDto>, pageEntityConfig: PageEntityConfig<TEntity>
 
 }
 
-export function withPagination<TState extends PageState<TFilter>, TEntity, TFilter extends  Object, EntityDto, TQueryParams extends  PageQueryParams<TFilter>>(
+export function withPagination<TState extends PageState<TFilter>, TEntity extends { id: string }, TFilter extends  Object, EntityDto, TQueryParams extends  PageQueryParams<TFilter>>(
     {
         repoLoader, entityConvert, pageEntityConfig
     }:withPaginationParams<TEntity, TFilter, EntityDto, TQueryParams>
@@ -76,7 +76,10 @@ export function withPagination<TState extends PageState<TFilter>, TEntity, TFilt
                         tapResponse({
                             next: (pageDto)=> {
                                 let entities = pageDto.payload.map<TEntity>(entityConvert);
-                                patchState(store, {TotalRecords: pageDto.total, Errors: ''}, setAllEntities<TEntity>(entities, pageEntityConfig))
+                                patchState(store, {TotalRecords: pageDto.total, Errors: ''}, setAllEntities<TEntity>(entities, pageEntityConfig));
+                                if (!store.entityMap()[store.selectedEntityId() ?? '']) {
+                                    patchState(store, {selectedEntityId: null})
+                                }
                             },
                             error: (error) => patchState(store, {Errors: `cannot-load-${pageEntityConfig.name}`}),
                             finalize: ()=> {patchState(store, {Loading: false})}

@@ -12,7 +12,8 @@
     "filterByDateTo": "Date created to",
     "sortByName": "Name",
     "sortByCreatedAtAsc": "Oldest",
-    "sortByCreatedAtDesc": "Lastest"
+    "sortByCreatedAtDesc": "Lastest",
+    "viewMembers": "Members"
   },
   "member-browse" : {
     "page-title": "Group members",

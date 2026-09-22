@@ -6,6 +6,7 @@ const DEFAULT_POLICY: StringPoliciesDto = {  // ASP.NET Identity's own defaults
     minLength: 6, maxLength: 0, uniqueChars: 1,
     requireDigit: false, requireLowerCase: false,
     requireUpperCase: false, requireNonAlphanumeric: false,
+    toJSON: ()=>{}, init: ()=>{}
 };
 @Service()
 export class PasswordPolicyService {

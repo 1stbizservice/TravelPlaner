@@ -9,7 +9,6 @@ import {BreakpointObserver} from "@angular/cdk/layout";
 import {map} from "rxjs";
 import {toSignal} from "@angular/core/rxjs-interop";
 import {FormsModule} from "@angular/forms";
-import {sign} from "node:crypto";
 import {LangDefinition, TranslocoDirective, TranslocoPipe, TranslocoService} from "@jsverse/transloco";
 import {MatMenu, MatMenuModule, MatMenuTrigger} from "@angular/material/menu";
 import {LanguageService} from "../../services/language-service";

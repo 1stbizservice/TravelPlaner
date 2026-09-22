@@ -3,11 +3,11 @@ import {patchState, signalStore, withComputed, withMethods, withState} from "@ng
 import {computed, inject} from "@angular/core";
 import {GroupRepo} from "../cldomain/group.repo";
 import {rxMethod} from "@ngrx/signals/rxjs-interop";
-import {catchError, EMPTY, expand, filter, last, pipe, switchMap, tap} from "rxjs";
+import {catchError, distinctUntilChanged, EMPTY, expand, filter, last, pipe, switchMap, tap} from "rxjs";
 import {CalculateNextPage, CalculateTotalPages} from "../../../utils/helpers/pages";
 import {tapResponse} from "@ngrx/operators";
 
-enum RosterGroupStatus {Loading, Complete, Error}
+export enum RosterGroupStatus {Loading, Complete, Error}
 
 
 
@@ -27,13 +27,19 @@ export const RosterStore = signalStore(
     {providedIn: 'root'},
     withState(RosterInitState),
     withComputed((store)=> ({
-        PartialCompleted: computed(()=> Object.entries(store.Status()).map<Record<string, boolean>>(([groupId, status])=> (
-            {[groupId]: status === RosterGroupStatus.Error && Object.keys(store.Members()[groupId]).length !== 0}
-        )) )
+        PartialCompleted: computed<Record<string, boolean>>(()=>{
+            let result : Record<string, boolean> = {};
+            Object.entries(store.Status()).forEach(([groupId, status])=> {
+                    result[groupId] =  status === RosterGroupStatus.Error && Object.keys(store.Members()[groupId]).length !== 0
+                }
+            )
+            return result;
+        })
     })),
     withMethods((store, groupRepo = inject(GroupRepo))=> ({
         load: rxMethod<string>(pipe(
-            filter((groupId: string)=> store.Status()[groupId] !== RosterGroupStatus.Loading),
+            distinctUntilChanged(),
+            filter((groupId: string)=> groupId !== '' && store.Status()[groupId] !== RosterGroupStatus.Loading),
             tap((groupId)=> patchState(store, (s)=> ({
                 Status: {...s.Status, [groupId]: RosterGroupStatus.Loading}
             }) )),
@@ -67,6 +73,7 @@ export const RosterStore = signalStore(
                         }))
                     }),
                     catchError(err=> {
+                        console.log(err);
                         patchState(store, (s) => ({
                             Status: {...s.Status, [groupId]: RosterGroupStatus.Error}
                         }));
