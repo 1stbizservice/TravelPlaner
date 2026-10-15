@@ -1,0 +1,298 @@
+
+/* Card grid — layout only, no component needed.
+   <div class="tp-cards"> … <article tpCard> … </div> */
+
+.tp-cards {
+    display: grid;
+    gap: var(--space-sm, 24px);
+    /* Fluid columns: cards never go below 280px, never stretch past 1fr. */
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    align-items: stretch;
+    margin-top: var(--space-xs);
+}
+
+/* Denser variants for list-ish contexts. */
+.tp-cards tp-cards--compact {
+    gap: var(--space-md, 16px);
+    grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+}
+
+.tp-cards tp-cards--wide {
+    grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
+}
+
+/* Fixed-column variants when auto-fill guesses wrong. */
+.tp-cards tp-cards--2,
+.tp-cards tp-cards--3,
+.tp-cards tp-cards--4 {
+    grid-template-columns: repeat(var(--tp-card-grid-cols), minmax(0, 1fr));
+}
+.tp-cards tp-cards--2 { --tp-card-grid-cols: 2; }
+.tp-cards tp-cards--3 { --tp-card-grid-cols: 3; }
+.tp-cards tp-cards--4 { --tp-card-grid-cols: 4; }
+
+@media (max-width: 900px) {
+    .tp-cards tp-cards--3,
+    .tp-cards tp-cards--4 { --tp-card-grid-cols: 2; }
+}
+
+@media (max-width: 600px) {
+    .tp-cards,
+    .tp-cards tp-cards--compact,
+    .tp-cards tp-cards--wide,
+    .tp-cards tp-cards--2,
+    .tp-cards tp-cards--3,
+    .tp-cards tp-cards--4 {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-md, 16px);
+    }
+}
+
+/* Let a card span more tracks — feature the first trip, etc. */
+.tp-cards > .tp-span-2 { grid-column: span 2; }
+.tp-cards > .tp-span-full { grid-column: 1 / -1; }
+
+@media (max-width: 600px) {
+    .tp-cards > .tp-span-2 { grid-column: auto; }
+}
+
+
+.tp-pager__nav {
+    display: flex;
+    align-items: tp-center;
+    padding: .5rem 1rem;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgb(16 24 40 / .08);
+}
+
+:host ::ng-deep .tp-pager {
+    --mat-paginator-container-background-color: transparent;
+    --mat-paginator-container-text-color: #475569;
+    --mat-paginator-container-size: auto;
+    --mat-paginator-container-text-size: 15px;
+    --mat-paginator-form-field-container-height: 40px;
+    --mat-paginator-form-field-container-vertical-padding: 8px;
+    --mdc-outlined-text-field-outline-color: #dbeafe;
+    --mdc-outlined-text-field-hover-outline-color: #93c5fd;
+    --mdc-outlined-text-field-focus-outline-color: #2563eb;
+    --mdc-outlined-text-field-container-shape: 10px;
+
+    .mat-mdc-paginator-outer-container,
+    .mat-mdc-paginator-container {
+        padding: 0;
+        min-height: 0;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        gap: 1.25rem;
+    }
+
+    .mat-mdc-paginator-page-size { margin-right: 0; align-items: tp-center; }
+    .mat-mdc-paginator-page-size-label { margin: 0 .75rem 0 0; }
+    .mat-mdc-paginator-page-size-select { width: 76px; margin: 0; }
+    .mat-mdc-form-field-subscript-wrapper { display: none; }
+    .mat-mdc-paginator-range-label { margin: 0; }
+
+// push the tp-topbar__inner group to the far right
+.mat-mdc-paginator-range-actions {
+    margin-left: auto;
+    gap: .375rem;
+}
+
+    .mat-mdc-icon-button.mat-mdc-paginator-navigation-first,
+    .mat-mdc-icon-button.mat-mdc-paginator-navigation-previous,
+    .mat-mdc-icon-button.mat-mdc-paginator-navigation-next,
+    .mat-mdc-icon-button.mat-mdc-paginator-navigation-last {
+        --mdc-icon-button-state-layer-size: 40px;
+        --mdc-icon-button-icon-size: 20px;
+
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border: 1px solid #dbeafe;
+        border-radius: 10px;
+        background: #fff;
+        color: #2563eb;
+        transition: background .15s, border-color .15s;
+
+    // the hover/focus state layer is a separate element and inherits 50%
+    .mat-mdc-button-persistent-ripple,
+    .mat-mdc-button-persistent-ripple::before,
+    .mat-mdc-button-ripple,
+    .mat-ripple,
+    .mat-mdc-focus-indicator {
+        border-radius: 10px;
+    }
+
+        &:hover:not([disabled]) {
+            background: #eff6ff;
+            border-color: #93c5fd;
+        }
+
+        &[disabled] {
+            color: #cbd5e1;
+            border-color: #eef2f7;
+            background: #fff;
+        }
+
+        .mat-mdc-paginator-icon {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;   // Material hardcodes a fill on the SVG
+        }
+    }
+}
+
+@media (min-width: 900px) {
+    .drawer__close { display: none; }
+}
+
+.sub-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+.tp-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: tp-center;
+    gap: var(--space-sm) var(--space-lg);
+    width: fit-content;
+    padding: var(--space-sm) 14px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--tp-radius-pill);
+    box-shadow: var(--shadow-sm);
+    font-size: var(--text-sm);
+}
+
+.tp-stats__item {
+    display: flex;
+    align-items: tp-center;
+    gap: 6px;
+}
+
+.tp-stats__value {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.tp-stats__label { color: var(--color-muted-foreground); }
+
+.tp-stats__divider {
+    width: 1px;
+    height: 14px;
+    background: var(--color-border);
+}
+
+  .tp-page {
+      box-sizing: border-box;
+      min-height: 100vh;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--space-xl) var(--space-lg) var(--space-2xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      font-family: var(--font-sans), sans-serif;
+      background: var(--color-background);
+  }
+
+.tp-page__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-md);
+}
+
+.tp-page__title {
+    margin: 0 0 2px;
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-foreground);
+}
+
+.tp-page__subtitle {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
+}
+.tp-page__body {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--space-lg);
+}
+
+.tp-scroller {
+    position: relative;
+    min-width: 0;
+}
+
+.tp-scroller__track {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-xs);
+    min-width: 0;
+    overflow-x: auto;
+    padding-bottom: 4px;
+
+}
+
+.tp-fade {
+    position: absolute;
+    top: 0;
+    bottom: 4px;
+    width: 64px;
+    z-index: 2;
+    pointer-events: none;
+    opacity: var(--tp-fade-opacity, 0);
+    transition: opacity 180ms var(--ease-standard, ease);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+.tp-fade--left {
+    left: 0;
+    background: linear-gradient(to right, var(--color-background) 8%, rgba(240, 249, 255, 0.5) 55%, rgba(240, 249, 255, 0));
+    mask-image: linear-gradient(to right, #000 15%, transparent);
+    -webkit-mask-image: linear-gradient(to right, #000 15%, transparent);
+}
+
+.tp-fade--right {
+    right: 0;
+    background: linear-gradient(to left, var(--color-background) 8%, rgba(240, 249, 255, 0.5) 55%, rgba(240, 249, 255, 0));
+    mask-image: linear-gradient(to left, #000 15%, transparent);
+    -webkit-mask-image: linear-gradient(to left, #000 15%, transparent);
+}
+
+.tp-fade--inset {
+    bottom: 14px;
+    width: 44px;
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    transition-duration: var(--duration-fast, 160ms);
+}
+
+.tp-fade--inset.tp-fade--left {
+    border-left: 1px solid rgba(255, 255, 255, 0.5);
+    background: linear-gradient(to right, var(--color-surface) 10%, rgba(255, 255, 255, 0.45) 60%, rgba(255, 255, 255, 0));
+    mask-image: linear-gradient(to right, #000, transparent);
+    -webkit-mask-image: linear-gradient(to right, #000, transparent);
+}
+
+.tp-fade--inset.tp-fade--right {
+    border-right: 1px solid rgba(255, 255, 255, 0.5);
+    background: linear-gradient(to left, var(--color-surface) 10%, rgba(255, 255, 255, 0.45) 60%, rgba(255, 255, 255, 0));
+    mask-image: linear-gradient(to left, #000, transparent);
+    -webkit-mask-image: linear-gradient(to left, #000, transparent);
+}
+.tp-empty tp-empty--inline {
+    margin: 0;
+    padding: var(--space-md) var(--space-xs);
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
+}
+

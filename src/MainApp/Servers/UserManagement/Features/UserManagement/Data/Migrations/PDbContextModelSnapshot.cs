@@ -126,7 +126,7 @@ namespace UserManagement.Data.Migrations
                     b.ToTable("AspNetUserTokens", "appuser");
                 });
 
-            modelBuilder.Entity("UserManagement.Models.App.AppUser", b =>
+            modelBuilder.Entity("Tp.UserManagement.Models.App.AppUser", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -218,7 +218,7 @@ namespace UserManagement.Data.Migrations
                     b.ToTable("AspNetUsers", "appuser");
                 });
 
-            modelBuilder.Entity("UserManagement.Models.App.AppUserRole", b =>
+            modelBuilder.Entity("Tp.UserManagement.Models.App.AppUserRole", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -251,7 +251,7 @@ namespace UserManagement.Data.Migrations
                     b.ToTable("AspNetRoles", "appuser");
                 });
 
-            modelBuilder.Entity("UserManagement.Models.App.RefreshToken", b =>
+            modelBuilder.Entity("Tp.UserManagement.Models.App.RefreshToken", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -278,7 +278,7 @@ namespace UserManagement.Data.Migrations
                     b.Property<DateTime?>("RevokedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("RevokedReason")
+                    b.Property<int?>("RevokedReason")
                         .HasColumnType("integer");
 
                     b.Property<string>("Token")
@@ -297,7 +297,7 @@ namespace UserManagement.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
                 {
-                    b.HasOne("UserManagement.Models.App.AppUserRole", null)
+                    b.HasOne("Tp.UserManagement.Models.App.AppUserRole", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -306,7 +306,7 @@ namespace UserManagement.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
                 {
-                    b.HasOne("UserManagement.Models.App.AppUser", null)
+                    b.HasOne("Tp.UserManagement.Models.App.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -315,7 +315,7 @@ namespace UserManagement.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
                 {
-                    b.HasOne("UserManagement.Models.App.AppUser", null)
+                    b.HasOne("Tp.UserManagement.Models.App.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -324,13 +324,13 @@ namespace UserManagement.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
                 {
-                    b.HasOne("UserManagement.Models.App.AppUserRole", null)
+                    b.HasOne("Tp.UserManagement.Models.App.AppUserRole", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("UserManagement.Models.App.AppUser", null)
+                    b.HasOne("Tp.UserManagement.Models.App.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -339,16 +339,16 @@ namespace UserManagement.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
                 {
-                    b.HasOne("UserManagement.Models.App.AppUser", null)
+                    b.HasOne("Tp.UserManagement.Models.App.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("UserManagement.Models.App.RefreshToken", b =>
+            modelBuilder.Entity("Tp.UserManagement.Models.App.RefreshToken", b =>
                 {
-                    b.HasOne("UserManagement.Models.App.AppUser", "User")
+                    b.HasOne("Tp.UserManagement.Models.App.AppUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)

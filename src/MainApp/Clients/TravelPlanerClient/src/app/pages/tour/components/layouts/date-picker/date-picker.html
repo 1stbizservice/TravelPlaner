@@ -1,0 +1,49 @@
+<ng-container *transloco="let t; prefix: 'calendar'">
+  <button #trigger type="button" class="tp-input tp-date-picker__trigger"
+          aria-haspopup="dialog" [attr.aria-expanded]="open()"
+          [attr.aria-controls]="open() ? panelId : null"
+          [attr.aria-labelledby]="labelledBy() ? labelledBy() + ' ' + valueId : null"
+          [attr.aria-describedby]="describedBy()"
+          [attr.aria-invalid]="invalid() ? 'true' : null"
+          [disabled]="isDisabled()" (click)="toggle()" (blur)="onTriggerBlur()">
+    <span class="tp-icon tp-icon--sm tp-icon--primary" aria-hidden="true">event</span>
+    <span class="tp-date-picker__value" [id]="valueId">
+      @if (mode() === 'range') {
+        @let r = range();
+        @if (r.from && r.to) {
+          {{ r.from | localDate }} – {{ r.to | localDate }}
+        } @else {
+          <span class="tp-date-picker__placeholder">{{ placeholder() ?? t('placeholder.range') }}</span>
+        }
+      } @else {
+        @let d = date();
+        @if (d) {
+          {{ d | localDate }}
+        } @else {
+          <span class="tp-date-picker__placeholder">{{ placeholder() ?? t('placeholder.single') }}</span>
+        }
+      }
+    </span>
+    @if (nights(); as n) {
+      <span class="tp-date-picker__meta">{{ t(n === 1 ? 'hint.nights.one' : 'hint.nights.other', { count: n }) }}</span>
+    }
+  </button>
+
+  <ng-template cdkConnectedOverlay
+               [cdkConnectedOverlayOrigin]="trigger"
+               [cdkConnectedOverlayOpen]="open()"
+               [cdkConnectedOverlayPositions]="positions()"
+               [cdkConnectedOverlayPush]="true"
+               [cdkConnectedOverlayViewportMargin]="8"
+               [cdkConnectedOverlayDisableClose]="true"
+               (overlayOutsideClick)="onOutsideClick($event)"
+               (overlayKeydown)="onOverlayKeydown($event)"
+               (detach)="close(false)">
+    <tp-calendar cdkTrapFocus role="dialog" [id]="panelId"
+                 [attr.aria-label]="t(mode() === 'range' ? 'dialog.range' : 'dialog.single')"
+                 [mode]="mode()" [date]="date()" [range]="range()" [min]="min()" [max]="max()"
+                 focusOnInit
+                 (dateChange)="commitDate($event)" (rangeChange)="commitRange($event)"
+                 (applied)="close(true)" (cancelled)="close(true)" />
+  </ng-template>
+</ng-container>

@@ -7,20 +7,16 @@ using Tp.Contracts;
 using Tp.EF.AuditingConfig;
 using Tp.EF.DatetimeConfig;
 using Tp.GroupManagement.Models.Group;
+using Tp.GroupManagement.Service;
 
 namespace GroupManagement.Data;
-public class GroupDbContext(DbContextOptions<GroupDbContext> options, ICurrentUser currentUser) : DbContext(options)
+public class GroupDbContext(DbContextOptions<GroupDbContext> options, ICurrentUser currentUser, IGroupScopeContext groupScopeContext) : IGroupDbContext(groupScopeContext, options)
 {
     private readonly ICurrentUser _currentUser = currentUser;
     public DbSet<AppGroup> Groups => Set<AppGroup>();
     public DbSet<AppGroupMember> Members => Set<AppGroupMember>();
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        base.OnModelCreating(modelBuilder);
-        modelBuilder.HasDefaultSchema("appgroup");
-        modelBuilder.Entity<AppGroup>().HasMany(g=>g.Members).WithMany(m=>m.Groups).UsingEntity(j => j.ToTable("AppGroupsMembers"));
-    }
+
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         base.OnConfiguring(optionsBuilder);
@@ -34,5 +30,14 @@ public class GroupDbContext(DbContextOptions<GroupDbContext> options, ICurrentUs
         ]);
         optionsBuilder.EnableSensitiveDataLogging();
 
+    }
+
+    protected override void ConfigureModelOnCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.HasDefaultSchema("appgroup");
+        modelBuilder.Entity<AppGroup>().Property(g=>g.Id).ValueGeneratedOnAdd();
+        modelBuilder.Entity<AppGroupMember>().Property(g=>g.Id).ValueGeneratedOnAdd();
+
+        modelBuilder.Entity<AppGroup>().HasMany(g=>g.Members).WithOne(m=>m.Group).HasForeignKey(m=>m.GroupId);
     }
 }

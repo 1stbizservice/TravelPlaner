@@ -1,0 +1,77 @@
+<ng-container *transloco="let t; prefix: 'calendar'">
+  @if (mode() === 'range') {
+    <div class="tp-calendar__ends" aria-live="polite">
+      <span class="tp-calendar__end" [attr.aria-current]="picking() === 'start' ? 'step' : null">
+        <span class="tp-calendar__end-label">{{ t('ends.start') }}</span>
+        <strong class="tp-calendar__end-value">{{ startLabel() ?? t('ends.none') }}</strong>
+      </span>
+      <span class="tp-calendar__end" [attr.aria-current]="picking() === 'end' ? 'step' : null">
+        <span class="tp-calendar__end-label">{{ t('ends.end') }}</span>
+        <strong class="tp-calendar__end-value">{{ endLabel() ?? t('ends.choose') }}</strong>
+      </span>
+    </div>
+  }
+
+  <div class="tp-calendar__head">
+    <strong class="tp-calendar__title" [id]="titleId" aria-live="polite">{{ monthLabel() }}</strong>
+    <button type="button" class="tp-icon-btn tp-icon-btn--sm"
+            [attr.aria-label]="t('nav.prev')" [title]="t('nav.prev')"
+            [disabled]="!canPrev()" (click)="shiftMonth(-1)">
+      <span class="tp-icon tp-icon--md" aria-hidden="true">chevron_left</span>
+    </button>
+    <button type="button" class="tp-icon-btn tp-icon-btn--sm"
+            [attr.aria-label]="t('nav.next')" [title]="t('nav.next')"
+            [disabled]="!canNext()" (click)="shiftMonth(1)">
+      <span class="tp-icon tp-icon--md" aria-hidden="true">chevron_right</span>
+    </button>
+  </div>
+
+  <table class="tp-calendar__grid" role="grid" [attr.aria-labelledby]="titleId"
+         [attr.aria-multiselectable]="mode() === 'range' ? 'true' : null" (keydown)="onGridKey($event)">
+    <thead>
+      <tr>
+        @for (w of weekdays(); track $index) {
+          <th scope="col" class="tp-calendar__weekday" [attr.abbr]="w.long">{{ w.short }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (week of weeks(); track week[0].key) {
+        <tr>
+          @for (c of week; track c.key) {
+            <td role="gridcell" class="tp-calendar__cell"
+                [class.is-range-start]="c.start" [class.is-range-end]="c.end" [class.is-in-range]="c.mid"
+                [attr.aria-selected]="c.edge || c.mid">
+              <button type="button" class="tp-calendar__day" [class.tp-calendar__day--outside]="c.outside"
+                      [attr.aria-label]="c.ariaLabel" [attr.aria-current]="c.today ? 'date' : null"
+                      [tabindex]="c.focusable ? 0 : -1" [disabled]="c.disabled"
+                      (click)="pick(c.date)">{{ c.label }}</button>
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  @if (actions()) {
+    <div class="tp-calendar__foot">
+      <span class="tp-calendar__hint" aria-live="polite">
+        @if (mode() === 'range') {
+          @if (nights(); as n) {
+            {{ t(n === 1 ? 'hint.nights.one' : 'hint.nights.other', { count: n }) }}
+          } @else if (complete()) {
+            {{ t('hint.sameDay') }}
+          } @else if (picking() === 'end') {
+            {{ t('hint.end') }}
+          } @else {
+            {{ t('hint.start') }}
+          }
+        } @else {
+          {{ singleLabel() ?? t('hint.single') }}
+        }
+      </span>
+      <button type="button" class="tp-btn tp-btn--ghost" (click)="cancel()">{{ t('actions.cancel') }}</button>
+      <button type="button" class="tp-btn tp-btn--secondary" [disabled]="!complete()" (click)="done()">{{ t('actions.done') }}</button>
+    </div>
+  }
+</ng-container>

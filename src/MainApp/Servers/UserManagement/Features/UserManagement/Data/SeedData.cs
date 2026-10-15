@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Tp.Contracts.Group;
 using Tp.UserManagement.Models.App;
 
 namespace Tp.UserManagement.Data;
@@ -9,7 +10,7 @@ public static class SeedData
         using var scoped = serviceProvider.CreateScope();
         using var userManager = scoped.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
         using var roleManager = scoped.ServiceProvider.GetRequiredService<RoleManager<AppUserRole>>();
-        List<string> roles = [..Enum.GetValues<AppRoles>().Select(x=>x.ToString()), "ADMIN"];
+        List<string> roles = [..Enum.GetValues<AppMemberRole>().Select(x=>x.ToString()), "ADMIN"];
         foreach(string role in roles )
         {
             if(!await roleManager.RoleExistsAsync(role))

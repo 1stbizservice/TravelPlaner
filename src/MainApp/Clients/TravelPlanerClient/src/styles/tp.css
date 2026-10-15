@@ -1,0 +1,37 @@
+/* =============================================================================
+   tp.css — the one entry point. Add to angular.json:
+
+     "styles": [
+       "src/styles/tp.css"
+     ]
+
+   Order matters and is not negotiable:
+     1. theme.scss  (Angular Material's mat.theme — it defines --mat-sys-*,
+        which tokens.css aliases). Keep it in angular.json BEFORE this file.
+     2. tokens      — every value the layer reads
+     3. base        — bare element defaults
+     4. glass       — the surface engine other layers compose with
+     5. layout → surfaces → buttons → forms → data → feedback → nav
+     6. material    — .mat-* overrides, last so they win
+     7. utilities   — single-purpose helpers, last of all
+
+   Nothing below this file may define a colour, radius or duration literal.
+   If a value is missing, add a token — don't hardcode it in a component.
+   ========================================================================== */
+
+@import './tokens.css';
+
+@import './tp-base.css';
+@import './tp-glass.css';
+@import './tp-icon.css';
+
+@import './tp-layout.css';
+@import './tp-surfaces.css';
+@import './tp-buttons.css';
+@import './tp-forms.css';
+@import './tp-data.css';
+@import './tp-feedback.css';
+@import './tp-nav.css';
+
+@import './tp-material.css';
+@import './tp-utilities.css';

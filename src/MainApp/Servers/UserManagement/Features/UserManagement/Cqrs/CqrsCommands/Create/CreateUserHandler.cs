@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Tp.Contracts;
+using Tp.Contracts.Group;
 using Tp.UserManagement.Models.App;
 
 namespace Tp.UserManagement.Cqrs.Commands.Create;
@@ -25,7 +26,7 @@ public class CreateUserWithPasswordCommandHandler(UserManager<AppUser> userManag
         {
             throw new EnumerableException<IdentityError>(createResult.Errors);
         }
-        createResult = await userManager.AddToRoleAsync(newUser, AppRoles.PRIMARY.ToString());
+        createResult = await userManager.AddToRoleAsync(newUser, AppMemberRole.PRIMARY.ToString());
         if (!createResult.Succeeded)
         {
             throw new EnumerableException<IdentityError>(createResult.Errors);

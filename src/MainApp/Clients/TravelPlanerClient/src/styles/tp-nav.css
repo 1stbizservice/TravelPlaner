@@ -1,0 +1,172 @@
+/* =============================================================================
+   tp-nav.css — top bar, side nav, tabs, breadcrumb.
+
+   The top bar is glass over the aurora-tinted page, fixed, and owns a
+   --tp-topbar-h variable that the page shell offsets against — so nothing
+   hardcodes "margin-top: 60px" again.
+   ========================================================================== */
+
+:root { --tp-topbar-h: 64px; }
+
+/* --- top bar ------------------------------------------------------------ */
+.tp-topbar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: var(--tp-z-nav);
+  display: flex;
+  flex-direction: column;
+}
+.tp-topbar__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  height: var(--tp-topbar-h);
+  padding-inline: var(--space-lg);
+  background: var(--gradient-primary);
+  color: #fff;
+}
+/* glass variant — for pages where the bar floats over content */
+.tp-topbar--glass .tp-topbar__inner {
+  background: rgb(var(--tp-glass-tint) / var(--tp-glass-alpha-chrome));
+  -webkit-backdrop-filter: blur(var(--tp-glass-blur-chrome)) saturate(var(--tp-glass-saturate));
+  backdrop-filter: blur(var(--tp-glass-blur-chrome)) saturate(var(--tp-glass-saturate));
+  border-bottom: 1px solid var(--tp-glass-rim);
+  color: var(--color-foreground);
+}
+
+/* the content below a fixed bar */
+.tp-topbar-offset { padding-top: var(--tp-topbar-h); }
+
+.tp-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: var(--tracking-tight);
+  color: inherit;
+  cursor: pointer;
+}
+.tp-brand:hover { color: inherit; text-decoration: none; opacity: .9; }
+
+.tp-topbar__links {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+.tp-topbar__actions { display: flex; align-items: center; gap: var(--space-sm); }
+
+/* a link in the bar — pill hover, underline for the active route */
+.tp-navlink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  height: var(--tp-control-h);
+  padding-inline: 14px;
+  border-radius: var(--tp-radius-pill);
+  color: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  transition: background var(--duration-fast) var(--ease-standard);
+}
+.tp-navlink:hover { background: rgb(255 255 255 / .16); color: inherit; text-decoration: none; }
+.tp-navlink.is-active { background: rgb(255 255 255 / .22); }
+.tp-topbar--glass .tp-navlink:hover { background: var(--color-muted); }
+.tp-topbar--glass .tp-navlink.is-active { background: var(--tp-primary-soft); color: var(--color-primary); }
+
+/* --- side nav (mobile sheet) -------------------------------------------- */
+.tp-sidenav {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-sm);
+  height: 100%;
+  box-sizing: border-box;
+  padding: var(--space-md);
+  background: var(--color-surface);
+}
+.tp-sidenav__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-sm);
+}
+.tp-sidenav__head .tp-brand { color: var(--color-foreground); }
+.tp-sidenav__links { display: flex; flex-direction: column; gap: var(--space-xs); }
+.tp-sidenav__links .tp-navlink {
+  justify-content: flex-start;
+  width: 100%;
+  border-radius: var(--tp-radius-sm);
+  color: var(--color-foreground);
+}
+.tp-sidenav__links .tp-navlink:hover { background: var(--color-muted); }
+.tp-sidenav__links .tp-navlink.is-active { background: var(--tp-primary-soft); color: var(--color-primary); }
+.tp-sidenav__divider { height: 1px; margin: var(--space-sm) 0; background: var(--color-border); }
+.tp-sidenav__actions { display: flex; flex-direction: column; gap: var(--space-sm); }
+.tp-sidenav__actions > * { width: 100%; justify-content: center; }
+
+/* --- tabs ---------------------------------------------------------------
+   Underline tabs for in-page sections (itinerary / expenses / photos).   */
+.tp-tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  border-bottom: 1px solid var(--color-border);
+  overflow-x: auto;
+}
+.tp-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) 2px;
+  background: none;
+  border: 0;
+  color: var(--color-muted-foreground);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+.tp-tab::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px 0;
+  height: 2px;
+  background: var(--color-primary);
+  transform: scaleX(0);
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+.tp-tab:hover { color: var(--color-primary); }
+.tp-tab[aria-selected="true"],
+.tp-tab.is-active { color: var(--color-primary); }
+.tp-tab[aria-selected="true"]::after,
+.tp-tab.is-active::after { transform: scaleX(1); }
+
+/* --- breadcrumb --------------------------------------------------------- */
+.tp-crumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}
+.tp-crumbs__sep { color: var(--tp-neutral-300); }
+.tp-crumbs a { color: var(--color-muted-foreground); }
+.tp-crumbs a:hover { color: var(--color-primary); }
+.tp-crumbs__current { color: var(--color-foreground); font-weight: var(--weight-semibold); }
+
+@media (max-width: 1024px) {
+  .tp-topbar__links,
+  .tp-topbar__actions { display: none; }
+}
+@media (min-width: 1025px) {
+  .tp-topbar__menu { display: none; }
+}

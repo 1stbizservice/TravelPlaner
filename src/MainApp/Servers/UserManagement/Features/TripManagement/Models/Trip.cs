@@ -1,8 +1,10 @@
 using Tp.EF.AuditingConfig;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Tp.Contracts.Group;
+using Tp.GroupManagement.Entity;
 namespace Tp.TripManagement.Models;
-public class Trip : IAuditable
+public class Trip : IAuditable, IGroupScopedEntity
 {
     public Guid Id { get; private set; } = Guid.CreateVersion7();
     public Guid TourId { get; private set; }
@@ -15,13 +17,15 @@ public class Trip : IAuditable
     private readonly List<Room> _rooms = [];
     public IReadOnlyCollection<Room> Rooms => _rooms;
 
-    private readonly List<MemberRoomTrip> _allocations = [];
-    public IReadOnlyCollection<MemberRoomTrip> Allocations => _allocations;
+    private readonly List<MemberRoom> _allocations = [];
+    public IReadOnlyCollection<MemberRoom> Allocations => _allocations;
 
     public DateTime CreatedAt { get;set; }
     public int CreatedBy { get;set; }
     public DateTime ModifiedAt  { get;set; }
     public int ModifiedBy  { get;set; }
+
+    public Guid GroupId {get; private set;}
 }
 
 public class TripConfiguration : IEntityTypeConfiguration<Trip>
@@ -32,18 +36,18 @@ public class TripConfiguration : IEntityTypeConfiguration<Trip>
         b.HasKey(x => x.Id);
 
         // Alternate key — the composite FK target for allocations.
-        b.HasAlternateKey(x => new { x.Id, x.TourId });
+        b.HasAlternateKey(x => new { x.GroupId,  x.Id });
+        b.Property(x=>x.GroupId).ValueGeneratedNever();
+
 
         b.Property(x => x.Location).IsRequired().HasMaxLength(300);
         b.Property(x => x.DateFrom).HasColumnType("date");
         b.Property(x => x.DateTo).HasColumnType("date");
 
-        b.HasOne(x => x.Tour)
-            .WithMany(t => t.Trips)
-            .HasForeignKey(x => x.TourId)
-            .OnDelete(DeleteBehavior.Cascade);
 
-        b.HasIndex(x => new { x.TourId, x.DateFrom });
+
+
+        b.HasIndex(x => new {x.GroupId, x.TourId, x.DateFrom });
 
         b.ToTable(t => t.HasCheckConstraint(
             "CK_Trips_DateRange", """ "DateTo" >= "DateFrom" """));

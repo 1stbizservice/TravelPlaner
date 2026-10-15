@@ -13,7 +13,7 @@ public class RefreshToken
     public DateTime CreatedAt {get;set;}
     public DateTime ExpiresAt {get;set;}
     public DateTime? RevokedAt {get;private set;}
-    public RevokedReason RevokedReason {get; private set;}
+    public RevokedReason? RevokedReason {get; private set;}
     public bool IsPersistent {get;set;}
     public RefreshToken Revoke(RevokedReason reason)
     {

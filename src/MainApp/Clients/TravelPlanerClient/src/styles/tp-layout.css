@@ -1,0 +1,247 @@
+/* =============================================================================
+   tp-layout.css — page shells, grids and the primitives that arrange things.
+
+   Everything here is layout only: display, gap, track sizing, overflow.
+   No colour, no border, no shadow (the one exception is .tp-fade, whose whole
+   job is a gradient). If a rule here sets a background, it's a bug.
+   ========================================================================== */
+
+/* --- page shell ---------------------------------------------------------- */
+
+.tp-page {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: var(--space-xl) var(--space-lg) var(--space-2xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+.tp-page--wide { max-width: 1600px; }
+.tp-page--narrow { max-width: 880px; }
+.tp-page--flush { padding-inline: 0; }
+
+.tp-page__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+.tp-page__heading { flex: 1 1 320px; min-width: 0; }
+
+.tp-page__title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: var(--tracking-tight);
+}
+.tp-page__subtitle {
+  margin: 4px 0 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-normal);
+  color: var(--color-muted-foreground);
+}
+.tp-page__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.tp-page__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-width: 0;
+}
+
+/* A titled block inside a page */
+.tp-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+}
+.tp-section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+.tp-section__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+/* --- arrangement primitives ---------------------------------------------
+   These four cover ~80% of the layout in the app. Reach for them before
+   writing a new flex block in a component stylesheet. */
+
+/* vertical rhythm */
+.tp-stack { display: flex; flex-direction: column; gap: var(--space-md); min-width: 0; }
+.tp-stack--xs { gap: var(--space-xs); }
+.tp-stack--sm { gap: var(--space-sm); }
+.tp-stack--lg { gap: var(--space-lg); }
+.tp-stack--xl { gap: var(--space-xl); }
+
+/* horizontal run, wraps by default off */
+.tp-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+.tp-row--xs { gap: var(--space-xs); }
+.tp-row--md { gap: var(--space-md); }
+.tp-row--lg { gap: var(--space-lg); }
+.tp-row--wrap { flex-wrap: wrap; }
+.tp-row--top { align-items: flex-start; }
+.tp-row--bottom { align-items: flex-end; }
+.tp-row--baseline { align-items: baseline; }
+.tp-row--between { justify-content: space-between; }
+.tp-row--end { justify-content: flex-end; }
+.tp-row--center { justify-content: center; }
+
+/* the two escape hatches, so components stop inventing .flex-1 */
+.tp-grow { flex: 1 1 auto; min-width: 0; }
+.tp-spacer { flex: 1 1 auto; }
+
+/* centred content in whatever box it's in */
+.tp-center { display: grid; place-items: center; }
+
+/* --- card grid ----------------------------------------------------------
+   The responsive auto-fill grid for cards/tiles. Distinct from .tp-grid,
+   which is the DATA grid (rows and cells) in tp-data.css.
+
+     <ul class="tp-cards"><li><article class="tp-card">…      */
+.tp-cards {
+  display: grid;
+  gap: var(--space-lg);
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  align-items: stretch;
+}
+.tp-cards--compact { gap: var(--space-md); grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); }
+.tp-cards--wide { grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); }
+
+/* fixed-column variants for when auto-fill guesses wrong */
+.tp-cards--2, .tp-cards--3, .tp-cards--4 { grid-template-columns: repeat(var(--tp-cards-cols), minmax(0, 1fr)); }
+.tp-cards--2 { --tp-cards-cols: 2; }
+.tp-cards--3 { --tp-cards-cols: 3; }
+.tp-cards--4 { --tp-cards-cols: 4; }
+
+/* let one card feature */
+.tp-cards > .tp-span-2 { grid-column: span 2; }
+.tp-cards > .tp-span-full { grid-column: 1 / -1; }
+
+@media (max-width: 900px) {
+  .tp-cards--3, .tp-cards--4 { --tp-cards-cols: 2; }
+}
+@media (max-width: 600px) {
+  .tp-cards,
+  .tp-cards--compact,
+  .tp-cards--wide,
+  .tp-cards--2, .tp-cards--3, .tp-cards--4 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
+  }
+  .tp-cards > .tp-span-2 { grid-column: auto; }
+}
+
+/* --- form grid ----------------------------------------------------------
+   Label-above-control fields in a fluid two-up grid. Pair with .tp-field. */
+.tp-form-grid {
+  display: grid;
+  gap: var(--space-md);
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  align-items: start;
+}
+.tp-form-grid--even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tp-form-grid > .tp-span-full { grid-column: 1 / -1; }
+@media (max-width: 640px) {
+  .tp-form-grid, .tp-form-grid--even { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* --- sidebar split ------------------------------------------------------
+   Main column + fixed rail that drops below on narrow screens. */
+.tp-split {
+  display: grid;
+  gap: var(--space-lg);
+  grid-template-columns: minmax(0, 1fr) var(--tp-split-rail, 320px);
+  align-items: start;
+}
+.tp-split--rail-start { grid-template-columns: var(--tp-split-rail, 320px) minmax(0, 1fr); }
+@media (max-width: 1024px) {
+  .tp-split, .tp-split--rail-start { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* --- toolbar ------------------------------------------------------------
+   A horizontal strip of controls above content. Chrome (glass/border) comes
+   from .tp-bar in tp-surfaces.css — this is the arrangement only. */
+.tp-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-md);
+  min-width: 0;
+}
+.tp-toolbar__title {
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight);
+  margin-right: auto;
+}
+
+/* --- horizontal scroller + edge fade ------------------------------------
+   Used by the trip strip. Set --tp-fade-opacity (0 | 1) per edge element
+   from script as the track scrolls. */
+.tp-scroller { position: relative; min-width: 0; }
+.tp-scroller__track {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-md);
+  min-width: 0;
+  overflow-x: auto;
+  padding-bottom: var(--space-xs);
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+}
+.tp-scroller__track > * { scroll-snap-align: start; }
+
+.tp-fade {
+  position: absolute;
+  top: 0;
+  bottom: var(--space-xs);
+  width: 64px;
+  z-index: 2;
+  pointer-events: none;
+  opacity: var(--tp-fade-opacity, 0);
+  transition: opacity 180ms var(--ease-standard);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.tp-fade--left {
+  left: 0;
+  background: linear-gradient(to right, var(--color-background) 8%, rgba(240,249,255,.5) 55%, rgba(240,249,255,0));
+  -webkit-mask-image: linear-gradient(to right, #000 15%, transparent);
+  mask-image: linear-gradient(to right, #000 15%, transparent);
+}
+.tp-fade--right {
+  right: 0;
+  background: linear-gradient(to left, var(--color-background) 8%, rgba(240,249,255,.5) 55%, rgba(240,249,255,0));
+  -webkit-mask-image: linear-gradient(to left, #000 15%, transparent);
+  mask-image: linear-gradient(to left, #000 15%, transparent);
+}
+/* inside a white panel rather than on the page ground */
+.tp-fade--inset { bottom: 14px; width: 44px; }
+.tp-fade--inset.tp-fade--left { background: linear-gradient(to right, var(--color-surface) 10%, rgba(255,255,255,.45) 60%, rgba(255,255,255,0)); }
+.tp-fade--inset.tp-fade--right { background: linear-gradient(to left, var(--color-surface) 10%, rgba(255,255,255,.45) 60%, rgba(255,255,255,0)); }
+
+/* --- sticky region ------------------------------------------------------ */
+.tp-sticky { position: sticky; top: 0; z-index: var(--tp-z-sticky); }
+.tp-sticky--bottom { position: sticky; top: auto; bottom: 0; }

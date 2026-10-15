@@ -1,0 +1,38 @@
+// tp-date-picker — the trigger only. It wears .tp-input for border, radius,
+// height, hover, focus, :disabled and [aria-invalid]; this file adds layout.
+// The panel is tp-calendar inside a CDK overlay at <body> level — nothing here
+// positions it, and no class from this file lands on tp-calendar.
+
+.tp-date-picker {
+  display: block;
+  min-width: 0;
+}
+
+// .tp-input.… (0,2,0) so these beat .tp-input regardless of stylesheet order
+.tp-input.tp-date-picker__trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 var(--tp-control-px) 0 12px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:disabled { cursor: not-allowed; }
+  // focus has moved into the panel; keep the field lit while it's open
+  &[aria-expanded="true"] { border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--tp-primary-soft); }
+}
+
+.tp-date-picker__value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.tp-date-picker__placeholder { font-weight: var(--weight-regular); color: var(--color-muted-foreground); }
+
+.tp-date-picker__meta { font-weight: var(--weight-medium); color: var(--tp-neutral-600); }

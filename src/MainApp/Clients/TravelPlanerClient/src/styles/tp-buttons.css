@@ -1,0 +1,290 @@
+/* =============================================================================
+   tp-buttons.css — every clickable affordance.
+
+   Two families:
+     .tp-btn       label (+ optional icon). Size class + variant class.
+     .tp-icon-btn  square/round, glyph only. Always needs an aria-label.
+
+   Rules the DS sets and these follow:
+     · ONE accent CTA per screen — .tp-btn--primary is orange. If a screen has
+       two primaries, one of them is wrong.
+     · Hover lifts and deepens shadow; it never just darkens the colour.
+     · Press scales down (.97 buttons, .92 icon buttons), quick, no bounce.
+     · Icon↔label spacing is `gap`, never a margin on the icon.
+   ========================================================================== */
+
+.tp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  height: var(--tp-control-h);
+  padding-inline: var(--space-md);
+  border: 1px solid transparent;
+  border-radius: var(--tp-radius-pill);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard),
+    background var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
+    color var(--duration-base) var(--ease-standard);
+}
+
+.tp-btn:focus-visible { outline: var(--tp-focus-outline); outline-offset: var(--tp-focus-offset); }
+.tp-btn:active:not(:disabled) { transform: scale(.97); }
+.tp-btn:disabled,
+.tp-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+/* --- sizes (track the control scale) ------------------------------------ */
+.tp-btn--xs { height: 26px; padding-inline: 10px; font-size: var(--text-xs); gap: var(--space-xs); }
+.tp-btn--sm { height: var(--tp-control-h-sm); padding-inline: 12px; font-size: var(--text-sm); }
+.tp-btn--md { height: var(--tp-control-h); padding-inline: var(--space-md); }
+.tp-btn--lg { height: var(--tp-control-h-lg); padding-inline: var(--space-lg); font-size: var(--text-base); }
+.tp-btn--full { width: 100%; }
+.tp-btn--square { padding-inline: 0; aspect-ratio: 1; border-radius: var(--tp-radius-md); }
+
+/* --- variants ----------------------------------------------------------- */
+
+/* the one dominant action per screen */
+.tp-btn--primary {
+  background: var(--gradient-cta);
+  color: var(--color-accent-foreground);
+  box-shadow: var(--shadow-glow-accent);
+}
+.tp-btn--primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--shadow-glow-accent-hover); }
+
+/* the brand-blue action — save, apply, confirm */
+.tp-btn--secondary {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+.tp-btn--secondary:hover:not(:disabled) { background: var(--tp-primary-soft); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+/* solid blue, when a blue action must carry more weight than an outline */
+.tp-btn--filled {
+  background: var(--gradient-primary);
+  color: var(--color-on-primary);
+  box-shadow: var(--shadow-glow-primary);
+}
+.tp-btn--filled:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+
+/* neutral bordered — the default for secondary actions in dense UI */
+.tp-btn--outline {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-primary);
+}
+.tp-btn--outline:hover:not(:disabled) {
+  background: var(--color-muted);
+  border-color: var(--color-border-strong);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+/* no chrome until hovered — toolbars, dialog cancels */
+.tp-btn--ghost { background: transparent; color: var(--color-primary); }
+.tp-btn--ghost:hover:not(:disabled) { background: var(--color-muted); }
+
+/* dashed — "add another", "paste a list": an invitation, not a command */
+.tp-btn--dashed {
+  background: transparent;
+  border: 1px dashed var(--color-border);
+  color: var(--color-muted-foreground);
+  font-weight: var(--weight-semibold);
+}
+.tp-btn--dashed:hover:not(:disabled) { border-color: var(--color-primary); color: var(--color-primary); background: var(--tp-primary-soft); }
+
+/* destructive */
+.tp-btn--danger {
+  background: var(--color-danger);
+  color: var(--color-danger-foreground);
+  box-shadow: 0 8px 20px rgba(214,50,48,.28);
+}
+.tp-btn--danger:hover:not(:disabled) { background: var(--color-danger-hover); transform: translateY(-2px); }
+
+.tp-btn--danger-text { background: transparent; color: var(--color-danger); }
+.tp-btn--danger-text:hover:not(:disabled) { background: var(--tp-danger-soft); }
+
+/* on glass: the button borrows the surface it sits on */
+.tp-btn--glass {
+  background: rgb(255 255 255 / .18);
+  border-color: rgba(255,255,255,.55);
+  color: #fff;
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+.tp-btn--glass:hover:not(:disabled) { background: rgb(255 255 255 / .28); transform: translateY(-2px); }
+
+/* looks like text, behaves like a button */
+.tp-btn--link {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: var(--tp-radius-sm);
+  color: var(--color-primary);
+  font-weight: var(--weight-semibold);
+}
+.tp-btn--link:hover:not(:disabled) { color: var(--color-primary-hover); text-decoration: underline; }
+.tp-btn--link:active:not(:disabled) { transform: none; }
+
+/* toggled on (filter applied, view active) */
+.tp-btn.is-active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: var(--shadow-sm);
+}
+.tp-btn.is-active:hover:not(:disabled) { background: var(--color-primary-hover); }
+
+/* label hides when the footer it lives in gets narrow */
+@container tp-card-foot (max-width: 300px) {
+  .tp-btn--collapsible .tp-btn__label { display: none; }
+  .tp-btn--collapsible { padding-inline: 0; aspect-ratio: 1; }
+}
+
+/* --- icon button -------------------------------------------------------- */
+.tp-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: var(--tp-control-h);
+  height: var(--tp-control-h);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--tp-radius-pill);
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+.tp-icon-btn:hover:not(:disabled) { background: var(--color-muted); }
+.tp-icon-btn:active:not(:disabled) { transform: scale(.92); }
+.tp-icon-btn:focus-visible { outline: var(--tp-focus-outline); outline-offset: var(--tp-focus-offset); }
+.tp-icon-btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+.tp-icon-btn--2xs { width: 22px; height: 22px; }
+.tp-icon-btn--xs { width: 26px; height: 26px; }
+.tp-icon-btn--sm { width: var(--tp-control-h-sm); height: var(--tp-control-h-sm); }
+.tp-icon-btn--md { width: var(--tp-control-h); height: var(--tp-control-h); }
+.tp-icon-btn--lg { width: var(--tp-control-h-lg); height: var(--tp-control-h-lg); }
+
+/* tinted circle — the default for actions inside cards and rows */
+.tp-icon-btn--soft { background: var(--color-muted); }
+.tp-icon-btn--soft:hover:not(:disabled) { background: var(--color-border); }
+
+.tp-icon-btn--solid { background: var(--color-primary); color: var(--color-on-primary); }
+.tp-icon-btn--solid:hover:not(:disabled) { background: var(--color-primary-hover); }
+
+.tp-icon-btn--outline { background: var(--color-surface); border-color: var(--color-border); border-radius: var(--tp-radius-md); }
+.tp-icon-btn--outline:hover:not(:disabled) { background: var(--color-muted); border-color: var(--color-border-strong); }
+
+/* transparent until hover — repeated row actions, close buttons */
+.tp-icon-btn--quiet { color: var(--color-muted-foreground); }
+.tp-icon-btn--quiet:hover:not(:disabled) { background: var(--color-muted); color: var(--color-primary); }
+
+.tp-icon-btn--danger { background: var(--tp-danger-soft); color: var(--color-danger); }
+.tp-icon-btn--danger:hover:not(:disabled) { background: var(--tp-danger-soft-hover); color: var(--color-danger-hover); }
+
+/* a 16px remove affordance inside a chip or a member row */
+.tp-icon-btn--micro {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--tp-radius-sm);
+  color: var(--color-muted-foreground);
+}
+.tp-icon-btn--micro:hover:not(:disabled) { background: var(--tp-danger-soft); color: var(--color-danger); }
+
+.tp-icon-btn--glass {
+  background: rgb(255 255 255 / .2);
+  border-color: rgba(255,255,255,.5);
+  color: #fff;
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+.tp-icon-btn--glass:hover:not(:disabled) { background: rgb(255 255 255 / .3); }
+
+/* --- button group ------------------------------------------------------
+   Joined controls (paginator arrows, stepper). Corners collapse inward.  */
+.tp-btn-group { display: inline-flex; align-items: center; }
+.tp-btn-group > * {
+  border-radius: 0;
+  margin-inline-start: -1px;
+}
+.tp-btn-group > *:first-child { border-start-start-radius: var(--tp-radius-sm); border-end-start-radius: var(--tp-radius-sm); margin-inline-start: 0; }
+.tp-btn-group > *:last-child { border-start-end-radius: var(--tp-radius-sm); border-end-end-radius: var(--tp-radius-sm); }
+.tp-btn-group > *:hover { position: relative; z-index: 1; }
+
+/* --- segmented control ------------------------------------------------
+   Mutually exclusive views (cards ⇄ table). Selected state is the pill.
+   Mark the active one with aria-pressed="true" — the CSS reads it, so the
+   accessible state and the visual state can't drift apart.               */
+.tp-segment {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: var(--color-muted);
+  border-radius: var(--tp-radius-pill);
+}
+.tp-segment__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  height: var(--tp-control-h-sm);
+  padding-inline: 14px;
+  border: 0;
+  border-radius: var(--tp-radius-pill);
+  background: transparent;
+  color: var(--color-muted-foreground);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition: background var(--duration-base) var(--ease-bounce), color var(--duration-fast) var(--ease-standard);
+}
+.tp-segment__item:hover { color: var(--color-primary); }
+.tp-segment__item[aria-pressed="true"],
+.tp-segment__item.is-active {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+.tp-segment--sm .tp-segment__item { height: 28px; padding-inline: 10px; font-size: var(--text-xs); }
+
+/* --- floating action --------------------------------------------------- */
+.tp-fab {
+  position: fixed;
+  right: var(--space-lg);
+  bottom: var(--space-lg);
+  z-index: var(--tp-z-nav);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: 56px;
+  padding-inline: var(--space-lg);
+  border: 0;
+  border-radius: var(--tp-radius-pill);
+  background: var(--gradient-cta);
+  color: var(--color-accent-foreground);
+  font-weight: var(--weight-bold);
+  box-shadow: var(--shadow-glow-accent);
+  cursor: pointer;
+  transition: transform var(--duration-base) var(--ease-standard), box-shadow var(--duration-base) var(--ease-standard);
+}
+.tp-fab:hover { transform: translateY(-3px); box-shadow: var(--shadow-glow-accent-hover); }
+.tp-fab:active { transform: scale(.97); }

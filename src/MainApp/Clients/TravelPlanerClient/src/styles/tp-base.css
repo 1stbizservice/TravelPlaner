@@ -1,0 +1,106 @@
+/* =============================================================================
+   tp-base.css — element defaults. No classes.
+
+   This is the only file allowed to style bare elements. It exists so plain
+   markup (<h2>, <p>, <table>, <input>) is already on-brand before a single
+   tp-* class is applied, and so components never have to re-declare
+   font-family / box-sizing / margin resets.
+   ========================================================================== */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-normal);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Headings: tight tracking + heavy weight per the DS type rules. Sizes are
+   deliberately NOT set here — a heading's size belongs to the block it sits
+   in (tp-page__title, tp-panel__title, tp-card__title). */
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-foreground);
+  text-wrap: balance;
+}
+
+p { margin: 0; text-wrap: pretty; }
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+a:hover { color: var(--color-primary-hover); text-decoration: underline; }
+a:focus-visible { outline: var(--tp-focus-outline); outline-offset: var(--tp-focus-offset); border-radius: var(--tp-radius-sm); }
+
+/* Form elements inherit type instead of falling back to the UA font */
+button, input, select, textarea, optgroup {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+textarea { resize: vertical; }
+
+img, svg, video { display: block; max-width: 100%; }
+
+ul, ol { margin: 0; padding: 0; list-style: none; }
+
+table { border-collapse: collapse; width: 100%; }
+th { text-align: left; font-weight: var(--weight-bold); }
+
+hr {
+  height: 1px;
+  margin: var(--space-md) 0;
+  border: 0;
+  background: var(--color-border);
+}
+
+code, kbd, samp, pre { font-family: var(--font-mono); font-size: .9em; }
+
+/* Numeric columns must not shift width as digits change */
+[data-numeric], .tp-num { font-variant-numeric: tabular-nums; }
+
+/* One focus treatment for the whole app */
+:focus-visible { outline: var(--tp-focus-outline); outline-offset: var(--tp-focus-offset); }
+:focus:not(:focus-visible) { outline: none; }
+
+::selection { background: var(--tp-primary-soft-hover); }
+
+::placeholder { color: var(--tp-neutral-400); opacity: 1; }
+
+/* Scrollbars — slim and blue-tinted so scrolling panels don't punch a grey
+   hole through a glass surface. */
+* { scrollbar-width: thin; scrollbar-color: var(--tp-neutral-300) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--tp-neutral-300);
+  border: 3px solid transparent;
+  border-radius: var(--tp-radius-pill);
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--tp-neutral-400); background-clip: content-box; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,41 @@
+/* create-group-dialog.component.css
+   Only what is specific to this dialog. Everything else comes from styles/tp-*.css.
+   Tokens are yours (uploads/tokens.css); anything from tokens.suggested.css is
+   written with a literal fallback, so this file works either way. */
+
+:host {
+  display: block;
+  font-family: var(--font-sans);
+  color: var(--color-foreground);
+}
+
+/* Master fields sit tighter than the default dialog body padding. */
+.cg-master { padding: var(--space-lg) 28px; }
+
+.cg-members { padding: 4px 28px var(--space-lg); }
+.cg-toolbar { margin-bottom: 14px; }
+.cg-panel { margin-bottom: 14px; }
+.cg-selection { margin-bottom: 10px; }
+
+.cg-paste {
+  resize: vertical;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+/* Role selects in the panels — fixed widths so the rows don't jump. */
+.cg-role-wide { width: 180px; }
+.cg-role-mid  { width: 190px; }
+.cg-selection .tp-select { background: var(--color-surface); }
+
+/* Column layout for this grid: checkbox / # / name / role / delete.
+   The number column is narrow and the gap small so # reads as part of the name. */
+.cg-grid { --tp-grid-cols: 34px 26px minmax(0, 1fr) 190px 44px; }
+
+@media (max-width: 720px) {
+  .cg-master,
+  .cg-members { padding-left: var(--space-md); padding-right: var(--space-md); }
+  .cg-grid { --tp-grid-cols: 30px 22px minmax(0, 1fr) 140px 40px; }
+  .cg-role-wide,
+  .cg-role-mid { width: 100%; }
+}

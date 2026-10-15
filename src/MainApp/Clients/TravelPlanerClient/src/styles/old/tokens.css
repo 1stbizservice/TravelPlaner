@@ -1,0 +1,94 @@
+/* TravelPlaner tokens — mirrors the design system tokens/*.css, adapted for Angular Material M3.
+   Rule: surfaces/text alias --mat-sys-* (theme-aware); tp-brand gradients/tp-glass/shadows are literal (visual fidelity). */
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
+
+:root {
+  /* Radii (DS radius.css) */
+  --tp-radius-sm: 8px;
+  --tp-radius-md: 12px;
+  --tp-radius-lg: 16px;
+  --tp-radius-xl: 24px;
+  --tp-radius-2xl: 32px;
+  --tp-radius-pill: 999px;
+
+  /* Spacing (DS spacing.css) */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+
+  /* Type scale extras (DS typography.css) */
+  --text-sm: .875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --tracking-tight: -0.03em;
+  --tracking-tighter: -0.045em;
+
+  /* Shadows (DS shadows.css — blue-tinted, never black) */
+  --shadow-sm: 0 1px 2px rgba(12,74,110,.06);
+  --shadow-md: 0 4px 12px rgba(12,74,110,.10);
+  --shadow-lg: 0 12px 24px rgba(12,74,110,.14);
+  --shadow-xl: 0 24px 48px rgba(12,74,110,.18);
+  --shadow-glow-primary: 0 8px 24px rgba(28,119,195,.35);
+  --shadow-glow-accent: 0 8px 20px rgba(243,146,55,.35);
+  --shadow-glow-accent-hover: 0 12px 28px rgba(243,146,55,.42);
+  --shadow-inner-glass: inset 0 1px 0 rgba(255,255,255,.6), inset 0 0 0 1px rgba(255,255,255,.25);
+
+  /* Glass (DS effects.css — translucent white, not surface-mix) */
+  --glass-bg: rgba(255,255,255,.55);
+  --glass-bg-strong: rgba(255,255,255,.74);
+  --glass-bg-tint: rgba(240,249,255,.6);
+  --glass-border: rgba(255,255,255,.55);
+  --glass-highlight: rgba(255,255,255,.6);
+  --glass-blur: 18px;
+  --glass-blur-lg: 28px;
+
+  /* Brand gradients (DS colors.css) */
+  --gradient-aurora: linear-gradient(135deg, #1c77c3 0%, #39a9db 35%, #40bcd8 62%, #f39237 100%);
+  --gradient-aurora-soft: linear-gradient(135deg, rgba(28,119,195,.22) 0%, rgba(64,188,216,.18) 45%, rgba(243,146,55,.16) 100%);
+  --gradient-cta: linear-gradient(135deg, #f39237 0%, #f7ab5c 100%);
+  --gradient-primary: linear-gradient(135deg, #1c77c3 0%, #39a9db 100%);
+  /* legacy aliases (older components) */
+  --tp-gradient-aurora: var(--gradient-aurora);
+  --tp-gradient-primary: var(--gradient-primary);
+  --tp-gradient-cta: var(--gradient-cta);
+
+  /* Semantic aliases — M3-friendly: theme-aware roles read --mat-sys-*; tp-brand accents are literal */
+  --color-primary: var(--mat-sys-primary);
+  --color-on-primary: var(--mat-sys-on-primary);
+  --color-primary-hover: #175f9c;
+  --color-secondary: var(--mat-sys-secondary);
+  --color-tertiary: #40bcd8;
+  --color-accent: #f39237;
+  --color-accent-hover: #d97b1f;
+  --color-accent-foreground: #ffffff;
+  --color-background: var(--mat-sys-surface);
+  --color-surface: #ffffff;
+  --color-foreground: var(--mat-sys-on-surface);
+  --color-muted: #e8f2f8;
+  --color-muted-foreground: #6b8fa3;
+  --color-border: #bae6fd;
+  --color-border-strong: #7dd3fc;
+  --color-destructive: var(--mat-sys-error);
+  --color-ring: var(--mat-sys-primary);
+
+  --brand-red-500: #d63230;      /* Tomato Jam, if not already there */
+  --color-danger: var(--brand-red-500);
+  --color-danger-hover: #b32725;
+  --color-danger-foreground: #ffffff;
+
+  --ease-standard: cubic-bezier(.4,0,.2,1);
+  --ease-out:      cubic-bezier(0,0,.2,1);
+  --ease-bounce:   cubic-bezier(.34,1.56,.64,1); /* toggles / playful reveals only */
+  --duration-fast:   150ms;  /* hovers, presses, icon buttons */
+  --duration-base:   220ms;  /* card lift, FAB, most transitions */
+  --duration-slow:   400ms;
+  --duration-slower: 700ms;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+
+}

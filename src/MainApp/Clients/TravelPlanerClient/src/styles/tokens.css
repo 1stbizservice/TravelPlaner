@@ -1,5 +1,8 @@
 /* TravelPlaner tokens — mirrors the design system tokens/*.css, adapted for Angular Material M3.
-   Rule: surfaces/text alias --mat-sys-* (theme-aware); brand gradients/glass/shadows are literal (visual fidelity). */
+   Rule: surfaces/text alias --mat-sys-* (theme-aware); brand gradients/glass/shadows are literal (visual fidelity).
+
+   SECTION 2 ("tp-* system additions") was added when the tp-* CSS layer landed.
+   Everything above it is unchanged from your original file. */
 @import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
 
 :root {
@@ -91,4 +94,149 @@
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
 
+
+  /* ==========================================================================
+     SECTION 2 — tp-* system additions
+     Added for the tp-* layer. Every value below was already being referenced
+     somewhere in the app (or hardcoded in a component) — this is where those
+     live now. Nothing above this line changed.
+     ========================================================================== */
+
+  /* Type scale — the ends of the ramp the components were missing */
+  --text-2xs: .6875rem;   /* 11px — field labels, eyebrows */
+  --text-xs:  .75rem;     /* 12px — chips, table meta */
+  --text-xl:  1.25rem;    /* 20px — panel titles */
+  --text-2xl: 1.5rem;     /* 24px — page titles */
+  --text-3xl: 1.875rem;   /* 30px — hero / auth headings */
+
+  --leading-tight: 1.25;
+  --leading-snug: 1.4;
+  --leading-normal: 1.55;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+
+  --tracking-normal: 0;
+  --tracking-eyebrow: 0.06em;   /* uppercase micro-labels */
+
+  /* Spacing — one step below --space-xs (4px), for icon/label gaps */
+  --space-2xs: 0.125rem;  /* 2px */
+
+  /* Radius aliases — components in the repo reference both spellings.
+     --tp-radius-* is canonical; these keep older refs alive. */
+  --radius-sm: var(--tp-radius-sm);
+  --radius-md: var(--tp-radius-md);
+  --radius-lg: var(--tp-radius-lg);
+  --radius-xl: var(--tp-radius-xl);
+  --radius-2xl: var(--tp-radius-2xl);
+  --radius-pill: var(--tp-radius-pill);
+
+  /* Control metrics — "comfortable" density.
+     Every input, select, button and icon button measures off these, so density
+     is one variable change, not a sweep through twelve files. */
+  --tp-control-h: 40px;
+  --tp-control-h-sm: 32px;
+  --tp-control-h-lg: 48px;
+  --tp-control-px: 14px;
+
+  --tp-row-h: 48px;         /* data grid / table body row */
+  --tp-row-head-h: 40px;    /* data grid / table header row */
+  --tp-row-px: var(--space-md);
+
+  --tp-card-p: var(--space-lg);      /* card body padding */
+  --tp-panel-p: var(--space-lg);     /* panel header/body padding */
+  --tp-dialog-p: var(--space-lg);
+
+  /* Neutrals — the greys the app kept hardcoding (#475569, #5a7291, #cbd5e1…).
+     Blue-leaning so they sit on the sky background without going muddy. */
+  --tp-neutral-50:  #f6fafd;
+  --tp-neutral-100: #eef4f9;
+  --tp-neutral-200: #dbe7f1;
+  --tp-neutral-300: #c2d4e3;
+  --tp-neutral-400: #9ab0c4;
+  --tp-neutral-500: #7690a7;
+  --tp-neutral-600: #5b7590;
+  --tp-neutral-700: #44596f;
+  --tp-neutral-800: #2f4055;
+  --tp-neutral-900: #1c2a3a;
+
+  /* Soft fills — 8–12% washes for hover, selection and status pills.
+     Literal rgba, not color-mix, so they compose inside box-shadow lists. */
+  --tp-primary-soft: rgba(28,119,195,.10);
+  --tp-primary-soft-hover: rgba(28,119,195,.16);
+  --tp-accent-soft: rgba(243,146,55,.12);
+  --tp-accent-soft-hover: rgba(243,146,55,.20);
+  --tp-danger-soft: rgba(214,50,48,.10);
+  --tp-danger-soft-hover: rgba(214,50,48,.18);
+  --tp-success: #1f9d6b;
+  --tp-success-soft: rgba(31,157,107,.12);
+  --tp-warning: #c47a12;
+  --tp-warning-soft: rgba(196,122,18,.12);
+
+  /* Status palette — trip / room lifecycle chips */
+  --tp-status-live-bg: #e0f2fe;
+  --tp-status-live-fg: #0a5688;
+  --tp-status-planning-bg: #fdf0e1;
+  --tp-status-planning-fg: #a25607;
+  --tp-status-archived-bg: var(--color-muted);
+  --tp-status-archived-fg: #45677a;
+
+  /* Focus ring — one definition, used by every focusable tp-* class */
+  --tp-focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px rgba(28,119,195,.55);
+  --tp-focus-outline: 2px solid var(--color-ring);
+  --tp-focus-offset: 2px;
+
+  /* ---- Liquid glass ------------------------------------------------------
+     The glass look is four layers, each its own token so a surface can dial
+     one of them without redefining the whole recipe:
+       1. tint      — the translucent body colour
+       2. blur      — backdrop-filter strength (+ saturation lift)
+       3. rim       — the 1px border that catches light
+       4. specular  — the top-edge highlight + hue-shifted refraction wash
+     See tp-glass.css for how they assemble. */
+  --tp-glass-tint: 255 255 255;
+  --tp-glass-alpha: .58;
+  --tp-glass-alpha-strong: .78;
+  --tp-glass-alpha-chrome: .52;
+
+  --tp-glass-blur: 22px;
+  --tp-glass-blur-chrome: 40px;   /* nav, paginator, floating bars */
+  --tp-glass-saturate: 180%;
+
+  --tp-glass-rim: rgba(255,255,255,.72);
+  --tp-glass-rim-quiet: rgba(255,255,255,.45);
+
+  /* top-edge specular: bright at the very top, gone by 40% */
+  --tp-glass-specular: linear-gradient(
+      180deg,
+      rgba(255,255,255,.92) 0%,
+      rgba(255,255,255,.28) 14%,
+      rgba(255,255,255,0) 42%);
+
+  /* refraction: cool tint entering top-left, warm leaving bottom-right —
+     the hue shift is what stops the panel reading as flat frosted plastic */
+  --tp-glass-refraction:
+      radial-gradient(120% 92% at 6% -12%, rgba(64,188,216,.22) 0%, rgba(64,188,216,0) 58%),
+      radial-gradient(95% 85% at 104% 112%, rgba(243,146,55,.15) 0%, rgba(243,146,55,0) 62%);
+
+  --tp-glass-shadow: 0 1px 2px rgba(12,74,110,.05), 0 18px 40px -22px rgba(12,74,110,.38);
+  --tp-glass-shadow-lg: 0 2px 4px rgba(12,74,110,.06), 0 40px 80px -32px rgba(12,74,110,.45);
+  --tp-glass-inner: inset 0 1px 0 rgba(255,255,255,.85), inset 0 0 0 1px rgba(255,255,255,.26);
+
+  /* Scrims — behind dialogs and drawers */
+  --tp-scrim: rgba(12,74,110,.42);
+  --tp-scrim-quiet: rgba(12,74,110,.18);
+
+  /* Elevation order — one scale, so nothing guesses 9999 again */
+  --tp-z-sticky: 20;
+  --tp-z-nav: 100;
+  --tp-z-drawer: 200;
+  --tp-z-scrim: 300;
+  --tp-z-dialog: 310;
+  --tp-z-popover: 400;
+  --tp-z-toast: 500;
+  --tp-z-tooltip: 600;
 }

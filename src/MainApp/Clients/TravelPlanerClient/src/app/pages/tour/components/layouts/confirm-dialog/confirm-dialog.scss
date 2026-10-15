@@ -1,0 +1,30 @@
+/* Confirm dialog. Surface, scrim, footer and buttons all come from the
+   global layers (tp-surfaces, tp-glass, tp-buttons, tp-icon); this file only
+   lays out the icon + copy row. */
+
+tp-confirm-dialog { display: contents; }
+
+.tp-confirm {
+  &__main {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-md);
+    padding: var(--tp-dialog-p) var(--tp-dialog-p) var(--space-xs);
+  }
+
+  &__title {
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+    text-wrap: pretty;
+  }
+
+  &__message {
+    margin: var(--space-2xs) 0 0;
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    color: var(--tp-neutral-700);
+    text-wrap: pretty;
+  }
+
+  &__ok { min-width: 88px; }
+}

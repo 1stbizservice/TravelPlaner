@@ -1,0 +1,73 @@
+/* =============================================================================
+   tp-icon.css — Material Icons ligature font wrapper.
+
+     <span class="tp-icon tp-icon--md" aria-hidden="true">hotel</span>
+
+   Stays on the icon FONT (no SVG sprite, no component library) as agreed.
+   The fixed 1em box is what keeps buttons from jumping while the font loads.
+
+   Requires in index.html:
+   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+   ========================================================================== */
+
+.tp-icon {
+  font-family: 'Material Icons';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+  width: 1em;
+  height: 1em;
+  display: inline-block;
+  flex: 0 0 auto;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  overflow: hidden;
+  font-feature-settings: 'liga';
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.tp-icon--2xs { font-size: 12px; }
+.tp-icon--xs  { font-size: 14px; }
+.tp-icon--sm  { font-size: 16px; }
+.tp-icon--md  { font-size: 20px; }
+.tp-icon--lg  { font-size: 24px; }
+.tp-icon--xl  { font-size: 32px; }
+.tp-icon--2xl { font-size: 44px; }
+
+/* Colour — default is inherit, so an icon inside a button takes the button's
+   ink. These are for standalone glyphs (meta rows, empty states). */
+.tp-icon--primary { color: var(--color-primary); }
+.tp-icon--accent  { color: var(--color-accent); }
+.tp-icon--muted   { color: var(--color-muted-foreground); }
+.tp-icon--danger  { color: var(--color-danger); }
+.tp-icon--success { color: var(--tp-success); }
+.tp-icon--inverse { color: #fff; }
+
+/* Soft circular glyph holder — feature bullets, empty states, list leading
+   icons. Sizes track the control scale. */
+.tp-icon-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--tp-radius-pill);
+  background: var(--color-muted);
+  color: var(--color-primary);
+}
+.tp-icon-circle--sm { width: 40px; height: 40px; }
+.tp-icon-circle--lg { width: 64px; height: 64px; }
+.tp-icon-circle--accent { background: var(--tp-accent-soft); color: var(--color-accent-hover); }
+.tp-icon-circle--danger { background: var(--tp-danger-soft); color: var(--color-danger); }
+.tp-icon-circle--gradient { background: var(--gradient-primary); color: #fff; }
+
+/* Spinning glyph for in-flight actions: <span class="tp-icon tp-icon--spin">sync</span> */
+.tp-icon--spin { animation: tp-spin 900ms linear infinite; }
+@keyframes tp-spin { to { transform: rotate(360deg); } }

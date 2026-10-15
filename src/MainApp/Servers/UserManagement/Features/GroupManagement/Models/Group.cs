@@ -1,10 +1,12 @@
 using Tp.Contracts;
 using Tp.EF.AuditingConfig;
+using Tp.GroupManagement.Entity;
 
 namespace Tp.GroupManagement.Models.Group;
 public class AppGroup : IAuditable
 {
-    public int Id {get;set;}
+    public Guid Id {get;set;}
+
     public int OwnerId {get;set;}
     public string Name {get;set;} = string.Empty;
     public string Description {get;set;} = string.Empty;
@@ -14,4 +16,5 @@ public class AppGroup : IAuditable
     public int CreatedBy {get;set;}
     public DateTime ModifiedAt {get;set;}
     public int ModifiedBy {get;set;}
+
 }

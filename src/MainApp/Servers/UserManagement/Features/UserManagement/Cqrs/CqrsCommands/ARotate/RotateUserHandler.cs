@@ -13,22 +13,33 @@ public class RotateUserHander(ITokenCreationService tokenService, UserDbContext 
 {
     public async Task<RATokensDto> Handle(RotateUserCommand request, CancellationToken cancellationToken)
     {
+        if (String.IsNullOrEmpty(request.Refresh)) throw new Exception("[debugg] Rotating with empty token");
         var existing = await dbContext.RefreshTokens.FirstOrDefaultAsync(x =>x.Token == request.Refresh, cancellationToken: cancellationToken)
             ?? throw new UnauthorizedAccessException();
         var user = await dbContext.Users.FirstOrDefaultAsync(x =>x.Id == existing.UserId, cancellationToken: cancellationToken)
             ?? throw new UnauthorizedAccessException();
         if (!existing.IsActive) //expired or revoked
         {
+
             if(existing.RevokedAt != null)
             {
-                var now = DateTime.UtcNow;
-                user.RevokedAt = now;
-                await dbContext.RefreshTokens
-                                    .Where(x=>x.UserId == existing.UserId && x.DeviceId == existing.DeviceId)
-                                    .ForEachAsync(x =>x.Revoke(RevokedReason.REUSE), cancellationToken: cancellationToken);
-                await dbContext.SaveChangesAsync(cancellationToken);
+                var isInGrace = existing.RevokedReason == RevokedReason.ROTATE
+                                && existing.RevokedAt is {} revokedAt
+                                && DateTime.UtcNow - revokedAt <= TimeSpan.FromSeconds(10);
+                if (!isInGrace)
+                {
+                    Console.WriteLine($"[debug] reuse token ${existing.Token} with revoked at ${existing.RevokedAt}");
+                    var now = DateTime.UtcNow;
+                    user.RevokedAt = now;
+                    await dbContext.RefreshTokens
+                                        .Where(x=>x.UserId == existing.UserId && x.DeviceId == existing.DeviceId)
+                                        .ForEachAsync(x =>x.Revoke(RevokedReason.REUSE), cancellationToken: cancellationToken);
+                    await dbContext.SaveChangesAsync(cancellationToken);
+                    throw new UnauthorizedAccessException();
+
+                }
+
             }
-            throw new UnauthorizedAccessException();
         }
         var userRoles = await userManager.GetRolesAsync(user);
         var token = tokenService.CreateAccessToken(user, userRoles.First(), existing.DeviceId);

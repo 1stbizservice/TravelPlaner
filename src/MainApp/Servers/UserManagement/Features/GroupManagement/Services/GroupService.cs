@@ -3,6 +3,7 @@ using GroupManagement.Data;
 
 using Microsoft.EntityFrameworkCore;
 using Tp.Contracts;
+using Tp.Contracts.Group;
 using Tp.GroupManagement.Models.Group;
 using Tp.UserManagement.Models.App;
 
@@ -19,19 +20,19 @@ public class GroupService(ICurrentUser CurrentUser, GroupDbContext dbContext, IL
         await dbContext.SaveChangesAsync();
         logger.LogInformation("added new group {groupName}", name);
     }
-    public async Task AddMemberToGroup(int groupId, List<AppGroupMember> members)
+    public async Task AddMemberToGroup(Guid groupId, List<AppGroupMember> members)
     {
         var currentGroup = await dbContext.Groups.FirstOrDefaultAsync(x=>x.Id == groupId) ?? throw new EnumerableException<string>(["group is deleted or changed"]);
         currentGroup.Members.AddRange(members);
         await dbContext.SaveChangesAsync();
         logger.LogInformation("added {number} members to group {groupName}", members.Count, currentGroup.Name);
     }
-    public async Task RemoveMemberFromGroup(int groupId, int memberId )
+    public async Task RemoveMemberFromGroup(Guid groupId, Guid memberId )
     {
-        await dbContext.Members.Where(m=>m.Id==memberId && m.Groups.Any(g=>g.Id == groupId)).ExecuteDeleteAsync();
+        await dbContext.Members.Where(m=>m.Id==memberId ).ExecuteDeleteAsync();
         logger.LogInformation("remove member {memberId} from group {id}",memberId, groupId);
     }
-    public async Task ConfirmMemberUser(int memberId)
+    public async Task ConfirmMemberUser(Guid memberId)
     {
         var member = await dbContext.Members.FirstOrDefaultAsync(x=>x.Id == memberId) ?? throw new EnumerableException<string>(["member is deleted or changed"]);
         member.UserId = CurrentUser.Id;
@@ -42,15 +43,15 @@ public class GroupService(ICurrentUser CurrentUser, GroupDbContext dbContext, IL
     {
         return await dbContext.Groups.Where(g=>g.Members.Any(m=>m.UserId==CurrentUser.Id)).ToListAsync();
     }
-    public async Task<AppRoles> GetUserRole(int groupId)
-    {
-        try
-        {
-            return await dbContext.Members.Where(m=>m.UserId == CurrentUser.Id && m.Groups.Any(g=>g.Id == groupId)).Select(m=>m.GroupRole).FirstAsync();
+    // public async Task<AppMemberRole> GetUserRole(Guid groupId)
+    // {
+    //     try
+    //     {
+    //         return await dbContext.Members.Where(m=>m.UserId == CurrentUser.Id && m.Groups.Any(g=>g.Id == groupId)).Select(m=>m.GroupRole).FirstAsync();
 
-        } catch (Exception e)
-        {
-            throw new EnumerableException<string>(["member is deleted or changed from group"]);
-        }
-    }
+    //     } catch (Exception e)
+    //     {
+    //         throw new EnumerableException<string>(["member is deleted or changed from group"]);
+    //     }
+    // }
 }

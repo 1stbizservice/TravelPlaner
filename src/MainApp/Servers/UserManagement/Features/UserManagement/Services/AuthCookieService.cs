@@ -35,6 +35,8 @@ public class AuthCookieService(IHttpContextAccessor http)
     {
         var cookieOptions = CookieConstants.RefreshCookieOptions;
         cookieOptions.Expires = expiredTime;
+        Console.WriteLine($"debug {expiredTime}");
+
         Ctx.Response.Cookies.Append(CookieConstants.REFRESH_TOKEN_KEY, token, cookieOptions);
     }
     private void SetAccessTokenCookie(string token)
@@ -62,7 +64,7 @@ public static class CookieConstants
     public const string REFRESH_TOKEN_KEY = "refresh_token";
     public const string ACCESS_TOKEN_KEY = "access_token";
     public const string REFRESH_TOKEN_PATH = "/api/User/Refresh";
-    public const string API_PATH = "/api/User";
+    public const string API_PATH = "/api";
 
     public static readonly CookieOptions AccessCookieOptions = new()
     {

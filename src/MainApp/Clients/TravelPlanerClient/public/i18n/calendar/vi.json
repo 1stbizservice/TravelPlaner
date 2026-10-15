@@ -1,0 +1,36 @@
+{
+  "calendar": {
+    "ends": {
+      "start": "Bắt đầu",
+      "end": "Kết thúc",
+      "none": "—",
+      "choose": "Chọn"
+    },
+    "nav": {
+      "prev": "Tháng trước",
+      "next": "Tháng sau"
+    },
+    "hint": {
+      "start": "Chọn ngày đầu tiên",
+      "end": "Chọn ngày cuối cùng",
+      "sameDay": "Trong ngày",
+      "single": "Chọn một ngày",
+      "nights": {
+        "one": "1 đêm",
+        "other": "{{count}} đêm"
+      }
+    },
+    "placeholder": {
+      "single": "Chọn ngày",
+      "range": "Chọn khoảng ngày"
+    },
+    "dialog": {
+      "single": "Chọn ngày",
+      "range": "Chọn khoảng ngày"
+    },
+    "actions": {
+      "cancel": "Hủy",
+      "done": "Xong"
+    }
+  }
+}

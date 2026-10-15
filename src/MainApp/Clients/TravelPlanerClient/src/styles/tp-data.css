@@ -1,0 +1,329 @@
+/* =============================================================================
+   tp-data.css — tables, data grids, pagination, empty states.
+
+   THREE blocks, deliberately separate — pick by what the markup actually is:
+
+     .tp-table   a real <table>. Semantic rows, sortable headers, sticky head.
+                 Use when the data is tabular and the browser should know it.
+     .tp-grid    a div/CSS-grid "grid" of editable rows (the member editor,
+                 the room matrix). Use when cells hold inputs and the column
+                 template needs to be a variable.
+     .tp-pager   pagination, shared by both.
+
+   Rows are --tp-row-h tall and cells are padded off --tp-row-px, so density
+   is one token change, not a sweep.
+   ========================================================================== */
+
+/* --- table -------------------------------------------------------------- */
+.tp-table-wrap {
+  overflow-x: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--tp-radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+/* inside a panel that already draws the chrome */
+.tp-table-wrap--flush { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+
+.tp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.tp-table th,
+.tp-table td {
+  padding: 12px var(--tp-row-px);
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--color-border);
+}
+.tp-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: var(--tp-z-sticky);
+  height: var(--tp-row-head-h);
+  padding-block: 0;
+  background: var(--color-muted);
+  color: var(--color-muted-foreground);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.tp-table tbody tr { transition: background-color var(--duration-fast) var(--ease-standard); }
+.tp-table tbody tr:hover { background: var(--tp-neutral-50); }
+.tp-table tbody tr:last-child td { border-bottom: 0; }
+.tp-table tbody tr.is-selected { background: var(--tp-primary-soft); }
+
+/* cell roles */
+.tp-table__name { font-weight: var(--weight-bold); color: var(--color-foreground); }
+.tp-table__sub { color: var(--color-muted-foreground); }
+.tp-table__id { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }
+.tp-table th.tp-table__num,
+.tp-table td.tp-table__num { text-align: right; font-variant-numeric: tabular-nums; }
+.tp-table__date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tp-table th.tp-table__actions,
+.tp-table td.tp-table__actions { width: 1%; white-space: nowrap; text-align: right; }
+/* leading thumbnail in an identity cell */
+.tp-table__thumb {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: var(--tp-radius-sm);
+  background: var(--gradient-primary);
+  color: rgb(255 255 255 / .9);
+}
+.tp-table__thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+/* first column stays put while the rest scrolls */
+.tp-table__pin {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--color-surface);
+}
+.tp-table thead .tp-table__pin { z-index: 3; background: var(--color-muted); }
+
+/* sortable header */
+.tp-table__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.tp-table__sort:hover { color: var(--color-primary); }
+.tp-table__sort[aria-sort="ascending"],
+.tp-table__sort[aria-sort="descending"] { color: var(--color-primary); }
+
+.tp-table--compact th,
+.tp-table--compact td { padding: 8px 10px; }
+/* columns that drop out before the table starts scrolling */
+@media (max-width: 1000px) { .tp-table__col-optional { display: none; } }
+
+/* --- data grid ---------------------------------------------------------
+   Column template lives in one variable so the header and every row are
+   guaranteed to line up:
+
+     <div class="tp-grid" style="--tp-grid-cols: 40px 1fr 180px 44px">
+       <div class="tp-grid__head"><span>…</span></div>
+       <div class="tp-grid__body">
+         <div class="tp-grid__row"> <span class="tp-grid__cell">…</span> …
+   ========================================================================= */
+.tp-grid {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--tp-radius-lg);
+  overflow: hidden;
+}
+.tp-grid--flush { border: 0; border-radius: 0; }
+
+.tp-grid__head,
+.tp-grid__row {
+  display: grid;
+  grid-template-columns: var(--tp-grid-cols, 1fr);
+  align-items: center;
+  gap: var(--space-sm);
+  padding-inline: var(--tp-row-px);
+}
+.tp-grid__head {
+  min-height: var(--tp-row-head-h);
+  background: var(--color-muted);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+/* search sits in the header strip rather than floating above the grid */
+.tp-grid__search { display: flex; align-items: center; gap: var(--space-xs); min-width: 0; }
+
+.tp-grid__body { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+.tp-grid__body--scroll { max-height: var(--tp-grid-max-h, 60vh); }
+
+.tp-grid__row {
+  min-height: var(--tp-row-h);
+  border-bottom: 1px solid var(--color-border);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.tp-grid__row:last-child { border-bottom: 0; }
+.tp-grid__row:hover { background: var(--tp-neutral-50); }
+.tp-grid__row.is-selected { background: var(--tp-primary-soft); }
+.tp-grid__row.is-invalid { background: var(--tp-danger-soft); }
+.tp-grid__row.is-new { animation: tp-row-in var(--duration-base) var(--ease-out); }
+
+.tp-grid__cell { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }
+.tp-grid__cell--end { justify-content: flex-end; }
+.tp-grid__num {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-muted-foreground);
+}
+.tp-grid__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  min-height: var(--tp-row-h);
+  padding: var(--space-sm) var(--tp-row-px);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-background);
+}
+.tp-grid__range {
+  font-size: var(--text-xs);
+  color: var(--color-muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes tp-row-in { from { opacity: 0; transform: translateY(-4px); } }
+
+/* --- pagination ---------------------------------------------------------
+     <nav class="tp-pager tp-glass tp-glass--chrome"> … </nav>            */
+.tp-pager {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--tp-radius-lg);
+  font-size: var(--text-sm);
+  color: var(--color-foreground);
+}
+.tp-pager--plain { padding: 0; border-radius: 0; }
+.tp-pager.is-disabled { opacity: .6; pointer-events: none; }
+
+.tp-pager__size { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }
+.tp-pager__label {
+  color: var(--color-muted-foreground);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+.tp-pager__range { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tp-pager__nav { display: flex; align-items: center; gap: var(--space-xs); margin-inline-start: auto; }
+
+.tp-pager__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tp-control-h);
+  height: var(--tp-control-h);
+  border: 1px solid var(--color-border);
+  border-radius: var(--tp-radius-md);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
+}
+.tp-pager__btn:hover:not(:disabled) { background: var(--tp-primary-soft); border-color: var(--color-border-strong); }
+.tp-pager__btn:active:not(:disabled) { transform: translateY(1px); }
+.tp-pager__btn:disabled { color: var(--tp-neutral-300); border-color: var(--tp-neutral-200); cursor: default; }
+.tp-pager__btn:focus-visible { outline: var(--tp-focus-outline); outline-offset: var(--tp-focus-offset); }
+
+/* numbered pages */
+.tp-pager__page {
+  min-width: var(--tp-control-h-sm);
+  height: var(--tp-control-h-sm);
+  padding-inline: 8px;
+  border: 1px solid transparent;
+  border-radius: var(--tp-radius-sm);
+  background: transparent;
+  color: var(--color-muted-foreground);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.tp-pager__page:hover { background: var(--color-muted); color: var(--color-primary); }
+.tp-pager__page[aria-current="page"],
+.tp-pager__page.is-active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.tp-pager__gap { padding-inline: 4px; color: var(--tp-neutral-400); user-select: none; }
+
+/* narrow CONTAINER, not narrow viewport — the paginator also lives in the
+   480px members drawer. Requires container-type on the host. */
+@container (max-width: 560px) {
+  .tp-pager { gap: var(--space-sm) var(--space-md); }
+  .tp-pager__nav { margin-inline-start: 0; width: 100%; justify-content: space-between; }
+}
+@container (max-width: 360px) {
+  .tp-pager__label { display: none; }
+}
+
+/* --- stats strip -------------------------------------------------------
+   "18 members · 6 rooms · 2 unassigned" as a pill above a list.          */
+.tp-stats {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-lg);
+  width: fit-content;
+  padding: var(--space-sm) 14px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--tp-radius-pill);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--text-sm);
+}
+.tp-stats__item { display: flex; align-items: center; gap: 6px; }
+.tp-stats__value { font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
+.tp-stats__label { color: var(--color-muted-foreground); }
+.tp-stats__divider { width: 1px; height: 14px; background: var(--color-border); }
+
+/* --- empty state -------------------------------------------------------
+     <div class="tp-empty">
+       <span class="tp-empty__mark tp-icon tp-icon--xl">luggage</span>
+       <p class="tp-empty__title">No trips yet</p>
+       <p class="tp-empty__body">Add one and invite your group.</p>
+       <button class="tp-btn tp-btn--primary">Add a trip</button>
+     </div>                                                               */
+.tp-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-2xl) var(--space-lg);
+  text-align: center;
+}
+.tp-empty__mark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: var(--space-xs);
+  border-radius: var(--tp-radius-pill);
+  background: var(--color-muted);
+  color: var(--color-primary);
+}
+.tp-empty__title { margin: 0; font-size: var(--text-base); font-weight: var(--weight-bold); }
+.tp-empty__body { margin: 0; font-size: var(--text-sm); color: var(--color-muted-foreground); max-width: 42ch; }
+/* one-liner version, for an empty cell or a short list */
+.tp-empty--inline { padding: var(--space-md) var(--space-sm); font-size: var(--text-sm); color: var(--color-muted-foreground); }
+
+/* --- loading skeleton --------------------------------------------------- */
+.tp-skeleton {
+  border-radius: var(--tp-radius-sm);
+  background: linear-gradient(90deg, var(--tp-neutral-100) 25%, var(--tp-neutral-50) 37%, var(--tp-neutral-100) 63%);
+  background-size: 400% 100%;
+  animation: tp-shimmer 1.4s ease-in-out infinite;
+}
+.tp-skeleton--text { height: 1em; }
+.tp-skeleton--row { height: var(--tp-row-h); border-radius: var(--tp-radius-md); }
+.tp-skeleton--card { height: 220px; border-radius: var(--tp-radius-lg); }
+@keyframes tp-shimmer { from { background-position: 100% 50%; } to { background-position: 0 50%; } }

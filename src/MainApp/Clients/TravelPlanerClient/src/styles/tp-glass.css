@@ -1,0 +1,154 @@
+/* =============================================================================
+   tp-glass.css — the liquid-glass engine.
+
+   ONE recipe, applied by composition. Any surface that should read as glass
+   gets `.tp-glass` plus (optionally) a depth modifier. Components never
+   re-implement backdrop-filter; they add .tp-glass and override a token.
+
+     <aside class="tp-drawer tp-glass tp-glass--chrome"> … </aside>
+
+   Anatomy (4 layers, tokens in tokens.css):
+     body      — rgb(tint / alpha)
+     backdrop  — blur + saturate, so colour behind bleeds through
+     rim       — 1px light-catching border + inner hairline
+     ::before  — top-edge specular highlight over a hue-shifted refraction wash
+
+   ::before is reserved by this file. A glass component that needs a pseudo
+   element of its own must use ::after.
+
+   Glass is deliberate, not ambient. Per the DS: dialogs, drawers, filter bars,
+   cards in grids, the paginator and toasts. Dense reading surfaces (data grid
+   bodies, table rows, form fields) stay flat white.
+   ========================================================================== */
+
+.tp-glass {
+  position: relative;
+  isolation: isolate;
+  background: rgb(var(--tp-glass-tint) / var(--tp-glass-alpha));
+  -webkit-backdrop-filter: blur(var(--tp-glass-blur)) saturate(var(--tp-glass-saturate));
+  backdrop-filter: blur(var(--tp-glass-blur)) saturate(var(--tp-glass-saturate));
+  border: 1px solid var(--tp-glass-rim);
+  border-radius: var(--tp-radius-lg);
+  box-shadow: var(--tp-glass-shadow), var(--tp-glass-inner);
+}
+
+/* Specular + refraction. Sits behind content (z-index:-1 inside the isolated
+   stacking context) but above the translucent body, so text stays crisp. */
+.tp-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--tp-glass-specular), var(--tp-glass-refraction);
+  pointer-events: none;
+}
+
+/* --- depth modifiers ----------------------------------------------------- */
+
+/* Floating chrome over scrolling content: thicker blur, thinner body. */
+.tp-glass--chrome {
+  --tp-glass-alpha: var(--tp-glass-alpha-chrome);
+  --tp-glass-blur: var(--tp-glass-blur-chrome);
+}
+
+/* Modal-scale panels: opaque enough to read a form through. */
+.tp-glass--strong {
+  --tp-glass-alpha: var(--tp-glass-alpha-strong);
+  box-shadow: var(--tp-glass-shadow-lg), var(--tp-glass-inner);
+}
+
+/* Quiet glass — cards in a grid, where 40 of them stacking specular edges
+   would turn the page into tinfoil. */
+.tp-glass--quiet {
+  --tp-glass-alpha: .72;
+  --tp-glass-blur: 14px;
+  --tp-glass-rim: var(--tp-glass-rim-quiet);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,.7);
+}
+.tp-glass--quiet::before { opacity: .55; }
+
+/* Cool / warm bias, for a surface that needs to separate from a neighbour. */
+.tp-glass--cool { --tp-glass-tint: 240 249 255; }
+.tp-glass--warm { --tp-glass-refraction:
+    radial-gradient(120% 92% at 6% -12%, rgba(243,146,55,.20) 0%, rgba(243,146,55,0) 58%),
+    radial-gradient(95% 85% at 104% 112%, rgba(64,188,216,.14) 0%, rgba(64,188,216,0) 62%); }
+
+/* Edge-to-edge glass (nav bars, sticky headers): no radius, rim only where
+   the surface actually ends. */
+.tp-glass--flush {
+  border-radius: 0;
+  border-inline: 0;
+  border-top: 0;
+}
+
+/* Pill-shaped glass (floating action bars, chips) */
+.tp-glass--pill { border-radius: var(--tp-radius-pill); }
+
+/* --- light sweep ---------------------------------------------------------
+   Opt-in hover animation for a single hero surface. Not on lists. */
+.tp-glass--sweep { overflow: hidden; }
+.tp-glass--sweep::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 45%;
+  height: 100%;
+  z-index: -1;
+  background: linear-gradient(105deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.45) 50%, rgba(255,255,255,0) 100%);
+  transform: skewX(-12deg);
+  opacity: 0;
+  pointer-events: none;
+  transition: left var(--duration-slower) var(--ease-out), opacity var(--duration-base) var(--ease-standard);
+}
+.tp-glass--sweep:hover::after { left: 115%; opacity: 1; }
+
+/* --- fallbacks -----------------------------------------------------------
+   No backdrop-filter (older Firefox, some embedded webviews): go nearly
+   opaque rather than showing unreadable text over live content. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tp-glass { background: rgb(var(--tp-glass-tint) / .94); }
+  .tp-glass--chrome { background: rgb(var(--tp-glass-tint) / .96); }
+}
+
+/* Windows/Android high-contrast and forced-colors: glass becomes a plain
+   bordered surface, because a translucent panel has no contrast guarantee. */
+@media (forced-colors: active) {
+  .tp-glass {
+    background: Canvas;
+    border-color: CanvasText;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .tp-glass::before, .tp-glass--sweep::after { display: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .tp-glass {
+    background: rgb(var(--tp-glass-tint) / .96);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* --- the aurora ground --------------------------------------------------
+   Glass needs something behind it. This is the only background that earns
+   the full brand gradient: auth, hero, empty splash. */
+.tp-aurora {
+  position: relative;
+  background: var(--gradient-aurora);
+  color: #fff;
+}
+.tp-aurora--soft { background: var(--gradient-aurora-soft); color: var(--color-foreground); }
+
+/* Mesh variant — same palette, softer blobs, for behind a whole page. */
+.tp-aurora--mesh {
+  background:
+    radial-gradient(60% 55% at 12% 8%,  rgba(28,119,195,.30) 0%, rgba(28,119,195,0) 70%),
+    radial-gradient(55% 50% at 88% 12%, rgba(64,188,216,.26) 0%, rgba(64,188,216,0) 70%),
+    radial-gradient(70% 60% at 70% 95%, rgba(243,146,55,.20) 0%, rgba(243,146,55,0) 70%),
+    var(--color-background);
+  color: var(--color-foreground);
+}

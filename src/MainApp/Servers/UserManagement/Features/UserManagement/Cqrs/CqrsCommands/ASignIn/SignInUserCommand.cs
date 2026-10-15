@@ -5,7 +5,7 @@ using Tp.UserManagement.Models.App;
 
 namespace Tp.UserManagement.Cqrs.Commands.ASignIn;
 
-public record SignInUserPasswordCommand(DeviceType DeviceType, string Email, string Password, bool IsPersistent = false) : EmailPasswordCommand<RATokensDto>(Email, Password);
+public record SignInUserPasswordCommand(DeviceType DeviceType, string Email, string Password, bool Remember) : EmailPasswordCommand<RATokensDto>(Email, Password, Remember);
 
 //SignInUserGoogleCommand
 public class SignInUserPasswordCommandValidator : AbstractValidator<SignInUserPasswordCommand>

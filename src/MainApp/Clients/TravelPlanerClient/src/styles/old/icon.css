@@ -1,0 +1,198 @@
+/* Material Symbols icon font wrapper — <span class="tp-icon tp-icon--md">hotel</span> */
+
+.tp-icon {
+    font-family: 'Material Icons';
+    font-weight: normal;
+    font-style: normal;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    flex: 0 0 auto;
+    -webkit-font-feature-settings: 'liga';
+    -webkit-font-smoothing: antialiased;
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    user-select: none;
+}
+
+.tp-icon--xs { font-size: 12px; }
+.tp-icon--sm { font-size: 16px; }
+.tp-icon--md { font-size: 18px; }
+.tp-icon--lg { font-size: 22px; }
+.tp-icon--xl { font-size: 32px; }
+
+.tp-icon--fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+.tp-icon--primary { color: var(--color-primary); }
+.tp-icon--secondary { color: var(--color-secondary); }
+.tp-icon--muted { color: var(--color-muted-foreground); }
+.tp-icon--danger { color: var(--color-destructive); }
+
+/* Shared icon-only button (round, DS interaction states) */
+.tp-icon-btn {
+    display: inline-flex;
+    align-items: tp-center;
+    justify-content: tp-center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: var(--tp-radius-pill);
+    background: var(--color-muted);
+    color: var(--color-primary);
+    cursor: pointer;
+    transition: background var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+
+.tp-icon-btn:hover { background: var(--color-border); }
+.tp-icon-btn:active { transform: scale(0.92); }
+.tp-icon-btn:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+.tp-icon-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+.tp-icon-btn--sm { width: 28px; height: 28px; }
+.tp-icon-btn--xs { width: 26px; height: 26px; }
+
+.tp-icon-btn--outline {
+    width: 34px;
+    height: 34px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+}
+
+.tp-icon-btn--outline:hover {
+    background: var(--color-muted);
+    border-color: var(--color-primary);
+}
+
+.tp-icon-btn--danger {
+    background: rgba(214, 50, 48, 0.1);
+    color: var(--color-destructive);
+}
+
+.tp-icon-btn--danger:hover {
+    background: rgba(214, 50, 48, 0.18);
+    color: var(--color-accent-hover);
+}
+
+/* Text buttons used in the header / dialog footers */
+.tp-btn {
+    display: inline-flex;
+    align-items: tp-center;
+    justify-content: tp-center;
+    /* The gap is what spaces icon from label — never a margin on the icon. */
+    gap: var(--space-xs, 8px);
+    border: 1px solid transparent;
+    border-radius: var(--tp-radius-pill, 999px);
+    font-family: var(--font-sans, Inter, system-ui, sans-serif);
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+            transform var(--duration-fast, 150ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1)),
+            box-shadow var(--duration-base, 220ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1)),
+            background var(--duration-base, 220ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1)),
+            border-color var(--duration-base, 220ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.tp-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.tp-btn:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+.tp-btn:active:not(:disabled) { transform: scale(0.97); }
+
+.tp-btn--xs { padding: 5px 10px; font-size: var(--text-sm, 12px); gap: 5px; }
+.tp-btn--md { padding: 10px 18px; font-size: var(--text-base); }
+.tp-btn--sm { padding: 7px 14px; font-size: var(--text-sm); }
+.tp-btn--lg { padding: 16px 28px; font-size: var(--text-lg, 18px); }
+
+
+/* the one dominant CTA per screen — orange gradient */
+.tp-btn--primary {
+    background: var(--gradient-cta);
+    color: var(--color-accent-foreground);
+    box-shadow: var(--shadow-glow-accent);
+}
+
+.tp-btn--primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(243, 146, 55, 0.42);
+}
+
+.tp-btn--secondary {
+    background: var(--color-surface);
+    color: var(--color-primary);
+    border: 2px solid var(--color-primary);
+    box-shadow: var(--shadow-sm);
+}
+
+.tp-btn--secondary:hover:not(:disabled) {
+    background: var(--color-muted);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.tp-btn--ghost { background: transparent; color: var(--color-primary); }
+.tp-btn--ghost:hover:not(:disabled) { background: var(--color-muted); }
+
+.tp-btn--danger {
+    background: var(--color-destructive);
+    color: var(--color-accent-foreground);
+    box-shadow: 0 8px 20px rgba(214, 50, 48, 0.3);
+}
+
+.tp-btn--danger:hover:not(:disabled) {
+    background: var(--color-accent-foreground);
+    transform: translateY(-2px);
+}
+
+.tp-btn--outline {
+    background: var(--color-surface, #fff);
+    border-color: var(--color-border, #bae6fd);
+    color: var(--color-primary, #1c77c3);
+}
+
+.tp-btn--outline:hover:not(:disabled) {
+    background: var(--color-muted, #e8f2f8);
+    border-color: var(--color-border-strong, #7dd3fc);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md, 0 4px 12px rgba(12, 74, 110, 0.1));
+}
+
+
+@tp-page card-footer (max-width: 300px) {
+    .tp-btn--collapsible .tp-btn__label { display: none; }
+    .tp-btn--collapsible.tp-btn--xs { width: 26px; height: 26px; padding: 0; gap: 0; }
+    .tp-btn--collapsible.tp-btn--sm { width: 32px; height: 32px; padding: 0; gap: 0; }
+    .tp-btn--collapsible.tp-btn--md { width: 40px; height: 40px; padding: 0; gap: 0; }
+}
+
+
+.tp-segment {
+    display: flex;
+    align-items: tp-center;
+    gap: 4px;
+    padding: 3px;
+    background: var(--color-muted);
+    border-radius: 999px;
+}
+
+.tp-segment__item {
+    border: none;
+    border-radius: 999px;
+    padding: 6px 14px;
+    background: transparent;
+    color: var(--color-muted-foreground);
+    font-family: var(--font-sans), sans-serif;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tp-segment__item[aria-pressed='true'] {
+    background: var(--color-surface);
+    color: var(--color-primary);
+    box-shadow: var(--shadow-sm);
+}

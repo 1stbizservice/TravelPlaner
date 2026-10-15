@@ -1,0 +1,362 @@
+/* =============================================================================
+   tp-forms.css — labels, inputs, selects, checkboxes, switches, filter bars.
+
+   Plain elements only. An <input class="tp-input"> needs no wrapper, no
+   Material form-field, no floating label. The label sits ABOVE the control
+   (never floating inside it) — it survives translation length changes, which
+   a floating label doesn't.
+
+     <div class="tp-field">
+       <label class="tp-label" for="name">Group name</label>
+       <input id="name" class="tp-input" type="text">
+       <p class="tp-hint">Shown to everyone you invite.</p>
+     </div>
+
+   Every control measures off --tp-control-h, so density is one token.
+   ========================================================================== */
+
+/* --- field + label ------------------------------------------------------ */
+.tp-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.tp-field--row { flex-direction: row; align-items: center; gap: var(--space-sm); }
+
+.tp-label {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-muted-foreground);
+}
+/* uppercase micro-label — dense filter bars only */
+.tp-label--eyebrow {
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+}
+.tp-label__optional { margin-left: 4px; font-weight: var(--weight-regular); opacity: .75; }
+.tp-label__required { margin-left: 2px; color: var(--color-danger); }
+
+.tp-hint { margin: 0; font-size: var(--text-xs); color: var(--color-muted-foreground); }
+.tp-hint--error { color: var(--color-danger); font-weight: var(--weight-medium); }
+.tp-hint--success { color: var(--tp-success); }
+
+/* --- text input --------------------------------------------------------- */
+.tp-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--tp-control-h);
+  padding-inline: var(--tp-control-px);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--tp-radius-md);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  color: var(--color-foreground);
+  outline: none;
+  transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
+}
+.tp-input:hover:not(:disabled):not(:focus) { border-color: var(--color-border-strong); }
+.tp-input:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--tp-primary-soft); }
+.tp-input:disabled { background: var(--tp-neutral-50); color: var(--tp-neutral-400); cursor: not-allowed; }
+.tp-input[readonly] { background: var(--tp-neutral-50); }
+
+.tp-input--sm { height: var(--tp-control-h-sm); padding-inline: 10px; font-size: var(--text-sm); }
+.tp-input--lg { height: var(--tp-control-h-lg); font-size: var(--text-lg); }
+.tp-input--pill { border-radius: var(--tp-radius-pill); }
+.tp-input.is-invalid,
+.tp-input[aria-invalid="true"] { border-color: var(--color-danger); }
+.tp-input.is-invalid:focus { box-shadow: 0 0 0 3px var(--tp-danger-soft); }
+
+/* borderless input that lives inside a grid cell or a chip */
+.tp-input--cell {
+  height: var(--tp-control-h-sm);
+  padding-inline: var(--space-sm);
+  background: transparent;
+  border-color: transparent;
+  border-radius: var(--tp-radius-sm);
+  font-size: var(--text-sm);
+}
+.tp-input--cell:hover:not(:focus) { background: var(--color-surface); border-color: var(--color-border); }
+.tp-input--cell:focus { background: var(--color-surface); }
+
+/* inline-editable name: reads as text until touched */
+.tp-input--inline {
+  height: auto;
+  padding: 4px 6px;
+  background: var(--color-surface);
+  border-radius: var(--tp-radius-sm);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+.tp-input--inline:hover:not(:focus) { border-color: var(--color-secondary); }
+
+.tp-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 84px;
+  padding: 10px var(--tp-control-px);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--tp-radius-md);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-snug);
+  color: var(--color-foreground);
+  outline: none;
+  resize: vertical;
+  transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
+}
+.tp-textarea:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--tp-primary-soft); }
+.tp-textarea--code { font-family: var(--font-mono); font-size: var(--text-sm); }
+
+/* --- input with an adornment -------------------------------------------
+   A leading glyph or trailing button inside the control box.
+
+     <div class="tp-input-wrap">
+       <span class="tp-icon tp-icon--sm tp-input-wrap__lead">search</span>
+       <input class="tp-input" type="search">
+     </div>                                                               */
+.tp-input-wrap { position: relative; display: flex; align-items: center; min-width: 0; }
+.tp-input-wrap__lead,
+.tp-input-wrap__trail {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  color: var(--color-muted-foreground);
+}
+.tp-input-wrap__lead { left: 12px; }
+.tp-input-wrap__trail { right: 12px; }
+.tp-input-wrap__lead ~ .tp-input { padding-inline-start: 38px; }
+.tp-input-wrap:has(.tp-input-wrap__trail) .tp-input { padding-inline-end: 38px; }
+/* an actual button in the trailing slot needs its clicks back */
+.tp-input-wrap__trail--action { pointer-events: auto; }
+.tp-input-wrap .tp-input:focus ~ .tp-input-wrap__lead { color: var(--color-primary); }
+
+/* --- select -------------------------------------------------------------
+   Native <select> with the chevron drawn as a background image, so there is
+   no wrapper element and no JS. */
+.tp-select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--tp-control-h);
+  padding-inline: var(--tp-control-px) 34px;
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: var(--color-surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%236b8fa3' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--tp-radius-md);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  color: var(--color-foreground);
+  cursor: pointer;
+  outline: none;
+  transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
+}
+.tp-select:hover:not(:disabled):not(:focus) { border-color: var(--color-border-strong); }
+.tp-select:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--tp-primary-soft); }
+.tp-select:disabled { background-color: var(--tp-neutral-50); color: var(--tp-neutral-400); cursor: not-allowed; }
+.tp-select--sm { height: var(--tp-control-h-sm); padding-inline: 10px 30px; font-size: var(--text-sm); }
+.tp-select--pill { border-radius: var(--tp-radius-pill); }
+.tp-select--auto { width: auto; }
+
+/* --- checkbox ----------------------------------------------------------
+   Real <input type="checkbox"> visually replaced, so the label click, the
+   :checked state and keyboard behaviour all come free.
+
+     <label class="tp-check">
+       <input type="checkbox">
+       <span class="tp-check__box"></span>
+       <span class="tp-check__label">Include me</span>
+     </label>                                                             */
+.tp-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  cursor: pointer;
+  user-select: none;
+}
+.tp-check > input { position: absolute; opacity: 0; width: 0; height: 0; }
+.tp-check__box {
+  position: relative;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 6px;
+  transition: background var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
+}
+.tp-check__box::after {
+  content: "";
+  width: 10px;
+  height: 6px;
+  border: 2px solid #fff;
+  border-top: 0;
+  border-right: 0;
+  transform: rotate(-45deg) translateY(-1px) scale(.6);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-bounce);
+}
+.tp-check > input:checked + .tp-check__box { background: var(--color-primary); border-color: var(--color-primary); }
+.tp-check > input:checked + .tp-check__box::after { opacity: 1; transform: rotate(-45deg) translateY(-1px) scale(1); }
+.tp-check > input:indeterminate + .tp-check__box { background: var(--color-primary); border-color: var(--color-primary); }
+.tp-check > input:indeterminate + .tp-check__box::after {
+  width: 10px; height: 0; border: 0; border-top: 2px solid #fff;
+  transform: none; opacity: 1;
+}
+.tp-check > input:focus-visible + .tp-check__box { outline: var(--tp-focus-outline); outline-offset: var(--tp-focus-offset); }
+.tp-check > input:disabled + .tp-check__box { background: var(--tp-neutral-100); border-color: var(--tp-neutral-300); }
+.tp-check > input:disabled ~ .tp-check__label { color: var(--tp-neutral-400); }
+.tp-check__label { font-size: var(--text-sm); color: var(--color-foreground); }
+.tp-check--sm .tp-check__box { width: 17px; height: 17px; border-radius: 5px; }
+.tp-check--round .tp-check__box { border-radius: var(--tp-radius-pill); }
+
+/* --- switch ------------------------------------------------------------
+   Same markup shape as the checkbox; the bounce ease is reserved for this
+   and the segmented pill, per the DS motion rules.                        */
+.tp-switch { display: inline-flex; align-items: center; gap: var(--space-sm); cursor: pointer; user-select: none; }
+.tp-switch > input { position: absolute; opacity: 0; width: 0; height: 0; }
+.tp-switch__track {
+  position: relative;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 26px;
+  background: var(--tp-neutral-300);
+  border-radius: var(--tp-radius-pill);
+  transition: background var(--duration-base) var(--ease-standard);
+}
+.tp-switch__track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border-radius: var(--tp-radius-pill);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--duration-base) var(--ease-bounce);
+}
+.tp-switch > input:checked + .tp-switch__track { background: var(--color-primary); }
+.tp-switch > input:checked + .tp-switch__track::after { transform: translateX(18px); }
+.tp-switch > input:focus-visible + .tp-switch__track { outline: var(--tp-focus-outline); outline-offset: var(--tp-focus-offset); }
+.tp-switch > input:disabled + .tp-switch__track { opacity: .5; }
+.tp-switch__label { font-size: var(--text-sm); }
+
+/* --- radio (styled like the checkbox, round) ---------------------------- */
+.tp-radio { display: inline-flex; align-items: center; gap: var(--space-sm); cursor: pointer; }
+.tp-radio > input { position: absolute; opacity: 0; width: 0; height: 0; }
+.tp-radio__dot {
+  position: relative;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--tp-radius-pill);
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+.tp-radio__dot::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: var(--tp-radius-pill);
+  background: var(--color-primary);
+  transform: scale(0);
+  transition: transform var(--duration-fast) var(--ease-bounce);
+}
+.tp-radio > input:checked + .tp-radio__dot { border-color: var(--color-primary); }
+.tp-radio > input:checked + .tp-radio__dot::after { transform: scale(1); }
+.tp-radio > input:focus-visible + .tp-radio__dot { outline: var(--tp-focus-outline); outline-offset: var(--tp-focus-offset); }
+
+/* --- stepper -----------------------------------------------------------
+   Numeric nudge with preset shortcuts ("add 5 rows").                     */
+.tp-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 4px;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--tp-radius-md);
+}
+.tp-stepper__value {
+  width: 48px;
+  height: var(--tp-control-h-sm);
+  padding: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--tp-radius-sm);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--color-foreground);
+  outline: none;
+}
+.tp-stepper__value:focus { border-color: var(--color-primary); }
+.tp-stepper__presets { display: inline-flex; align-items: center; gap: 2px; }
+
+/* --- filter bar --------------------------------------------------------
+   A row of compact fields + pinned apply/clear actions. Pair with .tp-bar
+   (or .tp-glass) for the chrome.                                          */
+.tp-filters {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+.tp-filters__actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding-inline-end: var(--space-sm);
+  border-inline-end: 1px solid var(--color-border);
+}
+/* the field strip scrolls instead of wrapping, so the bar stays one line */
+.tp-filters__fields {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-sm);
+  min-width: 0;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+.tp-filters__fields > .tp-field { flex: 1 1 auto; min-width: 132px; max-width: 280px; }
+@media (max-width: 720px) {
+  .tp-filters { flex-wrap: wrap; }
+  .tp-filters__actions { border-inline-end: 0; }
+}
+
+/* --- fieldset ----------------------------------------------------------- */
+.tp-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.tp-fieldset__legend {
+  padding: 0;
+  margin-bottom: var(--space-sm);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+
+/* --- divider with a label ("or continue with") -------------------------- */
+.tp-divider { display: flex; align-items: center; gap: var(--space-sm); }
+.tp-divider::before,
+.tp-divider::after { content: ""; flex: 1; height: 1px; background: var(--color-border); }
+.tp-divider__text {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--color-muted-foreground);
+}

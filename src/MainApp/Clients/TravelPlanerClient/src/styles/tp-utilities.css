@@ -1,0 +1,85 @@
+/* =============================================================================
+   tp-utilities.css — single-purpose helpers. Prefix: tp-u-*.
+
+   Deliberately SMALL. This is not Tailwind. A utility earns its place only if
+   it is used in many unrelated places and encodes no design decision of its
+   own. If you find yourself writing tp-u-mt-3 tp-u-px-4 tp-u-flex on one
+   element, the block it belongs to is missing — go add it to the right layer.
+
+   Replaces the old utilities.css (.glass, .card-surface, .container, .stack,
+   .cluster, .text-muted, .visually-hidden) — see CLAUDE.md for the map.
+   ========================================================================== */
+
+/* --- text --------------------------------------------------------------- */
+.tp-u-muted { color: var(--color-muted-foreground); }
+.tp-u-danger { color: var(--color-danger); }
+.tp-u-success { color: var(--tp-success); }
+.tp-u-accent { color: var(--color-accent); }
+.tp-u-strong { font-weight: var(--weight-bold); }
+.tp-u-sm { font-size: var(--text-sm); }
+.tp-u-xs { font-size: var(--text-xs); }
+.tp-u-num { font-variant-numeric: tabular-nums; }
+.tp-u-nowrap { white-space: nowrap; }
+
+/* one-line ellipsis — needs a min-width:0 parent in flex contexts */
+.tp-u-truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* n-line clamp: set --tp-lines (default 2) */
+.tp-u-clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--tp-lines, 2);
+  overflow: hidden;
+}
+
+/* uppercase micro-label above a value */
+.tp-u-eyebrow {
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+
+/* --- layout escape hatches ---------------------------------------------- */
+.tp-u-hidden { display: none !important; }
+.tp-u-invisible { visibility: hidden; }
+.tp-u-full { width: 100%; }
+.tp-u-min0 { min-width: 0; }
+.tp-u-scroll-y { overflow-y: auto; min-height: 0; }
+.tp-u-no-scrollbar { scrollbar-width: none; }
+.tp-u-no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* --- accessibility ------------------------------------------------------ */
+.tp-u-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+/* visible again on keyboard focus — skip links */
+.tp-u-sr-only-focusable:focus-visible {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  clip-path: none;
+}
+
+/* --- responsive visibility ---------------------------------------------- */
+@media (max-width: 720px) { .tp-u-hide-sm { display: none !important; } }
+@media (min-width: 721px) { .tp-u-only-sm { display: none !important; } }
+@media (max-width: 1024px) { .tp-u-hide-md { display: none !important; } }
+@media print { .tp-u-no-print { display: none !important; } }

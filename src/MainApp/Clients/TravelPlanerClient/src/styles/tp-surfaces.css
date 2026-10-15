@@ -1,0 +1,594 @@
+/* =============================================================================
+   tp-surfaces.css — everything that has a background and an edge.
+
+   Two surface systems, per the DS:
+     FLAT  (.tp-card, .tp-panel, .tp-tile)  white, sky border, soft shadow.
+           For dense reading: lists, forms, tables, detail panels.
+     GLASS (add .tp-glass)                  translucent + blurred.
+           For floating layers: dialogs, drawers, bars, cards over aurora.
+
+   A surface never sets its own layout children — compose with tp-stack /
+   tp-row / tp-cards from tp-layout.css.
+   ========================================================================== */
+
+/* --- panel --------------------------------------------------------------
+   The workhorse container: header strip, body, optional footer.
+
+     <section class="tp-panel">
+       <header class="tp-panel__head">
+         <div class="tp-panel__heading">
+           <h2 class="tp-panel__title">Rooms</h2>
+           <p class="tp-panel__subtitle">6 rooms · 18 members</p>
+         </div>
+         <div class="tp-panel__actions"> … </div>
+       </header>
+       <div class="tp-panel__body"> … </div>
+     </section>                                                           */
+.tp-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--tp-radius-lg);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-foreground);
+}
+.tp-panel--glass { background: transparent; border-color: var(--tp-glass-rim); box-shadow: none; }
+
+.tp-panel__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--tp-panel-p);
+  border-bottom: 1px solid var(--color-border);
+}
+.tp-panel__heading { flex: 1 1 180px; min-width: 0; }
+.tp-panel__title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight);
+}
+.tp-panel__subtitle {
+  margin: 2px 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}
+.tp-panel__actions { display: flex; align-items: center; gap: var(--space-xs); }
+
+.tp-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+  padding: var(--tp-panel-p);
+}
+.tp-panel__body--flush { padding: 0; }
+.tp-panel__body--scroll { overflow-y: auto; min-height: 0; }
+
+/* a bordered strip between head and body — filter rows, unassigned chips */
+.tp-panel__strip {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--tp-panel-p);
+  background: var(--color-background);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tp-panel__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--tp-panel-p);
+  border-top: 1px solid var(--color-border);
+}
+
+/* a row inside a panel body, with its own hairline */
+.tp-panel__row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--space-sm) 0;
+}
+.tp-panel__row--center { align-items: center; }
+.tp-panel__row + .tp-panel__row { border-top: 1px solid var(--color-border); }
+
+/* --- card --------------------------------------------------------------
+   media / body / footer, any slot optional. Empty slots collapse.         */
+.tp-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--tp-radius-lg);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-foreground);
+  transition:
+    transform var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.tp-card__media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background: var(--color-muted);
+}
+.tp-card__media > :first-child,
+.tp-card__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+/* no photo yet — soft aurora block + centred glyph, never invented stock art */
+.tp-card__placeholder {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 120px;
+  align-items: center;
+  justify-content: center;
+  background: var(--gradient-aurora-soft);
+  color: var(--color-muted-foreground);
+}
+.tp-card__placeholder--accent {
+  background:
+    radial-gradient(120% 120% at 15% 0%, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 55%),
+    var(--gradient-cta);
+  color: var(--color-accent-foreground);
+}
+
+/* pill floating on the media (status, destination) */
+.tp-card__media-tag {
+  position: absolute;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--tp-radius-pill);
+  background: rgb(255 255 255 / .82);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--tp-glass-rim);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  color: var(--color-primary);
+}
+.tp-card__media-tag--end { left: auto; right: var(--space-sm); }
+
+.tp-card__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+  padding: var(--tp-card-p);
+}
+
+.tp-card__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.025em;
+  line-height: var(--leading-tight);
+}
+.tp-card__subtitle {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-normal);
+  color: var(--color-muted-foreground);
+}
+/* keep cards in a row the same height */
+.tp-card__subtitle--clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* label + value meta line: "Created  21/08/2026" */
+.tp-card__meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+  white-space: nowrap;
+}
+.tp-card__meta-value {
+  font-weight: var(--weight-bold);
+  color: var(--color-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+/* two-column meta block (dates / counts) */
+.tp-card__meta-grid {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-sm) var(--space-md);
+  font-size: var(--text-sm);
+}
+@media (max-width: 600px) { .tp-card__meta-grid { grid-template-columns: 1fr; } }
+
+.tp-card__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--tp-card-p) var(--space-md);
+  border-top: 1px solid var(--color-border);
+  container: tp-card-foot / inline-size;
+}
+/* footer split: meta left, actions right, never wrapping to a third line */
+.tp-card__split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: var(--space-sm);
+  width: 100%;
+  min-width: 0;
+}
+.tp-card__split-start,
+.tp-card__split-end { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.tp-card__split-start { flex: 1 1 auto; }
+.tp-card__split-end { flex: 0 0 auto; align-items: flex-end; margin-left: auto; }
+.tp-card__split-start--row,
+.tp-card__split-end--row { flex-direction: row; align-items: center; gap: var(--space-md); }
+
+/* unfilled slots collapse rather than leaving an empty box. The :has() pair
+   is what matters in Angular, where a slot holds a whitespace text node and
+   :empty never matches. */
+.tp-card__media:empty,
+.tp-card__foot:empty,
+.tp-card__media:not(:has(*)),
+.tp-card__foot:not(:has(*)) { display: none; }
+
+/* interaction */
+.tp-card--interactive { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) {
+  .tp-card--interactive:hover {
+    transform: translateY(-4px);
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-lg);
+  }
+  .tp-card--interactive:hover .tp-card__media > :first-child { transform: scale(1.04); }
+  .tp-card--interactive:hover .tp-card__media > .tp-card__placeholder { transform: none; }
+}
+.tp-card--interactive:active {
+  transform: scale(.985);
+  box-shadow: var(--shadow-md);
+  transition-duration: var(--duration-fast);
+}
+.tp-card--interactive:focus-visible { outline: var(--tp-focus-outline); outline-offset: 3px; }
+
+/* selected — ring + an accent rail that grows in (never a static left border) */
+.tp-card.is-selected {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary), var(--shadow-glow-primary);
+}
+.tp-card::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3px;
+  background: var(--gradient-primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--duration-base) var(--ease-bounce);
+}
+.tp-card.is-selected::after { transform: scaleX(1); }
+.tp-card.is-selected.tp-card--interactive:hover { box-shadow: 0 0 0 1px var(--color-primary), var(--shadow-xl); }
+
+.tp-card.is-disabled {
+  cursor: not-allowed;
+  opacity: .55;
+  transform: none;
+  box-shadow: var(--shadow-sm);
+}
+
+/* glass card in a grid: the body becomes translucent, media stays solid */
+.tp-card.tp-glass { background: rgb(var(--tp-glass-tint) / var(--tp-glass-alpha)); border-color: var(--tp-glass-rim); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-card--interactive:hover, .tp-card--interactive:active { transform: none; }
+}
+
+/* --- tile --------------------------------------------------------------
+   One-row card: leading avatar/glyph, text block, trailing actions.       */
+.tp-tile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--tp-radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--duration-base) var(--ease-standard),
+              border-color var(--duration-fast) var(--ease-standard);
+}
+.tp-tile:hover { box-shadow: var(--shadow-md); }
+.tp-tile--quiet { background: var(--color-background); box-shadow: none; }
+.tp-tile--flat { background: transparent; border-color: transparent; box-shadow: none; }
+.tp-tile--dashed { border-style: dashed; background: transparent; box-shadow: none; }
+.tp-tile.is-selected { border-color: var(--color-primary); box-shadow: 0 0 0 1px var(--color-primary); }
+
+.tp-tile__text { flex: 1 1 auto; min-width: 0; }
+.tp-tile__name {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tp-tile__sub {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tp-tile__actions { flex: 0 0 auto; display: flex; align-items: center; gap: var(--space-xs); }
+
+/* --- bar ---------------------------------------------------------------
+   A floating strip of controls: filter bar, selection bar, sticky footer.
+   Glass per the DS. Arrangement comes from .tp-toolbar.                   */
+.tp-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-md);
+  min-width: 0;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--tp-radius-md);
+}
+.tp-bar--flat {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+}
+/* contextual selection bar — accent-tinted so it reads as a live state */
+.tp-bar--selection {
+  background: var(--tp-accent-soft);
+  border: 1px solid rgba(243,146,55,.35);
+  color: var(--color-accent-hover);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+/* --- scrim + dialog ----------------------------------------------------
+     <div class="tp-scrim">
+       <div class="tp-dialog tp-glass tp-glass--strong tp-dialog--md"> … */
+.tp-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--tp-z-scrim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-lg);
+  background: var(--tp-scrim);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  animation: tp-fade-in var(--duration-base) var(--ease-out);
+}
+.tp-scrim--top { align-items: flex-start; overflow-y: auto; }
+.tp-scrim--quiet { background: var(--tp-scrim-quiet); }
+
+.tp-dialog {
+  position: relative;
+  z-index: var(--tp-z-dialog);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: min(86vh, 900px);
+  margin: auto;
+  border-radius: var(--tp-radius-xl);
+  animation: tp-dialog-in var(--duration-base) var(--ease-out);
+}
+.tp-dialog--sm { max-width: 400px; }
+.tp-dialog--md { max-width: 560px; }
+.tp-dialog--lg { max-width: 860px; }
+.tp-dialog--xl { max-width: 1120px; }
+
+.tp-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--tp-dialog-p) var(--tp-dialog-p) var(--space-md);
+}
+.tp-dialog__mark {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--tp-radius-md);
+  background: var(--gradient-primary);
+  color: #fff;
+  box-shadow: var(--shadow-glow-primary);
+}
+.tp-dialog__titles { flex: 1 1 auto; min-width: 0; }
+.tp-dialog__title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight);
+}
+.tp-dialog__subtitle {
+  margin: 2px 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}
+.tp-dialog__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 var(--tp-dialog-p);
+}
+.tp-dialog__footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--tp-dialog-p) var(--tp-dialog-p);
+}
+.tp-dialog__footer--end { justify-content: flex-end; }
+.tp-dialog__footer--between { justify-content: space-between; }
+
+/* --- drawer / side sheet ------------------------------------------------
+   Docked right by default; add --left to mirror. Open by adding .is-open
+   to BOTH the scrim and the drawer.                                       */
+.tp-drawer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--tp-z-drawer);
+  background: var(--tp-scrim-quiet);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--duration-base) var(--ease-standard), visibility var(--duration-base);
+}
+.tp-drawer-scrim.is-open { opacity: 1; visibility: visible; }
+
+.tp-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: calc(var(--tp-z-drawer) + 1);
+  width: min(480px, 100vw);
+  display: flex;
+  flex-direction: column;
+  border-radius: 0;
+  border-inline-end: 0;
+  transform: translateX(100%);
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+.tp-drawer.is-open { transform: translateX(0); }
+.tp-drawer--left { right: auto; left: 0; border-inline-start: 0; border-inline-end: 1px solid var(--tp-glass-rim); transform: translateX(-100%); }
+.tp-drawer--left.is-open { transform: translateX(0); }
+.tp-drawer--wide { width: min(640px, 100vw); }
+
+.tp-drawer__head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--space-lg) var(--space-lg) var(--space-md);
+  border-bottom: 1px solid var(--tp-glass-rim-quiet);
+}
+.tp-drawer__heading { flex: 1 1 auto; min-width: 0; }
+.tp-drawer__eyebrow {
+  margin: 0 0 4px;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+.tp-drawer__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: var(--tracking-tight);
+}
+.tp-drawer__sub { margin: 6px 0 0; font-size: var(--text-sm); color: var(--color-muted-foreground); }
+.tp-drawer__controls {
+  flex: 0 0 auto;
+  display: flex;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: 1px solid var(--tp-glass-rim-quiet);
+}
+.tp-drawer__controls > * { flex: 1 1 0; min-width: 0; }
+.tp-drawer__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: var(--space-md) var(--space-lg); }
+.tp-drawer__foot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border-top: 1px solid var(--tp-glass-rim-quiet);
+}
+@media (max-width: 900px) {
+  .tp-drawer { width: 100vw; }
+  .tp-drawer__controls { flex-wrap: wrap; }
+}
+
+/* --- popover ----------------------------------------------------------
+   Anchored floating list: suggestions, inline pickers. Flat, not glass —
+   it sits directly over text. */
+.tp-popover {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: var(--tp-z-popover);
+  margin-top: 4px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: var(--space-xs);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--tp-radius-md);
+  box-shadow: var(--shadow-lg);
+}
+.tp-popover__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  padding: var(--space-sm) 10px;
+  border-radius: var(--tp-radius-sm);
+  text-align: left;
+  font-size: var(--text-sm);
+  color: var(--color-foreground);
+  cursor: pointer;
+}
+.tp-popover__item:hover,
+.tp-popover__item.is-active { background: var(--color-muted); color: var(--color-primary); }
+.tp-popover__note { margin-left: auto; font-size: var(--text-xs); color: var(--color-muted-foreground); }
+
+/* --- stage -------------------------------------------------------------
+   Full-bleed ground for auth/hero/splash: aurora + centred glass card.    */
+.tp-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: var(--space-2xl) var(--space-lg);
+  background: var(--gradient-aurora);
+}
+@media (max-width: 520px) { .tp-stage { padding: var(--space-lg) var(--space-md); } }
+
+@keyframes tp-fade-in { from { opacity: 0; } }
+@keyframes tp-dialog-in {
+  from { opacity: 0; transform: translateY(12px) scale(.985); }
+}

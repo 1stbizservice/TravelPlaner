@@ -1,0 +1,161 @@
+/* =============================================================================
+   tp-material.css — the ONLY file allowed to touch .mat-* selectors.
+
+   Scope: the five Material components still in use — datepicker, select,
+   checkbox/radio, tooltip, menu. Everything else in the app is plain HTML
+   wearing tp-* classes.
+
+   Rules:
+     · Override through Material's own CSS custom properties where one exists.
+       They're public API; .mat-mdc-* class internals are not.
+     · This file is GLOBAL. Do not copy these rules into a component with
+       ::ng-deep — that's how the app ended up with four paginator styles.
+     · Overlay components (select panel, menu, tooltip, datepicker popup)
+       render in the CDK overlay container at <body>, outside every component's
+       view encapsulation. They can only be styled from here.
+   ========================================================================== */
+
+/* --- shared overlay surface -------------------------------------------- */
+.cdk-overlay-container { z-index: var(--tp-z-popover); }
+
+.mat-mdc-select-panel,
+.mat-mdc-menu-panel,
+.mat-datepicker-content {
+  --mat-select-panel-background-color: var(--color-surface);
+  --mat-menu-container-color: var(--color-surface);
+  --mat-datepicker-calendar-container-background-color: var(--color-surface);
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--tp-radius-md) !important;
+  box-shadow: var(--shadow-lg) !important;
+}
+
+/* --- select ------------------------------------------------------------
+   Matches .tp-select: 40px tall, 12px radius, sky border, blue focus ring.
+   Use <mat-select> only where the native <select> genuinely can't do the job
+   (multi-select with checkboxes, option templates). Otherwise .tp-select. */
+.mat-mdc-form-field {
+  --mdc-outlined-text-field-outline-color: var(--color-border);
+  --mdc-outlined-text-field-hover-outline-color: var(--color-border-strong);
+  --mdc-outlined-text-field-focus-outline-color: var(--color-primary);
+  --mdc-outlined-text-field-container-shape: var(--tp-radius-md);
+  --mdc-outlined-text-field-label-text-color: var(--color-muted-foreground);
+  --mdc-outlined-text-field-input-text-color: var(--color-foreground);
+  --mat-form-field-container-height: var(--tp-control-h);
+  --mat-form-field-container-vertical-padding: 8px;
+  --mat-form-field-outlined-label-text-populated-size: var(--text-sm);
+  font-family: var(--font-sans);
+}
+/* the subscript row reserves 20px under every field for a hint we don't use */
+.mat-mdc-form-field:not(.tp-keep-subscript) .mat-mdc-form-field-subscript-wrapper { display: none; }
+
+.mat-mdc-select { --mat-select-trigger-text-size: var(--text-base); font-family: var(--font-sans); }
+.mat-mdc-option {
+  --mat-option-label-text-size: var(--text-sm);
+  --mat-option-selected-state-label-text-color: var(--color-primary);
+  --mat-option-selected-state-layer-color: var(--tp-primary-soft);
+  --mat-option-hover-state-layer-color: var(--color-muted);
+  font-family: var(--font-sans);
+}
+
+/* --- menu --------------------------------------------------------------- */
+.mat-mdc-menu-panel {
+  --mat-menu-item-label-text-font: var(--font-sans);
+  --mat-menu-item-label-text-size: var(--text-sm);
+  --mat-menu-item-label-text-color: var(--color-foreground);
+  --mat-menu-item-hover-state-layer-color: var(--color-muted);
+  --mat-menu-item-focus-state-layer-color: var(--color-muted);
+  min-width: 180px;
+}
+.mat-mdc-menu-content { padding: var(--space-xs) !important; }
+.mat-mdc-menu-item { border-radius: var(--tp-radius-sm); min-height: 40px; }
+.mat-mdc-menu-item .mat-icon,
+.mat-mdc-menu-item .tp-icon { color: var(--color-muted-foreground); }
+
+/* --- checkbox / radio --------------------------------------------------
+   Prefer .tp-check / .tp-radio for new markup. These keep the Material
+   instances that are bound to mat-selection-list / mat-table on-brand. */
+.mat-mdc-checkbox {
+  --mdc-checkbox-selected-icon-color: var(--color-primary);
+  --mdc-checkbox-selected-hover-icon-color: var(--color-primary-hover);
+  --mdc-checkbox-selected-pressed-icon-color: var(--color-primary-hover);
+  --mdc-checkbox-selected-focus-icon-color: var(--color-primary);
+  --mdc-checkbox-unselected-icon-color: var(--color-border-strong);
+  --mdc-checkbox-unselected-hover-icon-color: var(--color-primary);
+  --mdc-checkbox-state-layer-size: 36px;
+  --mat-checkbox-label-text-font: var(--font-sans);
+  --mat-checkbox-label-text-size: var(--text-sm);
+}
+.mat-mdc-radio-button {
+  --mdc-radio-selected-icon-color: var(--color-primary);
+  --mdc-radio-selected-hover-icon-color: var(--color-primary-hover);
+  --mdc-radio-unselected-icon-color: var(--color-border-strong);
+  --mdc-radio-state-layer-size: 36px;
+  --mat-radio-label-text-font: var(--font-sans);
+  --mat-radio-label-text-size: var(--text-sm);
+}
+
+/* --- tooltip -----------------------------------------------------------
+   Matched to .tp-tip so the two never look like different products.      */
+.mat-mdc-tooltip {
+  --mdc-plain-tooltip-container-color: var(--tp-neutral-900);
+  --mdc-plain-tooltip-supporting-text-color: #fff;
+  --mdc-plain-tooltip-supporting-text-font: var(--font-sans);
+  --mdc-plain-tooltip-supporting-text-size: var(--text-xs);
+  --mdc-plain-tooltip-container-shape: var(--tp-radius-sm);
+}
+
+/* --- datepicker --------------------------------------------------------- */
+.mat-datepicker-content {
+  --mat-datepicker-calendar-date-selected-state-background-color: var(--color-primary);
+  --mat-datepicker-calendar-date-selected-state-text-color: var(--color-on-primary);
+  --mat-datepicker-calendar-date-hover-state-background-color: var(--color-muted);
+  --mat-datepicker-calendar-date-in-range-state-background-color: var(--tp-primary-soft);
+  --mat-datepicker-calendar-date-today-outline-color: var(--color-accent);
+  --mat-datepicker-calendar-body-label-text-color: var(--color-muted-foreground);
+  --mat-datepicker-calendar-period-button-text-color: var(--color-foreground);
+  --mat-datepicker-calendar-text-font: var(--font-sans);
+}
+
+/* The toggle is a SIBLING of the input, so inside a column-flex .tp-field it
+   would stack below the control. Pin it inside the input box instead.
+   :has() handles it automatically; .tp-field--date is the explicit opt-in. */
+.tp-field--date,
+.tp-field:has(> .mat-datepicker-toggle) { position: relative; }
+
+.tp-field--date > .tp-input,
+.tp-field:has(> .mat-datepicker-toggle) > .tp-input { padding-inline-end: 40px; }
+
+.tp-field--date > .mat-datepicker-toggle,
+.tp-field:has(> .mat-datepicker-toggle) > .mat-datepicker-toggle {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: var(--color-muted-foreground);
+}
+.tp-field .mat-datepicker-toggle .mat-mdc-icon-button {
+  --mdc-icon-button-state-layer-size: 36px;
+  --mat-icon-button-state-layer-size: 36px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  line-height: 36px;
+  border-radius: var(--tp-radius-sm);
+}
+.tp-field .mat-datepicker-toggle .mat-mdc-button-touch-target { width: 36px; height: 36px; }
+.tp-field .mat-datepicker-toggle svg { width: 18px; height: 18px; fill: currentColor; }
+.tp-field .mat-datepicker-toggle .mat-mdc-icon-button:hover { background: var(--color-muted); color: var(--color-primary); }
+.tp-field .tp-input:focus ~ .mat-datepicker-toggle { color: var(--color-primary); }
+
+/* --- sidenav (still Material in nav-bar) -------------------------------- */
+.mat-drawer-container { background: transparent; }
+.mat-drawer {
+  width: min(300px, 85vw);
+  border-inline-end: 1px solid var(--color-border) !important;
+  box-shadow: var(--shadow-lg);
+}
+.mat-drawer-backdrop.mat-drawer-shown { background: var(--tp-scrim); }

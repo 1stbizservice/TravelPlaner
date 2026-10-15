@@ -1,0 +1,188 @@
+// tp-calendar — month grid for one date or a range.
+// Glass comes from .tp-glass (+ --chrome --cool); only tokens are tuned here.
+// Measurements follow Tour editor layouts.dc.html (date picker in 4a).
+
+.tp-calendar {
+  --tp-glass-alpha: .66;
+  --tp-glass-rim: var(--tp-glass-rim-card);
+  --tp-glass-shadow: var(--tp-glass-shadow-lg);
+  --tp-glass-inner: var(--tp-glass-inner-card);
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 336px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: var(--space-md) 14px 12px;
+  border-radius: var(--tp-radius-xl);
+  font-family: var(--font-sans);
+  color: var(--tp-neutral-900);
+
+  // beat .tp-glass's default radius regardless of stylesheet order
+  &.tp-glass { border-radius: var(--tp-radius-xl); }
+
+  &--flat {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  // Start / End summary (range mode)
+  &__ends {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--tp-radius-md);
+    background: var(--tp-primary-soft);
+  }
+
+  &__end {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    padding: 5px 0;
+    border-radius: var(--tp-radius-sm);
+    transition: background var(--duration-base) var(--ease-standard), box-shadow var(--duration-base) var(--ease-standard);
+
+    &[aria-current="step"] {
+      background: var(--tp-glass-control-hover);
+      box-shadow: var(--tp-glass-inner-card), var(--shadow-sm);
+    }
+  }
+
+  &__end-label { font-size: var(--text-2xs); color: var(--tp-neutral-600); }
+
+  &__end-value {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  // "September 2026"   ‹  ›
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 4px;
+
+    .tp-icon-btn:hover:not(:disabled) { background: var(--tp-glass-control-hover); }
+  }
+
+  &__title {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.01em;
+
+    // vi: "tháng 9 2026" → "Tháng 9 2026"
+    &::first-letter { text-transform: uppercase; }
+  }
+
+  // grid: 7 × 44px columns, 40px round days, 2px between weeks
+  &__grid {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0 2px;
+    margin-top: -4px;
+  }
+
+  &__weekday {
+    padding: 0 0 4px;
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--tp-neutral-600);
+  }
+
+  &__cell {
+    padding: 0;
+    text-align: center;
+
+    // the band runs behind the circles; ends get half a cell
+    &.is-in-range { background: var(--tp-primary-soft-hover); }
+    &.is-range-start { background: linear-gradient(90deg, transparent 50%, var(--tp-primary-soft-hover) 50%); }
+    &.is-range-end { background: linear-gradient(90deg, var(--tp-primary-soft-hover) 50%, transparent 50%); }
+  }
+
+  &__day {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--tp-control-h);
+    height: var(--tp-control-h);
+    padding: 0;
+    border: 0;
+    border-radius: var(--tp-radius-pill);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--text-base);
+    font-variant-numeric: tabular-nums;
+    vertical-align: middle;
+    cursor: pointer;
+    transition:
+      background var(--duration-fast) var(--ease-standard),
+      box-shadow var(--duration-fast) var(--ease-standard),
+      transform var(--duration-fast) var(--ease-standard);
+
+    &:hover:not(:disabled) { box-shadow: inset 0 0 0 1.5px var(--color-secondary); }
+    &:active:not(:disabled) { transform: scale(.92); }
+    &:focus-visible { outline: var(--tp-focus-outline); outline-offset: var(--tp-focus-offset); }
+    &:disabled { color: var(--tp-neutral-300); cursor: not-allowed; }
+
+    &--outside { color: var(--tp-neutral-400); }
+    &[aria-current="date"] { color: var(--color-primary); font-weight: var(--weight-semibold); }
+  }
+
+  // picked ends: filled circle with the blue glow
+  &__cell[aria-selected="true"]:not(.is-in-range) > &__day {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: var(--weight-semibold);
+    box-shadow: var(--shadow-glow-primary);
+  }
+
+  // hint left, Cancel + Done right, under a glass hairline
+  &__foot {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: var(--space-xs) 4px 0;
+    border-top: 1px solid var(--tp-glass-divider);
+
+    .tp-btn--ghost { font-weight: var(--weight-medium); }
+    .tp-btn--ghost:hover:not(:disabled) { background: var(--tp-glass-control-hover); }
+    .tp-btn--secondary {
+      border-color: var(--tp-glass-rim-card);
+      background: var(--tp-glass-control-hover);
+      box-shadow: var(--tp-glass-inner-card), var(--shadow-md);
+    }
+  }
+
+  &__hint {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--text-sm);
+    color: var(--tp-neutral-700);
+  }
+
+  &--flat &__foot { border-top-color: var(--color-border); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-calendar__day:active:not(:disabled) { transform: none; }
+}
+
+@media (forced-colors: active) {
+  .tp-calendar__cell[aria-selected="true"] > .tp-calendar__day { outline: 2px solid Highlight; }
+}

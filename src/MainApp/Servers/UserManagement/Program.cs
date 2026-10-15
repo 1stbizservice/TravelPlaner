@@ -22,16 +22,29 @@ using Tp.TripManagement.Data;
 using Tp.UserManagement.Services.Handler;
 using Tp.UserManagement.Data;
 using Tp.Cqrs.Common.Behaviors;
+using TP.EF.OrderExtension.Types;
+using Tp.Contracts.Group;
+using Tp.GroupManagement.Service;
+using Tp.TripManagement.Services;
+using Tp.TripManagement.Middlewares;
+using MediatR;
+using Tp.TripManagement.Cqrs.Behaviors;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 
+string? connString = builder.Configuration.GetConnectionString("Npgsql");
 builder.Services.AddIdentityConfigs(builder.Configuration);
-builder.Services.AddNpgsql<UserDbContext>(builder.Configuration.GetConnectionString("Npgsql"));
-builder.Services.AddNpgsql<GroupDbContext>(builder.Configuration.GetConnectionString("Npgsql"));
-builder.Services.AddNpgsql<TripDbContext>(builder.Configuration.GetConnectionString("Npgsql"));
+builder.Services.AddNpgsql<UserDbContext>(connString);
+builder.Services.AddNpgsql<GroupDbContext>(connString);
+builder.Services.AddNpgsql<TripDbContext>(connString);
+
+builder.Services.AddScoped<IGroupQueryProvider>((_)=> new SqlViewGroupQueryProvider(connString, "appgroup", "View_AppGroupMembers"));
+builder.Services.AddScoped<IGroupScopeContext, GroupScopeContext>();
+builder.Services.AddScoped<IRequestGroupContext, RequestGroupContext>();
+
 
 builder.Services.AddAuthenSchemeWithJwt<CookieTokenProvider>(cfg => cfg.UseSoft(true).UseStrict<ActiveUserHandler>());
 
@@ -57,7 +70,8 @@ builder.Services.AddCors(options =>
               .AllowCredentials());
 
 });
-builder.Services.AddCqrsCommonBehaviors();
+builder.Services.AddCqrsCommonBehaviors(typeof(UserController).Assembly)
+    .AddTransient(typeof(IPipelineBehavior<,>), typeof(GroupAuthorBehavior<,>));
 
 builder.Services.TpAddGlobalExceptionHandlers();
 
@@ -68,6 +82,7 @@ builder.Services.AddControllers().ConfigureApiBehaviorOptions(options =>
 {
     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
+builder.Services.AddRouting();
 builder.Services.AddOpenApi(options =>
 {
     options.AddSchemaTransformer((schema, context,ct) =>
@@ -102,6 +117,8 @@ if (app.Environment.IsDevelopment())
     groupDb.Database.Migrate();
     var tripDb = scope.ServiceProvider.GetRequiredService<TripDbContext>();
     tripDb.Database.Migrate();
+    // var groupProvider = scope.ServiceProvider.GetRequiredService<GroupViewProvider>();
+    // await groupProvider.CreateOrReplaceView();
     app.MapOpenApi();
 
     // app.Use(async (context, next) =>
@@ -119,10 +136,12 @@ if (app.Environment.IsDevelopment())
 await SeedData.SeedIdentity(app.Services, app.Configuration);
 app.UseExceptionHandler();
 app.UseCors(Policies.CORS_CLIENT_DEV);
+app.UseRouting();
+app.UseAuthentication();
+app.UseMiddleware<GroupScopedMiddleware>();
+app.UseAuthorization();
 app.MapControllers();
 app.UseHttpsRedirection();
-app.UseAuthentication();
-app.UseAuthorization();
 app.Run();
 
 

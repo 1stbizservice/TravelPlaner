@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Dapper" Version="2.1.79" />
     <PackageReference Include="FluentValidation" Version="12.1.1" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.1.1" />
     <PackageReference Include="MailKit" Version="4.17.0" />
@@ -30,6 +31,8 @@
     <ProjectReference Include="..\Shared\Tp.AuthenScheme\Tp.AuthenScheme.csproj" />
     <ProjectReference Include="..\Shared\Tp.EF.AuditingConfig\Tp.EF.AuditingConfig.csproj" />
     <ProjectReference Include="..\Shared\Tp.EF.DatetimeConfig\Tp.EF.DatetimeConfig.csproj" />
+    <ProjectReference Include="..\Shared\Tp.EF.OrderExtension\Tp.EF.OrderExtension.csproj" />
+
     <ProjectReference Include="..\Shared\Tp.Cqrs.Common\Tp.Cqrs.Common.csproj" />
 
   </ItemGroup>

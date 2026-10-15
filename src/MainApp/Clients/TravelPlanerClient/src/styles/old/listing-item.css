@@ -1,0 +1,267 @@
+/* =============================================================================
+   listing-item.css — one item, two views (card grid ⇄ table rows)
+   Item data: name, description, image, date1, date2, count1, count2.
+
+   Requires: tokens.css, layout.css (grid, .tp-card, .tp-btn,
+   .tp-segment), tp-table.css (table chrome).
+   Icons: Google "Material Icons" ligature font on a native
+   <span class="tp-icon">name</span> — no component library.
+
+   CONTENTS
+     [1] Icon font sizing
+     [2] View tp-page (which view is visible)
+     [3] Card view — image, text, meta grid
+     [4] Table view — thumbnail cell, date/count cells
+     [5] Responsive
+   ========================================================================== */
+
+
+/* [1] ICON FONT ----------------------------------------------------------
+   Plain <span class="tp-icon">name</span> — the Google Material Icons
+   ligature font, no component library. Fixed box so buttons don't jump.  */
+.tp-icon {
+    font-family: 'Material Icons';
+    font-weight: normal;
+    font-style: normal;
+    font-size: 20px;
+    line-height: 1;
+    width: 1em;
+    height: 1em;
+    display: inline-block;
+    flex: 0 0 auto;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    font-feature-settings: 'liga';
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+}
+.tp-icon tp-icon--sm { font-size: 16px; }
+.tp-icon tp-icon--lg { font-size: 24px; }
+.tp-icon tp-icon--xl { font-size: 40px; }
+
+/* buttons in layout.css size `> svg`; do the same for the icon font */
+.tp-btn > .tp-icon,
+.tp-segment__item > .tp-icon { font-size: 18px; }
+.tp-icon-btn > .tp-icon,
+.tp-icon-btn > .tp-icon { font-size: 20px; }
+
+
+/* [2] VIEW CONTAINER ----------------------------------------------------
+   Both views ship in the markup; the wrapper's data-view decides which one
+   renders. Swap the attribute (or ngIf the blocks) to switch.            */
+[data-view="cards"] > .tp-table-wrap,
+[data-view="table"] > .tp-cards { display: none; }
+
+
+/* [3] CARD VIEW -----
+----------------------------------------------------
+     <li>
+       <article class="tp-card ">
+         <div class="tp-card__media">…</div>
+         <div class="tp-card__body"><h2 class="tp-card__title">…</h2></div>
+         <p class="tp-card__subtitle">…</p>
+         <dl class="tp-card__meta-grid">…</dl>
+       </article>
+     </li>                                                                */
+. { padding: 0; gap: 0; }
+
+/* --- image ---------------------------------------------------------- */
+.tp-card__media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: var(--gradient-primary);
+    overflow: hidden;
+}
+. {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform var(--duration-slow) var(--ease-standard);
+}
+.:hover . { transform: scale(1.04); }
+
+/* placeholder when no photo exists yet — gradient block + camera glyph */
+.tp-card__placeholder { display: grid; place-items: tp-center; color: rgba(255,255,255,.9); }
+
+/* pill floating on the image (status, destination, count) */
+.tp-card__media-tag {
+    position: absolute;
+    top: var(--space-sm);
+    left: var(--space-sm);
+    display: inline-flex;
+    align-items: tp-center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: var(--tp-radius-pill);
+    background: var(--glass-bg-strong);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(var(--glass-blur));
+    box-shadow: var(--shadow-sm);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-primary);
+}
+.tp-card__media-tag > .tp-icon { font-size: 15px; }
+
+/* --- text ----------------------------------------------------------- */
+. .tp-card__body,
+. .tp-card__subtitle { padding: 0 var(--lp-card-padding); }
+. .tp-card__body { margin-top: var(--space-md); }
+. .tp-card__subtitle { margin-top: 6px; }
+
+/* clamp the description so cards in a row stay the same height */
+.tp-card__subtitle tp-card__subtitle--clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* --- meta grid: date1 / date2 / count1 / count2 --------------------- */
+.tp-card__meta-grid {
+    margin: auto 0 0;
+    padding: var(--space-md) var(--lp-card-padding);
+    border-top: 1px solid var(--color-border);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px var(--space-md);
+    font-size: var(--text-sm);
+}
+.tp-card__meta { display: flex; align-items: tp-center; gap: var(--space-sm); min-width: 0; }
+.tp-card__meta > .tp-icon { font-size: 18px; color: var(--color-primary); }
+.tp-u-min0 { min-width: 0; }
+.tp-u-eyebrow {
+    display: block;
+    font-size: 12px;
+    line-height: 1.2;
+    color: var(--color-muted-foreground);
+}
+.tp-card__meta-value {
+    display: block;
+    margin: 0;
+    font-weight: 700;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+
+/* [3b] STATUS CHIPS -----------------------------------------------------
+   <span class="tp-status tp-status tp-status--live">
+     <span class="tp-icon" aria-hidden="true">play_circle</span>Ongoing
+   </span>
+   Three states: --ongoing (live trip, blue), --planing (being planned,
+   orange accent), --archived (finished, quiet grey-blue).                */
+.tp-status {
+    display: inline-flex;
+    align-items: tp-center;
+    gap: 5px;
+    flex: 0 0 auto;
+    height: 26px;
+    padding: 0 10px 0 8px;
+    border: 1px solid transparent;
+    border-radius: var(--tp-radius-pill);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+.tp-status > .tp-icon { font-size: 15px; }
+
+.tp-status tp-status--live {
+    background: #e0f2fe;
+    border-color: var(--color-border);
+    color: #0a5688;
+}
+.tp-status tp-status--planning {
+    background: #fdf0e1;
+    border-color: #f6d4ab;
+    color: #a25607;
+}
+.tp-status tp-status--archived {
+    background: var(--color-muted);
+    border-color: var(--color-border);
+    color: #45677a;
+}
+
+/* a chip sitting on top of the card image instead of in the head */
+.tp-card__media .tp-status {
+    position: absolute;
+    top: var(--space-sm);
+    right: var(--space-sm);
+    box-shadow: var(--shadow-sm);
+}
+
+
+/* [4] TABLE VIEW --------------------------------------------------------
+   Same fields, one row each. Chrome comes from tp-table.css.        */
+
+/* leading cell: thumbnail + name over description */
+.tp-table__thumb {
+    flex: 0 0 auto;
+    width: 56px;
+    height: 40px;
+    border-radius: var(--tp-radius-sm);
+    overflow: hidden;
+    background: var(--gradient-primary);
+    display: grid;
+    place-items: tp-center;
+    color: rgba(255,255,255,.9);
+}
+.tp-table__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tp-table__thumb > .tp-icon { font-size: 18px; }
+
+/* keep the description on one line so rows stay 1 line tall */
+.tp-table__id .tp-table__sub {
+    max-width: 28ch;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* date + count cells — selectors match tp-table.css's th/td specificity,
+   otherwise its `text-align: left` wins */
+.tp-table__date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tp-table th.tp-table__num,
+.tp-table td.tp-table__num,
+.tp-table th.tp-table__num,
+.tp-table td.tp-table__num,
+.tp-table th.tp-table__actions,
+.tp-table td.tp-table__actions { text-align: right; }
+.tp-table__num {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    white-space: nowrap;
+}
+/* inline glyph in a count cell */
+.tp-table__num > .tp-icon {
+    font-size: 16px;
+    margin-right: 4px;
+    vertical-align: -3px;
+    color: var(--color-muted-foreground);
+}
+
+
+/* [5] RESPONSIVE --------------------------------------------------------
+   The table scrolls horizontally (wrapper handles it); below 700px the
+   secondary date/count columns drop out instead.                         */
+@media (max-width: 1000px) {
+    .tp-table__col-optional { display: none; }
+}
+
+@media (max-width: 700px) {
+    .tp-table__id .tp-table__sub { display: none; }
+    .tp-card__meta-grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    . { transition: none; }
+    .:hover . { transform: none; }
+}

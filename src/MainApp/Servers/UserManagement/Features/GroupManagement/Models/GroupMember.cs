@@ -1,17 +1,21 @@
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Tp.Contracts.Group;
+using Tp.GroupManagement.Entity;
 using Tp.UserManagement.Models.App;
 
 
 namespace Tp.GroupManagement.Models.Group;
 public class AppGroupMember
 {
-    public int Id {get;set;}
+    public Guid Id {get;set;}
     public int? UserId {get;set;}
+    public string Name {get;set;} = string.Empty;
     public string InvitedEmail {get;set;} = string.Empty;
     public bool IsConfirmed {get => this.UserId is not null;}
-    public AppRoles GroupRole {get;set;}
-    public ICollection<AppGroup> Groups {get;set;} = [];
+    public AppMemberRole GroupRole {get;set;}
+    public AppGroup Group {get;set;}
+    public Guid GroupId {get;set;}
 
 }

@@ -1,8 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Tp.Contracts.Group;
+using Tp.GroupManagement.Entity;
 namespace Tp.TripManagement.Models;
-public class Room
+public class Room: IGroupScopedEntity
 {
+    public Guid GroupId {get; private set;}
+
     public Guid Id { get; private set; } = Guid.CreateVersion7();
     public Guid TripId { get; private set; }
     public string Name { get; private set; } = null!;
@@ -10,8 +14,11 @@ public class Room
 
     public Trip Trip { get; private set; } = null!;
 
-    private readonly List<MemberRoomTrip> _allocations = [];
-    public IReadOnlyCollection<MemberRoomTrip> Allocations => _allocations;
+    private readonly List<MemberRoom> _members = [];
+    public IReadOnlyCollection<MemberRoom> Members => _members;
+
+    public int MemberCount => _members.Count;
+
 }
 public class RoomConfiguration : IEntityTypeConfiguration<Room>
 {
@@ -20,15 +27,14 @@ public class RoomConfiguration : IEntityTypeConfiguration<Room>
         b.ToTable("Rooms", TripModel.SCHEMA_NAME);
         b.HasKey(x => x.Id);
 
-        b.HasAlternateKey(x => new { x.Id, x.TripId });
+        b.HasAlternateKey(x => new { x.GroupId,  x.Id });
+        b.Property(x=>x.GroupId).ValueGeneratedNever();
+
 
         b.Property(x => x.Name).IsRequired().HasMaxLength(100);
         b.Property(x => x.Capacity).HasDefaultValue(2);
 
-        b.HasOne(x => x.Trip)
-            .WithMany(t => t.Rooms)
-            .HasForeignKey(x => x.TripId)
-            .OnDelete(DeleteBehavior.Cascade);
+
 
         b.HasIndex(x => new { x.TripId, x.Name }).IsUnique();
 
