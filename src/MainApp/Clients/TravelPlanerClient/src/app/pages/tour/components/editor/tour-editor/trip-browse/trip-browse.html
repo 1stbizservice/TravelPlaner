@@ -1,223 +1,109 @@
-<app-listing-page *transloco="let t, prefix: 'trip.browse'"
-                  [title]="t('page-title')"
-                  [subtitle]="t('page-subtitle')"
-                  [name]="t('page-title')"
-                  [totalItems]="tripStore.TotalRecords()"
-                  [currentPage]="tripStore.PageNumber()"
-                  [pageSize]="tripStore.PageSize()"
-                  i18nPrefix="trip.browse"
-                  (toPage)="tripStore.toPage($event)"
-                  (setPageSize)="tripStore.setPageSize($event)"
-                  (filterSortChange)="setCriteria($event)"
-                  [filters]="tripFilters"
-                  [sorts]="tripSorts"
-                  [paginatorOnFilter]="true"
-                  (addItem)="newTrip()"
+<ng-container *transloco="let t; prefix: 'tour.detail'" xmlns="http://www.w3.org/1999/html">
+    <ng-template #layoutToggle>
+        <div class="tp-segment" role="group" [attr.aria-label]="t('trips.layout.label')">
+            <button type="button" class="tp-segment__item"
+                    [attr.aria-pressed]="layout()==='top'"
+                    [attr.aria-label]="t('trips.layout.top')" [title]="t('trips.layout.top')"
+                    (click)="setLayout('top')">
+                <span class="tp-icon tp-icon--sm" aria-hidden="true">border_top</span>
+            </button>
+            <button type="button" class="tp-segment__item"
+                    [attr.aria-pressed]="layout()==='side'"
+                    [attr.aria-label]="t('trips.layout.side')" [title]="t('trips.layout.side')"
+                    (click)="setLayout('side')">
+                <span class="tp-icon tp-icon--sm" aria-hidden="true">border_left</span>
+            </button>
+            <button type="button" class="tp-segment__item"
+                    [attr.aria-pressed]="layout()==='collapse'"
+                    [attr.aria-label]="t('trips.layout.collapse')" [title]="t('trips.layout.collapse')"
+                    (click)="setLayout('collapse')">
+                <span class="tp-icon tp-icon--sm" aria-hidden="true">close_fullscreen</span>
+            </button>
+        </div>
+    </ng-template>
 
+    @let isTop = layout() === 'top';
+    @let isSide = layout() === 'side';
+    <aside class="tp-trips-browse tp-glass"
+           [class.tp-trips-browse--top]="isTop"
+           [attr.aria-label]="t('trips.title')">
+        <div class="tp-trips-browse__head tp-scroller__track" tpEdgeFade>
+            <div class="tp-trips-browse__titlebar">
+                <h2 class="tp-trips-browse__title">
+                    {{ t('trips.title') }} <span class="tp-u-muted">({{ trips().length }})</span>
+                </h2>
+                <span class="tp-spacer"></span>
 
->
-    <div>
-        <section class="tp-section">
-            <div class="tp-scroller">
-                <div class="tp-fade tp-fade--left" [style.--tp-fade-opacity]="stripFade.left" aria-hidden="true"></div>
-                <div class="tp-fade tp-fade--right" [style.--tp-fade-opacity]="stripFade.right" aria-hidden="true"></div>
-                <div #stripTrack class="tp-scroller__track" (scroll)="measureFades()">
-                    @for (trip of tripStore.entities(); track trip.id) {
-                        <article tpCard selectable="true" [selected]="trip.id === tripStore.selectedEntityId()"
-                                 (click)="tripStore.setSelectedEntityId(trip.id)"
-                                 class="tp-trip-card"
-                        >
-                            <div card-body>
-                                <div  card-title>
-                                    <span class="tp-icon tp-icon--md tp-trip-card__icon" aria-hidden="true">location_on</span>
-                                    <span class="tp-trip-card__location" >{{ trip.location }}</span>
-                                </div>
-
-                                <div class="tp-trip-card__dates"  >{{trip.dateFrom | localDate }} – {{trip.dateTo | localDate }}</div>
-                            </div>
-                            <div card-footer class="tp-card__split">
-                                <div class="tp-card__split-start">
-                                <span class="tp-trip-card__meta">
-                                    <span>{{ `${trip.allocs.memberCount} ${t('members')}` }}</span>
-                                    <span>{{ `${trip.allocs.roomCount} ${t('rooms')}` }} </span>
-                                </span>
-                                </div>
-                                <div class="tp-card__split-end--row" >
-                                    <button type="button" class="tp-icon-btn tp-icon-btn--sm" [attr.aria-label]="'Edit ' + trip.location" [title]="'Edit ' + trip.location" (click)="openTripForm(trip.id); $event.stopPropagation() ">
-                                        <span class="tp-icon tp-icon--sm" aria-hidden="true">edit</span>
-                                    </button>
-                                    <button type="button" class="tp-icon-btn tp-icon-btn--sm tp-icon-btn--danger" [attr.aria-label]="'Delete ' + trip.location" [title]="'Delete ' + trip.location" (click)="tripStore.removeTrip(trip.id); $event.stopPropagation()">
-                                        <span class="tp-icon tp-icon--sm" aria-hidden="true">delete</span>
-                                    </button>
-                                </div>
-                            </div>
-                        </article>
-
-                    }
-                    @if(tripStore.entities().length === 0) {
-                        <p class="tp-empty tp-empty--inline">{{t('pageNoItems')}}</p>
-                    }
-                </div>
-            </div>
-        </section>
-        <section class="tp-panel">
-            @if (tripStore.selectedEntity() !== null) {
-                <div class="tp-panel__head" >
-                    @let selectedTrip = tripStore.selectedEntity()!;
-                    <div class="tp-panel__heading">
-                        <h2 class="tp-panel__title">{{ selectedTrip.location }}</h2>
-                        <p class="tp-panel__subtitle">
-                            {{ t('tripSummary', {
-                            dateFrom:selectedTrip.dateFrom | localDate,
-                            dateTo: selectedTrip.dateFrom | localDate,
-                            rooms: roomStore.entities().length,
-                            allocMembers:  selectedTrip.allocs.memberCount,
-                            groupMembers: groupMembers()
-                        })
-                            }}
-                        </p>
-                    </div>
-                    <div class="tp-segment" role="group" aria-label="Room view">
-                        <button type="button" class="tp-segment__item" [attr.aria-pressed]="view === 'cards'" (click)="view = 'cards'">
-                            <span class="tp-icon tp-icon--md" aria-hidden="true">grid_view</span>
-                        </button>
-                        <button type="button" class="tp-segment__item" [attr.aria-pressed]="view === 'table'" (click)="view = 'table'">
-                            <span class="tp-icon tp-icon--md" aria-hidden="true">table_rows</span>
-                        </button>
-                    </div>
-                    <div class="tp-add-room">
-                        <label class="tp-add-room__label">
-                            {{ t('add') }}
-                            <input class="tp-input tp-input--sm tp-add-room__input" #roomToAdd type="number" min="1" max="30" value="1" placeholder="1-30"
-                                   title="A number adds that many rooms; commas add named rooms"
-                            />
-                        </label>
-                        <button type="button" class="tp-btn tp-btn--sm tp-btn--primary" (click)="roomStore.addRoom(+roomToAdd.value, t('rooms'))">
-                            <span class="tp-icon tp-icon--sm" aria-hidden="true">add</span>
-                            {{ t('rooms') }}
-                        </button>
-                    </div>
-                </div>
-                @let unassigned = roomStore.UnassignedMembers().members;
-                @if (unassigned.length !== 0) {
-                    <div class="tp-panel__strip" >
-                        <span class="tp-u-eyebrow"> {{ `${t('notInARoom')}(${unassigned.length})`}}</span>
-                        <div class="tp-unassigned" #unassignedChips>
-                            @for (member of unassigned; track member.id) {
-                                <button type="button" class="tp-chip tp-chip--dashed" (click)="openRoomPicker(member.id, member.name)">
-                                    <span class="tp-icon tp-icon--xs" aria-hidden="true">person_add</span>
-                                    {{ member.name }}
-                                </button>
-                            }
-                            @if (unassignedOverflows) {
-                                <span class="tp-icon tp-icon--md" aria-hidden="true">more_horiz</span>
-
-                            }
-
-                        </div>
-
-
-
-                    </div>
+                @if (isSide) {
+                    <ng-container *ngTemplateOutlet="layoutToggle"/>
                 }
-                @if (view === 'cards') {
-                    <div class="tp-rooms">
-                        @for (room of roomStore.AssignedMembers(); track room.roomId) {
-                            <div class="tp-room">
-                                <div class="tp-room__head">
-                                    <app-editable-label
-                                            [item]="{id: room.roomId, name: room.name}" [saving]="roomStore.Saving()"
-                                            (rename)="roomStore.renameRoom($event.id, $event.name)"
-                                    ></app-editable-label>
-                                    <button type="button" class="tp-icon-btn tp-icon-btn--xs tp-icon-btn--danger"
-                                            [attr.aria-label]="'Delete ' + room.name" [title]="'Delete ' + room.name" (click)="roomStore.removeRoom(room.roomId)">
-                                        <span class="tp-icon tp-icon--sm" aria-hidden="true">delete</span>
-                                    </button>
-                                </div>
-                                <div class="tp-room__members">
-                                    @for (member of room.members ; track  member.id) {
-                                        <div class="tp-room__member">
-                                            <span class="">{{ member.name }}</span>
-                                            <button type="button" class="tp-icon-btn tp-icon-btn--micro"
-                                                    [attr.aria-label]="'Remove ' + member.name + ' from ' + room.name"
-                                                    [title]="'Remove ' + member.name + ' from ' + room.name"
-                                                    (click)="roomStore.removeRoomMember(room.roomId, member.id)">
-                                                <span class="tp-icon tp-icon--xs" aria-hidden="true">close</span>
-                                            </button>
-                                        </div>
-                                    }
-                                </div>
-                                <button type="button" class="tp-btn tp-btn--ghost tp-btn--sm" (click)="openAddMembers(room.roomId, $event)">
-                                    <span class="tp-icon tp-icon--sm" aria-hidden="true">person_add</span>
-                                    Add members
-                                </button>
-                            </div>
+            </div>
+
+            <div class="tp-input-wrap tp-trips-browse__search">
+                <span class="tp-input-wrap__lead tp-icon tp-icon--sm" aria-hidden="true">search</span>
+                <input type="search" class="tp-input tp-input--sm"
+                     #locationInput
+                       [placeholder]="t('trips.filter.placeholder')"
+                       [attr.aria-label]="t('trips.filter.label')"
+                       [value]="filterLocation()"
+                       (input)="setFilter(locationInput.value)">
+            </div>
+            <div class="tp-segment tp-trips-browse__sort" role="group" [attr.aria-label]="t('trips.sort.label')">
+                @for (name of Object.keys(sortOptions); track name) {
+                    <button type="button" class="tp-segment__item"
+                            [attr.aria-pressed]="name === selectedSort()"
+                            (click)="toggleSort(name)">{{t('trips.sort.' + name)}}
+                        @if (name === selectedSort()) {
+                        <span class="tp-icon tp-icon--xs" aria-hidden="true">{{sortValue() === sortOptions[name].up ? 'arrow_downward' : 'arrow_upward'}}</span>
+                    } @else {
+                        <span class="tp-icon tp-icon--xs" aria-hidden="true">swap_vert</span>
+                    }
+                    </button>
+                }
+            </div>
+            <span class="tp-spacer"></span>
+            @if (isTop) {
+                <ng-container *ngTemplateOutlet="layoutToggle"/>
+            }
+        </div>
+        <ul class="tp-trips-browse__list tp-scroller__track" tpEdgeFade role="list">
+            @for (trip of trips(); track trip.id) {
+                @let selected = trip.id === selectedTripId();
+                @let unassigned = groupTotal() - trip.allocs.memberCount;
+                <article  class="tp-trip-item"
+                    [tpFocusOnSelectedDirective]="selected"
+                    (click)="setSelected(trip.id)">
+                    <div class="tp-trip-item__main"
+                            [attr.aria-current]="selected ? 'true' : null" >
+                        <span class="tp-trip-item__name tp-u-truncate">{{ trip.location || t('trips.untitled') }}</span>
+                        <span class="tp-trip-item__dates">
+                            <span class="tp-icon tp-icon--xs tp-icon--primary" aria-hidden="true">date_range</span>
+                            {{ trip.dateFrom | localDate }} – {{ trip.dateTo | localDate }}
+                        </span>
+                    </div>
+                    <div class="tp-trip-item__foot">
+                        <span class="tp-badge tp-badge--primary tp-badge--sm">
+                          <span class="tp-icon tp-icon--2xs" aria-hidden="true">hotel</span>{{ t('trips.rooms', { count: trip.allocs.roomCount }) }}
+                        </span>
+
+
+                        @if (unassigned> 0) {
+                            <span class="tp-badge tp-badge--accent tp-badge--sm ">{{ t('trips.unassigned', { count: unassigned }) }}</span>
+                        } @else {
+                            <span class="tp-badge tp-badge--neutral tp-badge--sm">
+                                <span class="tp-icon tp-icon--2xs" aria-hidden="true">check</span>
+                                {{ t('trips.allAssigned') }}
+                            </span>
                         }
                     </div>
-                } @else {
-                    <div class="tp-table-wrap tp-table-wrap--flush" >
-                        <table class="tp-matrix">
-                            <thead>
-                                <tr>
-                                    <th class="tp-matrix__room">{{ t('rooms') }}</th>
-                                    @for(index of maxMembersPerRoom(); track index) {
-                                        <th> {{ t('member') +  (index + 1) }}</th>
-                                    }
-                                    <th class="tp-matrix__actions"></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @for (room of roomStore.AssignedMembers(); track room.roomId) {
-                                    <tr>
-                                        <td class="tp-matrix__room">
-                                            <app-editable-label
-                                                    [item]="{id: room.roomId, name: room.name}" [saving]="roomStore.Saving()"
-                                                    (rename)="roomStore.renameRoom($event.id, $event.name)"
-                                            ></app-editable-label>
-                                        </td>
-                                        @for(index of maxMembersPerRoom(); track index) {
-                                            <td>
-
-                                                @if (room.members[index] ) {
-                                                    <span class="tp-chip">
-                                                        @let member = room.members[index];
-                                                        <span class="tp-chip__name">{{member.name}}</span>
-                                                         <button type="button" class="tp-icon-btn tp-icon-btn--micro"
-                                                                 [attr.aria-label]="'Remove ' +member.name + ' from ' + room.name"
-                                                                 [title]="'Remove ' +member.name+ ' from ' + room.name"
-                                                                 (click)="roomStore.removeRoomMember(room.roomId, member.id)">
-                                                          <span class="tp-icon tp-icon--xs" aria-hidden="true">close</span>
-                                                        </button>
-                                                     </span>
-                                                } @else {
-                                                    <button type="button" class="tp-chip tp-chip--dashed" (click)="openAddMembers(room.roomId, $event)">
-                                                        <span class="tp-icon tp-icon--sm" aria-hidden="true">add</span>
-                                                    </button>
-                                                }
-                                            </td>
-                                        }
-                                        <td class="tp-matrix__actions">
-                                            <button type="button" class="tp-icon-btn tp-icon-btn--sm tp-icon-btn--danger"
-                                                    [attr.aria-label]="'Delete ' + room.name" [title]="'Delete ' + room.name" (click)="roomStore.removeRoom(room.roomId)">
-                                                <span class="tp-icon tp-icon--sm" aria-hidden="true">delete</span>
-                                            </button>
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                }
-            } @else {
-                <div class="tp-empty">
-                    <span class="tp-icon tp-icon--xl tp-icon--secondary" aria-hidden="true">hotel</span>
-                    <p class="tp-empty__title">{{t('selectTripPlaceholder')}}</p>
-                    <p class="tp-empty__body">{{t('selectTripHint')}}</p>
-                </div>
+                </article>
+            } @empty {
+                <li class="tp-empty tp-empty--inline">
+                    <p class="tp-empty__body">{{ filterLocation() ? t('trips.noMatch') : t('trips.empty') }}</p>
+                </li>
             }
-        </section>
-    </div>
-
-</app-listing-page>
+        </ul>
 
 
+    </aside>
+</ng-container>

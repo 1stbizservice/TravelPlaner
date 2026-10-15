@@ -6,7 +6,7 @@ import {TranslocoDirective} from "@jsverse/transloco";
 import {TripStore} from "../../../clapp/trip.store";
 import {DatePipe} from "@angular/common";
 import moment, {months, weekdays} from "moment";
-import {Calendar, DateRange} from "../../../cldomain/contracts";
+import {CalendarService, DateRange} from "../../../cldomain/contracts";
 import {distinctUntilChanged, filter, map, merge, switchMap, tap, throwError} from "rxjs";
 import {isEqual, sum} from "lodash";
 import {toSignal} from "@angular/core/rxjs-interop";
@@ -58,16 +58,16 @@ export class TripForm {
   )
 
 
-  protected firstCalendar = new Calendar(this.today.getMonth(), this.today.getFullYear())
-  protected secondCalendar = new Calendar(this.today.getMonth() + 1, this.today.getFullYear())
+  protected firstCalendar = new CalendarService(this.today.getMonth(), this.today.getFullYear())
+  protected secondCalendar = new CalendarService(this.today.getMonth() + 1, this.today.getFullYear())
   protected dateRange = new DateRange();
   protected shiftMonth(prev: boolean = false) {
     if (prev) {
       this.secondCalendar = this.firstCalendar;
-      this.firstCalendar = new Calendar(this.firstCalendar.month - 1, this.firstCalendar.year);
+      this.firstCalendar = new CalendarService(this.firstCalendar.month - 1, this.firstCalendar.year);
     } else {
       this.firstCalendar = this.secondCalendar;
-      this.secondCalendar = new Calendar(this.secondCalendar.month + 1, this.secondCalendar.year);
+      this.secondCalendar = new CalendarService(this.secondCalendar.month + 1, this.secondCalendar.year);
     }
   }
 

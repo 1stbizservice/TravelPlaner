@@ -8,6 +8,7 @@ import {map} from "rxjs";
 import {GroupStore} from "../clapp/group.store";
 import {TripStore} from "../clapp/trip.store";
 import {RoomStore} from "../clapp/room.store";
+import {TourEditorStore} from "../clapp/tour.editor.store";
 
 export const GroupScopeGuard: CanMatchFn = (route, state, currentSnapshot) => {
     const groupStore = inject(GroupStore);
@@ -36,8 +37,8 @@ export const TOUR_ROUTES: Routes = [
 
             },
             {
-                path: 'trips', loadComponent: ()=> import('../components/browse/trip-browse/trip-browse').then((m)=>m.TripBrowse),
-                providers: [ TripStore, RoomStore],
+                path: 'trips', loadComponent: ()=> import('../components/editor/tour-editor/tour-editor').then((m)=>m.TourEditor),
+                providers: [ TourEditorStore],
 
 
             }

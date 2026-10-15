@@ -1,0 +1,148 @@
+<ng-container *transloco="let t; prefix: 'tour.detail'">
+    @let canEditAll = editorStore.UserAccessRight() === 'all';
+    @let canEditRooms = editorStore.UserAccessRight() === 'rooms';
+    @let statuses = getEnumKeys(TourStatus);
+    @let tourName = editorStore.Name();
+    @let tourStatus = editorStore.Status();
+    @let tourSummary = editorStore.TourSummary();
+    @let layout = tripsLayout();
+    @let tripsLength = editorStore.MergedTrips().length;
+    @let selectedTrip = editorStore.SelectedTrip();
+    @let isModified = editorStore.IsModified();
+    <div class="tp-tour-editor tp-aurora--vivid">
+        <div class="tp-tour-editor__body">
+            <header class="tp-tour-master tp-glass">
+                <div class="tp-tour-master__top">
+                    <a class="tp-tour-master__back" routerLink="..">
+                        <span class="tp-icon tp-icon--sm" aria-hidden="true">arrow_back</span>
+                        {{ t('master.back') }}
+                    </a>
+                    @if (!canEditAll) {
+                        <span class="tp-tour-master__lock">
+                            <span class="tp-icon tp-icon--sm" aria-hidden="true">lock</span>
+                            {{ t('master.locked') }}
+                        </span>
+                    }
+                </div>
+
+                <div class="tp-tour-master__main">
+                    <div class="tp-tour-master__name">
+                        @if (canEditAll) {
+                            <label class="tp-u-sr-only" for="tourName">{{ t('master.name.label') }}</label>
+                            <input id="tourName" class="tp-tour-master__name-input"
+                                   [value]="tourName" #inputTourName
+                                   [placeholder]="t('master.name.placeholder')"
+                                   [attr.aria-invalid]="!tourName.trim() ? 'true' : null"
+                                   (change)="changeTourName(inputTourName.value)">
+                        } @else {
+                            <h1 class="tp-tour-master__title">{{ tourName }}</h1>
+                        }
+                    </div>
+
+                    <div class="tp-tour-master__status">
+                        <span class="tp-tour-master__label" id="tourStatusLabel">{{ t('master.status.label') }}</span>
+                        @if (canEditAll) {
+                            <div class="tp-tour-master__segment" role="group" aria-labelledby="tourStatusLabel">
+                                @for (s of statuses; track s) {
+                                    <button type="button" class="tp-tour-master__segment-item"
+                                            [attr.aria-pressed]="tourStatus === TourStatus[s]"
+                                            (click)="changeTourStatus(TourStatus[s])">{{ t('status.' + s) }}</button>
+                                }
+                            </div>
+                        } @else {
+                            <span class="tp-tour-master__status-pill">
+                                <span class="tp-icon tp-icon--sm" aria-hidden="true">play_circle</span>
+                                {{ t('status.' + tourStatus) }}
+                            </span>
+                        }
+                    </div>
+                </div>
+
+                <div class="tp-tour-master__stats">
+                    <span class="tp-tour-master__stat">
+                        <span class="tp-icon tp-icon--sm tp-tour-master__stat-icon" aria-hidden="true">date_range</span>
+                        <strong class="tp-tour-master__stat-value">
+                            @if (tourSummary.dateFrom && tourSummary.dateTo) { {{ tourSummary.dateFrom | localDate }} – {{ tourSummary.dateTo | localDate }} }
+                            @else { {{ t('master.stats.noDates') }} }
+                        </strong>
+                    </span>
+                    <span class="tp-tour-master__stat-sep" aria-hidden="true"></span>
+                    <span class="tp-tour-master__stat">
+                        <strong class="tp-tour-master__stat-value">{{ tourSummary.tripsCount }}</strong>
+                        {{ t('master.stats.trips') }}
+                    </span>
+                    <span class="tp-tour-master__stat-sep" aria-hidden="true"></span>
+                    <span class="tp-tour-master__stat">
+                        <strong class="tp-tour-master__stat-value">{{ tourSummary.roomsCount }}</strong>
+                        {{ t('master.stats.rooms') }}
+                    </span>
+                    <span class="tp-tour-master__stat-sep" aria-hidden="true"></span>
+                    <span class="tp-tour-master__stat">
+                        <strong class="tp-tour-master__stat-value">{{ tourSummary.unassignedCount }}</strong>
+                        {{ t('master.stats.unassigned') }}
+                    </span>
+                    <span class="tp-tour-master__note">{{ t('master.stats.note') }}</span>
+                </div>
+            </header>
+
+            @if (layout === 'collapse') {
+                <button type="button" class="tp-tour-editor__collapsed tp-glass" aria-expanded="false"
+                        (click)="setTripsLayout('top')">
+                    <span class="tp-icon tp-icon--sm tp-icon--primary" aria-hidden="true">luggage</span>
+                    <strong class="tp-u-nowrap">{{ t('trips.title') }} <span class="tp-u-muted">({{ tripsLength }})</span></strong>
+                    <span class="tp-tour-editor__collapsed-sep" aria-hidden="true"></span>
+                    <span class="tp-grow tp-u-truncate tp-u-sm">
+                        @if (selectedTrip; as trip) { {{ t('trips.collapsed', { name: trip.location || t('trips.untitled') }) }} }
+                    </span>
+                    <span class="tp-tour-editor__expand">
+                        {{ t('trips.expand') }}<span class="tp-icon tp-icon--sm" aria-hidden="true">expand_more</span>
+                    </span>
+                </button>
+            }
+
+            <div class="tp-tour-editor__split" [class.tp-tour-editor__split--side]="layout === 'side'">
+                @if (layout !== 'collapse') {
+                    <app-trip-browse [trips]="editorStore.FilteredTrips()"
+                                     [groupTotal]="groupTotal()"
+                                     [layout]="tripsLayout()"
+                                     [selectedTripId]="editorStore.selectedTripId()"
+                                     [filterLocation]="editorStore.TripFilter().TripName"
+                                     [sortValue]="editorStore.TripFilter().TripSort"
+                                     [isDisabled]="canEditAll"
+                                     (onAddTrip)="addNewTrip()"
+                                     (onChangeFilterLocation)="editorStore.setTripFilter(undefined, $event)"
+                                     (onChangeSort)="editorStore.setTripFilter( $event, undefined)"
+                                     (onChangeLayout)="setTripsLayout($event)"
+                                     (onSelectTrip)="selectTrip($event)"
+
+
+                    />
+                }
+
+                @if (selectedTrip) {
+                    <app-room-browse />
+                } @else {
+                    <section class="tp-panel tp-empty">
+                        <span class="tp-empty__mark tp-icon tp-icon--xl tp-icon--primary" aria-hidden="true">place</span>
+                        <h2 class="tp-empty__title">{{ t('rooms.noTrip.title') }}</h2>
+                        <p class="tp-empty__body">{{ t('rooms.noTrip.body') }}</p>
+                    </section>
+                }
+            </div>
+
+        </div>
+        @if (canEditAll || canEditRooms) {
+            <div class="tp-tour-editor__bar tp-glass tp-glass--chrome" role="region" [attr.aria-label]="t('footer.label')">
+                    <span class="tp-tour-editor__state" aria-live="polite">
+                      <span class="tp-u-strong tp-u-muted">{{ isModified ? t('footer.unsaved') : t('footer.noChanges') }}</span>
+                    </span>
+                <button type="button" class="tp-btn tp-btn--ghost" (click)="cancel()">{{ t('footer.cancel') }}</button>
+                <button type="button" class="tp-btn tp-btn--primary" [disabled]="!isModified" (click)="save()">
+                    <span class="tp-icon tp-icon--sm" aria-hidden="true">check</span>
+                    {{ t('footer.save') }}
+                </button>
+            </div>
+        }
+    </div>
+
+</ng-container>

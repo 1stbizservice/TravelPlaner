@@ -1,36 +1,34 @@
 {
-  "calendar": {
-    "ends": {
-      "start": "Start",
-      "end": "End",
-      "none": "—",
-      "choose": "Choose"
-    },
-    "nav": {
-      "prev": "Previous month",
-      "next": "Next month"
-    },
-    "hint": {
-      "start": "Select the first day",
-      "end": "Select the last day",
-      "sameDay": "Same day",
-      "single": "Pick a date",
-      "nights": {
-        "one": "1 night",
-        "other": "{{count}} nights"
-      }
-    },
-    "placeholder": {
-      "single": "Pick a date",
-      "range": "Pick dates"
-    },
-    "dialog": {
-      "single": "Choose a date",
-      "range": "Choose dates"
-    },
-    "actions": {
-      "cancel": "Cancel",
-      "done": "Done"
+  "ends": {
+    "start": "Start",
+    "end": "End",
+    "none": "—",
+    "choose": "Choose"
+  },
+  "nav": {
+    "prev": "Previous month",
+    "next": "Next month"
+  },
+  "hint": {
+    "start": "Select the first day",
+    "end": "Select the last day",
+    "sameDay": "Same day",
+    "single": "Pick a date",
+    "nights": {
+      "one": "1 night",
+      "other": "{{count}} nights"
     }
+  },
+  "placeholder": {
+    "single": "Pick a date",
+    "range": "Pick dates"
+  },
+  "dialog": {
+    "single": "Choose a date",
+    "range": "Choose dates"
+  },
+  "actions": {
+    "cancel": "Cancel",
+    "done": "Done"
   }
 }

@@ -86,6 +86,8 @@
   border-radius: var(--tp-radius-sm);
   font-size: var(--text-sm);
   font-weight: var(--weight-bold);
+  border-color: transparent;
+
 }
 .tp-input--inline:hover:not(:focus) { border-color: var(--color-secondary); }
 
@@ -310,12 +312,14 @@
    A row of compact fields + pinned apply/clear actions. Pair with .tp-bar
    (or .tp-glass) for the chrome.                                          */
 .tp-filters {
+
   display: flex;
   align-items: flex-end;
   gap: var(--space-sm);
   min-width: 0;
 }
 .tp-filters__actions {
+  flex-direction: column;
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -335,7 +339,7 @@
 }
 .tp-filters__fields > .tp-field { flex: 1 1 auto; min-width: 132px; max-width: 280px; }
 @media (max-width: 720px) {
-  .tp-filters { flex-wrap: wrap; }
+  .tp-filters { flex-wrap: nowrap; }
   .tp-filters__actions { border-inline-end: 0; }
 }
 

@@ -10,9 +10,11 @@ import {booleanAttribute, ChangeDetectionStrategy, Component, input, output, Vie
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'tp-card',
+    '[class.tp-glass]': 'glass()',
+    '[class.tp-glass--card]': 'glass()',
     '[class.tp-card--interactive]': 'interactive()',
-    '[class.tp-card--selected]': 'selected()',
-    '[class.tp-card--disabled]': 'disabled()',
+    '[class.is-selected]': 'selected()',
+    '[class.is-disabled]': 'disabled()',
     '[attr.role]': 'interactive() ? "button" : null',
     '[attr.tabindex]': 'interactive() && !disabled() ? 0 : null',
     '[attr.aria-pressed]': 'interactive() && selectable() ? selected() : null',
@@ -21,9 +23,10 @@ import {booleanAttribute, ChangeDetectionStrategy, Component, input, output, Vie
     '(keydown.enter)': 'activate($event)',
     '(keydown.space)': 'activate($event)',
   }
-
 })
 export class Card {
+  /** Liquid-glass surface. Set false for a flat white card (dense lists). */
+  readonly glass = input(true, { transform: booleanAttribute });
   /** Makes the card focusable, hoverable and clickable. */
   readonly interactive = input(true, { transform: booleanAttribute });
   /** Selected visual state — caller owns the value. */

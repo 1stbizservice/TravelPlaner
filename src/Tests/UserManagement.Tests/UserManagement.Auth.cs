@@ -6,10 +6,11 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using UserManagement.Data;
-using UserManagement.Models.App;
+using  Tp.UserManagement.Models.App;
+using Tp.Contracts;
+using  Tp.UserManagement.Data;
 
-namespace UserManagement.Tests;
+namespace Tp.UserManagement.Tests;
 
 public class UserManagementTest: IClassFixture<WebApplicationFactory<Program>>
 {
@@ -34,7 +35,7 @@ public class UserManagementTest: IClassFixture<WebApplicationFactory<Program>>
     private async Task SetUserStatusAsync(AppUserStatus status)
     {
         using var scope = _factory.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<PDbContext>();
+        var db = scope.ServiceProvider.GetRequiredService<UserDbContext>();
         var user = await db.Users.FirstAsync(x => x.Email == TestEmail);
         user.Status = status;
         await db.SaveChangesAsync();

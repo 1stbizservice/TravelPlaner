@@ -10,6 +10,10 @@
   "nextLabel": "Trang tiếp theo",
   "lastLabel": "Trang cuối",
   "pageDescription": "{{start}} - {{end}} trên {{total}} {{itemName}}",
-  "pageNoItems": "Không có dữ liệu"
+  "pageNoItems": "Không có dữ liệu",
+  "confirm": {
+    "cancel": "Huỷ",
+    "ok": "OK"
+  }
 
 }

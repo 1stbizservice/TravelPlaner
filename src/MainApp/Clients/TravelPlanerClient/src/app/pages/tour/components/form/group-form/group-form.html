@@ -1,1 +1,275 @@
-<p>group-form works!</p>
+
+
+
+<div class="tp-scrim tp-scrim--tight" *transloco="let t; prefix: 'group.form'" (click)="closeDialog()">
+
+    <div class="tp-dialog tp-dialog--lg tp-dialog--fill tp-glass tp-glass--strong" role="dialog" aria-modal="true" aria-labelledby="cg-title" (click)="$event.stopPropagation()">
+        <header class="tp-dialog__header">
+        <span class="tp-dialog__mark">
+            <span class="tp-icon tp-icon--lg" aria-hidden="true">group</span>
+        </span>
+        <div class="tp-dialog__titles">
+            <h2 id="cg-title" class="tp-dialog__title">{{t('title')}}</h2>
+            <p class="tp-dialog__subtitle">{{t('subtitle')}}</p>
+        </div>
+        <button type="button" class="tp-icon-btn tp-icon-btn--md tp-icon-btn--soft" aria-label="Close"
+                (click)="closeDialog()">
+            <span class="tp-icon tp-icon--sm">close</span>
+        </button>
+    </header>
+
+        <div #body  class="tp-dialog__body tp-dialog__body--snap">
+            <section class="tp-form-grid" [formGroup]="form">
+                <div class="tp-field">
+                    <label class="tp-label" for="cg-name">{{t('groupName.label')}}</label>
+                    <input id="cg-name" class="tp-input" [formControl]="form.controls.name" [placeholder]="t('groupName.placeHolder')" />
+                    <p class="tp-hint">{{t('groupName.hint')}}</p>
+                </div>
+                <div class="tp-field">
+                    <label class="tp-label" for="cg-desc">{{ t('groupDescription.label') }}</label>
+                    <textarea id="cg-desc" class="tp-textarea" rows="2" formControlName="description"
+                              [placeholder]="t('groupDescription.placeHolder')"></textarea>
+                </div>
+            </section>
+            <section  #members class="tp-section tp-dialog__pane"
+                      (focusin)="revealMembers()" (pointerdown)="revealMembers($event)">
+
+
+
+                <div class="tp-toolbar">
+                    @let memberCount =  memberDraftStore.totalRecords();
+                    <span class="tp-badge tp-badge--primary">{{ `${memberCount} ${memberCount > 1 ? t('members') : t('member')}` }}</span>
+                    <span class="tp-spacer"></span>
+                    <div class="tp-cg-add">
+                        <span class="tp-cg-add__label">{{t('addMember.label')}}</span>
+                        <span class="tp-btn-group tp-cg-add__group">
+                        <button type="button" class="tp-btn tp-btn--outline tp-btn--sm tp-cg-add__btn"
+                                [title]="t('addMember.addOneTitle')" (click)="addOne()">
+                            <span class="tp-icon tp-icon--md" aria-hidden="true">person_add</span>
+                        </button>
+                        <button type="button" class="tp-btn tp-btn--outline tp-btn--sm tp-cg-add__btn"
+                                [title]="t('addMember.addManyTitle')"
+                                [attr.aria-pressed]="panel() === 'many'" (click)="togglePanel('many')">
+                            <span class="tp-icon tp-icon--md" aria-hidden="true">group_add</span>
+                        </button>
+                    </span>
+                    </div>
+                    <button type="button" class="tp-btn tp-btn--outline tp-btn--sm"
+                            [attr.aria-pressed]="panel() === 'paste'" (click)="togglePanel('paste')">
+                        <span class="tp-icon tp-icon--sm" aria-hidden="true">content_paste</span>
+                        {{t('addMember.pasteList')}}
+                    </button>
+                </div>
+
+                @if (panel() === 'many') {
+                    <div class="tp-panel tp-cg-panel">
+                        <div class="tp-panel__body">
+                            <div class="tp-cg-batch">
+                                <div class="tp-field">
+                                    <span class="tp-label">Number of rows</span>
+                                    <div class="tp-cg-count">
+                                        <span>{{ t('addMember.label') }}</span>
+                                        <select class="tp-select tp-select--sm tp-select--pill tp-cg-count__select" #addNumber
+                                                aria-label="">
+                                            @for (n of PageSizes; track n) { <option [value]="n">{{ n }}</option> }
+                                        </select>
+                                        <span>members</span>
+                                        <button type="button" class="tp-icon-btn tp-icon-btn--sm tp-icon-btn--solid"
+                                                (click)="addMany(+addNumber.value, namePattern.value)">
+                                            <span class="tp-icon tp-icon--sm" aria-hidden="true">add</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="tp-field tp-grow">
+                                    <label class="tp-label" for="cg-pattern">
+                                        {{t('addMember.namePattern')}}<span class="tp-label__optional">{{t('addMember.optional')}}</span>
+                                    </label>
+                                    <input id="cg-pattern" class="tp-input" #namePattern
+                                           [placeholder]="`${t('addMember.memberNamePrefix')} \{n\}`" />
+                                    <p class="tp-hint">{{t('addMember.memberNameHint')}}</p>
+                                </div>
+                            </div>
+
+                            <div class="tp-cg-panel__foot">
+                                <button type="button" class="tp-btn tp-btn--ghost tp-btn--sm tp-cg-cancel"
+                                        (click)="togglePanel('none')">{{t('addMember.cancel')}}</button>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                @if (panel() === 'paste') {
+                    <div class="tp-panel tp-cg-panel">
+                        <div class="tp-panel__body">
+                            <div class="tp-row">
+                                <span class="tp-label">Paste names</span>
+                                <span class="tp-badge tp-badge--accent">Fastest for 50+</span>
+                            </div>
+
+                            <textarea class="tp-textarea tp-cg-paste" rows="5" #pasteText
+                                      placeholder="Ana Ruiz&#10;Ben Cho, organiser&#10;Dario Silva&#10;Emma Lund"
+                                      (change)="parseText(pasteText.value)"
+                            ></textarea>
+
+                            <div class="tp-row tp-row--wrap tp-row--md">
+                                <p class="tp-hint tp-grow tp-cg-paste__hint">
+                                    One name per line. Paste straight from a sheet — a role in the second column (comma or
+                                    tab) is picked up, everything else becomes {{ roleSelect.getRawValue() }}.
+                                    @if (pasteSummary().headerSkipped) {
+                                        <strong class="tp-u-accent">Header row detected and skipped.</strong>
+                                    }
+                                </p>
+
+                                <select class="tp-select tp-select--sm tp-cg-role-select" aria-label="Default role" [formControl]="roleSelect">
+                                    @for (role of memberDraftStore.selectableRoles(); track  role) {
+                                        <option [value]="role">{{t(role)}}</option>
+                                    }
+                                </select>
+                                <button type="button" class="tp-btn tp-btn--secondary tp-btn--sm"
+                                        [disabled]="!pasteSummary().added" (click)="addPasted()">
+                                    @if (pasteSummary().added) {
+                                        Add {{ pasteSummary().added }} members@if (pasteSummary().duplicates) {
+                                            · {{ pasteSummary().duplicates }} duplicate skipped }
+                                    } @else { Add members }
+                                </button>
+                            </div>
+                            <div class="tp-cg-panel__foot">
+                                <button type="button" class="tp-btn tp-btn--ghost tp-btn--sm tp-cg-cancel"
+                                        (click)="togglePanel('none')">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                @if ( selectedCount() > 0) {
+                    <div class="tp-bar tp-bar--selection">
+                        <strong>{{ `${selectedCount()} ${t('selected')}` }} </strong>
+                        <select class="tp-select tp-select--sm tp-cg-role-select" aria-label="Set role for selected" [formControl]="roleSelect"
+                                (change)="setRole4Selected()">
+                            <option value="" disabled selected hidden >{{t('selectRole')}}</option>
+                            @for (role of memberDraftStore.selectableRoles(); track  role) {
+                                <option [value]="role" >{{t(role)}}</option>
+                            }
+                        </select>
+                        <button type="button" class="tp-btn tp-btn--danger-text tp-btn--sm"
+                                (click)="delete4Selected()">Remove selected</button>
+                        <span class="tp-spacer"></span>
+                        <button type="button" class="tp-btn tp-btn--ghost tp-btn--sm"
+                                (click)="clear4Selected()">Clear</button>
+                    </div>
+                }
+                <div class="tp-grid tp-cg-grid">
+                    <div class="tp-grid__head">
+                        <label class="tp-check" title="Select everything on this page">
+                            <input #selectAll type="checkbox" [disabled]="memberCount <= 1"
+                                   (change)="toggleAllOnPage() " [checked]="memberDraftStore.scopedAllSelected()" />
+                            <span class="tp-check__box"></span>
+                            <span class="tp-u-sr-only">Select all on this page</span>
+                        </label>
+                        <span>#</span>
+                        <span class="tp-grid__search">
+                      <span class="tp-icon tp-icon--sm tp-icon--muted" aria-hidden="true">search</span>
+                      <input class="tp-input tp-input--cell tp-cg-search" placeholder="Find a member name"
+                             aria-label="Find a member name" #query
+                             (input)="setQuery($any($event.target).value)" />
+                    </span>
+                        <span>Member role</span>
+                        <span></span>
+                    </div>
+                    <div #gridBody class="tp-grid__body">
+                        @for(member of this.memberDraftStore.filteredEntities();track member.id) {
+                            @let isAdmin = (member.id === this.memberDraftStore.userMember().id);
+                            @if (isAdmin) {
+                                <div class="tp-grid__row tp-cg-self"  >
+                                <span class="tp-cg-self__lock">
+                                    <span class="tp-icon tp-icon--xs" aria-hidden="true">lock</span>
+                                    <span class="tp-u-sr-only">{{ 'cg'}}</span>
+                                </span>
+                                    <span class="tp-grid__num">{{ member.index }}</span>
+                                    <span class="tp-grid__cell">
+                                <span class="tp-avatar tp-avatar--sm tp-cg-self__avatar">{{ member.name.slice(0,2) }}</span>
+                                    <span class="tp-cg-self__who">
+                                         <span class="tp-cg-self__line">
+                                             <span class="tp-cg-self__name tp-u-truncate">{{ member.name}}</span>
+                                             <span class="tp-badge tp-badge--primary tp-badge--sm">{{ 'you' }}</span>
+                                         </span>
+                                         <span class="tp-u-xs tp-u-muted">{{ 'admin' }}</span>
+                                    </span>
+                                </span>
+                                    <span class="tp-cg-self__role"
+                                          [attr.aria-label]="t( member.groupRole)">
+                                        {{ t( member.groupRole) }}
+                                        <span class="tp-icon tp-icon--xs" aria-hidden="true">lock</span>
+                                </span>
+                                    <span></span>
+                                </div>
+                            } @else {
+                                @let selected = memberDraftStore.selected().has(member.id);
+                                <div class="tp-grid__row" [class.is-selected]="selected"  [attr.data-row-id]="member.id" [class.is-new]="member.id === justAddedId()" >
+                                    <label class="tp-check">
+                                        <input type="checkbox" [checked]="selected" (change)="toggleRow(member.id, selected)"  />
+                                        <span class="tp-check__box"></span>
+                                        <span class="tp-u-sr-only">Select {{ member.name || 'row ' + member.index }}</span>
+                                    </label>
+                                    <span class="tp-grid__num">{{ member.index }}</span>
+                                    <span class="tp-grid__cell">
+                                        <span class="tp-avatar tp-avatar--sm">{{ member.name.slice(0,2) }}</span>
+                                        <input class="tp-input tp-input--cell tp-cg-name" placeholder="Add a name"
+                                               [attr.aria-label]="'Member ' + member.name + ' name'"
+                                               [value]="member.name" (change)="renameMember(member.id, $any($event.target).value)"
+                                               (keydown.enter)="addOne(); $event.preventDefault()" />
+                                    </span>
+                                    <select class="tp-select tp-select--sm tp-select--pill tp-cg-role"
+                                            [class.tp-cg-role--organiser]="member.groupRole === AppMemberRole.PRIMARY"
+                                            [attr.aria-label]="'Role for member ' + member.name"
+                                            [ngModel]="member.groupRole" (ngModelChange)="setRole(member.id, $event)">
+                                        @for (role of memberDraftStore.selectableRoles();track role) {
+                                            <option [ngValue]="role">{{t(role)}}</option>
+                                        }
+                                    </select>
+                                    <button type="button" class="tp-icon-btn tp-icon-btn--sm tp-icon-btn--quiet tp-cg-remove"
+                                            aria-label="Remove member" title="Remove member" (click)="removeMember(member.id)">
+                                        <span class="tp-icon tp-icon--sm" aria-hidden="true">delete</span>
+                                    </button>
+                                </div>
+                            }
+                        } @empty {
+                            <div class="tp-empty">
+                            <span class="tp-empty__mark">
+                              <span class="tp-icon tp-icon--lg" aria-hidden="true">group</span>
+                            </span>
+                                <p class="tp-empty__title">
+                                    {{ query.value ? 'No member matches that search.' : 'No members yet' }}
+                                </p>
+                                @if (!query.value) {
+                                    <p class="tp-empty__body">Add them one at a time, generate a batch of numbered rows,
+                                        or paste a list you already have.</p>
+                                }
+                            </div>
+                        }
+                    </div>
+                    @if (memberDraftStore.mergedEntities().length > 50) {
+                        <app-paginator [pageSize]="50" [pageSizeOptions]="PageSizes"
+                                       [length]="memberDraftStore.totalRecords()" [hidePageSize]="true"
+                                       [pageIndex]="memberDraftStore.filter().pageNumber-1"
+                                       [itemName]="t('member')"
+                                       (page)="goToPage($event)"
+                        ></app-paginator>
+                    }
+
+                </div>
+            </section>
+
+        </div>
+
+        <footer class="tp-dialog__footer">
+            <span class="tp-u-sm tp-u-muted">{{ summaryLabel() }}</span>
+            <span class="tp-spacer"></span>
+            <button type="button" class="tp-btn tp-btn--ghost tp-btn--md" (click)="closeDialog()">Cancel</button>
+            <button type="button" class="tp-btn tp-btn--primary tp-btn--md"
+                    [disabled]="!isValid()" (click)="save()">Create group</button>
+        </footer>
+    </div>
+
+</div>

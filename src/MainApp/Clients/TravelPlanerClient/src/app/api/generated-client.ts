@@ -1530,6 +1530,7 @@ export class GroupMemberDto implements IGroupMemberDto {
     groupId!: string;
     name!: string;
     role!: AppMemberRole;
+    userId!: number | undefined;
 
     [key: string]: any;
 
@@ -1552,6 +1553,7 @@ export class GroupMemberDto implements IGroupMemberDto {
             this.groupId = _data["groupId"];
             this.name = _data["name"];
             this.role = _data["role"];
+            this.userId = _data["userId"];
         }
     }
 
@@ -1572,6 +1574,7 @@ export class GroupMemberDto implements IGroupMemberDto {
         data["groupId"] = this.groupId;
         data["name"] = this.name;
         data["role"] = this.role;
+        data["userId"] = this.userId;
         return data;
     }
 }
@@ -1581,6 +1584,7 @@ export interface IGroupMemberDto {
     groupId: string;
     name: string;
     role: AppMemberRole;
+    userId: number | undefined;
 
     [key: string]: any;
 }

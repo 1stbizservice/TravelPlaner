@@ -37,7 +37,7 @@ export class MemberAssignDialog {
 
   protected readonly data = inject<{id: string, name: string}>(DIALOG_DATA, { optional: true });
   protected assignFromPicker(roomId: string) {
-    this.roomStore.addRoomMembers(roomId, [this.data?.id??'']);
+    // this.roomStore.addRoomMembers(roomId, [this.data?.id??'']);
     this.closeRoomPicker();
   }
 

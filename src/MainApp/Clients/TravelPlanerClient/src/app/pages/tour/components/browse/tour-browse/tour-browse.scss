@@ -1,14 +1,14 @@
-.listing-chip--ongoing {
+.tp-status tp-status--live {
   background: #e0f2fe;
   border-color: var(--color-border);
   color: #0a5688;
 }
-.listing-chip--planing {
+.tp-status tp-status--planning {
   background: #fdf0e1;
   border-color: #f6d4ab;
   color: #a25607;
 }
-.listing-chip--archived {
+.tp-status tp-status--archived {
   background: var(--color-muted);
   border-color: var(--color-border);
   color: #45677a;

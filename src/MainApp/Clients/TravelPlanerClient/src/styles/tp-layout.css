@@ -172,10 +172,10 @@
 .tp-split {
   display: grid;
   gap: var(--space-lg);
-  grid-template-columns: minmax(0, 1fr) var(--tp-split-rail, 320px);
+  grid-template-columns: minmax(0, 1fr) var(--tp-split-rail);
   align-items: start;
 }
-.tp-split--rail-start { grid-template-columns: var(--tp-split-rail, 320px) minmax(0, 1fr); }
+.tp-split--rail-start { grid-template-columns: var(--tp-split-rail) minmax(0, 1fr); }
 @media (max-width: 1024px) {
   .tp-split, .tp-split--rail-start { grid-template-columns: minmax(0, 1fr); }
 }
@@ -242,6 +242,34 @@
 .tp-fade--inset.tp-fade--left { background: linear-gradient(to right, var(--color-surface) 10%, rgba(255,255,255,.45) 60%, rgba(255,255,255,0)); }
 .tp-fade--inset.tp-fade--right { background: linear-gradient(to left, var(--color-surface) 10%, rgba(255,255,255,.45) 60%, rgba(255,255,255,0)); }
 
+/* --- edge fade mask (EdgeFadeDirective) ---------------------------------
+   Put [tpEdgeFade] on the element that scrolls. It adds .tp-directives and toggles
+   is-fade-start / is-fade-end. Only a mask, no overlay, so it works on any background.
+   Direction is logical, so RTL flips automatically. */
+@property --tp-edge-fade-s { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --tp-edge-fade-e { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.tp-edge-fade {
+  --_dir: to right;
+  -webkit-mask-image: linear-gradient(var(--_dir), transparent, #000 var(--tp-edge-fade-s), #000 calc(100% - var(--tp-edge-fade-e)), transparent);
+  mask-image: linear-gradient(var(--_dir), transparent, #000 var(--tp-edge-fade-s), #000 calc(100% - var(--tp-edge-fade-e)), transparent);
+  transition: --tp-edge-fade-s var(--duration-base) var(--ease-standard), --tp-edge-fade-e var(--duration-base) var(--ease-standard);
+}
+.tp-edge-fade:dir(rtl) { --_dir: to left; }
+.tp-edge-fade--y { --_dir: to bottom; }
+.tp-edge-fade--y:dir(rtl) { --_dir: to bottom; }
+.tp-edge-fade.is-fade-start { --tp-edge-fade-s: var(--tp-edge-fade-size); }
+.tp-edge-fade.is-fade-end { --tp-edge-fade-e: var(--tp-edge-fade-size); }
+
 /* --- sticky region ------------------------------------------------------ */
 .tp-sticky { position: sticky; top: 0; z-index: var(--tp-z-sticky); }
 .tp-sticky--bottom { position: sticky; top: auto; bottom: 0; }
+
+
+.marquee {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  border: 1px solid #2563eb;
+  background: rgb(37 99 235 / 0.12);
+
+}

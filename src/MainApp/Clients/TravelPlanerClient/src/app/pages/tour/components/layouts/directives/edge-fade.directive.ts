@@ -9,7 +9,7 @@ import { DestroyRef, Directive, ElementRef, afterNextRender, inject, input } fro
  * The fade is a mask on the element itself, so it works on any ground (flat, glass, aurora).
  * It updates on scroll, host resize and content resize/add/remove, so it
  * appears or disappears as the window changes size.
- * Size: override --tp-edge-fade-size on the element.
+ * Size: override --tp-directives-size on the element.
  *
  * Classes are toggled directly (no signals, no change detection per scroll frame).
  */
@@ -38,6 +38,7 @@ export class EdgeFadeDirective {
                 if (!frame) frame = requestAnimationFrame(() => { frame = 0; this.update(); });
             };
 
+            console.log('fading');
             const ro = new ResizeObserver(schedule);
             const observeChildren = () => { for (const c of Array.from(this.el.children)) ro.observe(c); };
             ro.observe(this.el);

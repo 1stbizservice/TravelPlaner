@@ -42,7 +42,7 @@
     <tp-calendar cdkTrapFocus role="dialog" [id]="panelId"
                  [attr.aria-label]="t(mode() === 'range' ? 'dialog.range' : 'dialog.single')"
                  [mode]="mode()" [date]="date()" [range]="range()" [min]="min()" [max]="max()"
-                 focusOnInit
+                 focusOnInit="true"
                  (dateChange)="commitDate($event)" (rangeChange)="commitRange($event)"
                  (applied)="close(true)" (cancelled)="close(true)" />
   </ng-template>

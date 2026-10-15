@@ -1,0 +1,344 @@
+<ng-container *transloco="let t; prefix: 'tour.detail'">
+    @let currentTrip = trip();
+    @let tripEditable = canEditTrip();
+    @let nights = nightsCount();
+    @let unassignedCount = tourSummary().unassignedCount;
+    @let filterRoomName = roomFilter().RoomFilterValue;
+    @let totalRooms =  tourSummary().roomsCount;
+
+    @let roomEditable = canEditRooms();
+    @let canSelectRooms = canEditRooms() && !selectMode() && pagedRooms().length > 0;
+    @let roomViewMode = tableMode() ? 'table' : 'cards';
+    @let haveRooms = totalRooms && pagedRooms().length;
+    @let showPager = filteredRoomTotal() > 50;
+
+    @if (currentTrip)  {
+        <section class="tp-room-browse tp-panel" [attr.aria-label]="currentTrip.location || t('trips.untitled')">
+            @if (tripEditable) {
+                <div class="tp-room-browse__actions">
+                <span class="tp-room-browse__pos">
+                  <span class="tp-icon tp-icon--sm tp-icon--primary" aria-hidden="true">luggage</span>
+                    {{ t('rooms.trip.actions.position', { index: currentTrip.index+1, total: totalTrips() }) }}
+                </span>
+                    <span class="tp-room-browse__action-group" role="group" [attr.aria-label]="t('rooms.trip.actions.label')">
+                  <button type="button" class="tp-btn tp-btn--filled tp-btn--sm" (click)="newTrip()">
+                    <span class="tp-icon tp-icon--sm" aria-hidden="true">add</span>{{ t('rooms.trip.actions.new') }}
+                  </button>
+                  <button type="button" class="tp-btn tp-btn--ghost tp-btn--sm" (click)="duplicateTrip()">
+                    <span class="tp-icon tp-icon--sm" aria-hidden="true">content_copy</span>{{ t('rooms.trip.actions.duplicate') }}
+                  </button>
+                  <span class="tp-room-browse__action-sep" aria-hidden="true"></span>
+                  <button type="button" class="tp-btn tp-btn--danger-text tp-btn--sm" (click)="deleteTrip(currentTrip.id, t('rooms.trip.delete.title'), t('rooms.trip.delete.message'), t('rooms.trip.delete.ok') )">
+                    <span class="tp-icon tp-icon--sm" aria-hidden="true">delete</span>{{ t('rooms.trip.actions.delete') }}
+                  </button>
+                </span>
+                </div>
+            }
+            <div class="tp-room-browse__head">
+                @if (tripEditable) {
+                    <div class="tp-room-browse__trip" [formGroup]="tripForm">
+                        <div class="tp-field tp-grow">
+                            <label class="tp-label" for="tripName">{{ t('rooms.trip.name.label') }}</label>
+                            <input id="tripName" class="tp-input tp-input--inline tp-room-browse__trip-name"
+                                   [formControl]="tripForm.controls.location"
+                                   [placeholder]="t('rooms.trip.name.placeholder')"
+                                   [attr.aria-invalid]="tripForm.controls.location.invalid ? 'true' : null"
+                            >
+                        </div>
+                        <div class="tp-field tp-field--date">
+                            <span class="tp-label" id="tripDatesLabel">{{ t('rooms.trip.dates.label') }}</span>
+                            <div class="tp-input-wrap">
+                                <tp-date-picker  [mode]="'range'" [formControl]="tripForm.controls.range"
+
+                                />
+                            </div>
+                        </div>
+                    </div>
+                } @else {
+                    <div>
+                        <h2 class="tp-room-browse__title">
+                            <span class="tp-icon tp-icon--md tp-icon--primary" aria-hidden="true">place</span>
+                            {{ currentTrip.location || t('trips.untitled') }}
+                        </h2>
+                        <p class="tp-room-browse__sub">
+                            {{ currentTrip.dateFrom | localDate }} – {{ currentTrip.dateTo |localDate }}
+                            · {{ t('rooms.trip.nights', { count: nights }) }}
+                        </p>
+                    </div>
+                }
+                <p class="tp-room-browse__sub">
+                    {{ t('rooms.summary', { rooms: totalRooms, unassigned: unassignedCount }) }}
+
+               </p>
+
+            </div>
+            @if(unassignedCount > 0) {
+                <div class="tp-room-browse__tray">
+                    <span class="tp-label tp-label--eyebrow">{{ t('rooms.tray.title', { count: unassignedCount }) }}</span>
+                    <div class="tp-room-browse__chips">
+                        <app-limited-list #limitedList [items]="unassignedMembers()" [maxRows]="2" [minItemWidth]="180">
+                            <span ellipsis-content class="tp-badge tp-badge--primary">{{ t('rooms.tray.more', { count: limitedList.hiddenCount() }) }}</span>
+                            <ng-template appListItemDirective [tpListItemOf]="unassignedMembers()" let-member>
+                                @if (roomEditable) {
+                                    <button type="button" class="tp-chip tp-chip--dashed"
+                                            [attr.aria-label]="t('rooms.tray.assign', { name: member.name })"
+                                            (click)="openAddMember()">
+                                        <span class="tp-icon tp-icon--xs tp-icon--primary" aria-hidden="true">person_add</span>
+                                        <span class="tp-chip__name">{{ member.name }}</span>
+                                    </button>
+                                } @else {
+                                    <span class="tp-chip tp-chip--plain"><span class="tp-chip__name">{{ member.name }}</span></span>
+                                }
+                            </ng-template>
+                        </app-limited-list>
+                    </div>
+                </div>
+            }
+                <!-- workspace: one viewport tall, so at the end of the page the toolbar
+      sits at the top of the screen and only the rooms zone scrolls -->
+            @if (showPastePanel()) {
+                <div class="tp-room-browse__paste">
+                    <app-rooms-paste-panel [Rooms]="rooms()" [Members]="groupMembers()" (closed)="togglePastePanel()" (finish)="addPastedRooms($event)"/>
+                </div>
+            }
+            <div class="tp-room-browse__workspace">
+                <div class="tp-room-browse__bar">
+                    <div class="tp-toolbar tp-room-browse__toolbar">
+                        <div class="tp-input-wrap tp-room-browse__search">
+                            <span class="tp-input-wrap__lead tp-icon tp-icon--sm" aria-hidden="true">search</span>
+                            <input type="search" class="tp-input tp-input--sm" #roomNameFilter
+                                   [value]="filterRoomName"
+                                   [placeholder]="t('rooms.search.placeholder')"
+                                   [attr.aria-label]="t('rooms.search.label')"
+                                   (input)="onRoomQuery(roomNameFilter.value)">
+                        </div>
+
+                        <app-toggles-group [label]="t('rooms.view.label')" [groups]="RoomViewGroups()"
+                                           [pressedKey]="roomViewMode"
+                        />
+                        <span class="tp-spacer"></span>
+
+                        @if (roomEditable && !selectMode() && pagedRooms().length) {
+                            <button type="button" class="tp-btn tp-btn--outline tp-btn--md" (click)="toggleSelectMode()">
+                                <span class="tp-icon tp-icon--sm" aria-hidden="true">check_box</span>
+                                <span class="tp-btn__label">{{ t('rooms.select.start') }}</span>
+                            </button>
+                        }
+                        @if (roomEditable && !selectMode()) {
+                            <button type="button" class="tp-btn tp-btn--outline tp-btn--md"
+                                    [attr.aria-expanded]="showPastePanel()" (click)="togglePastePanel()">
+                                <span class="tp-icon tp-icon--sm" aria-hidden="true">content_paste</span>
+                                <span class="tp-btn__label">{{ t('rooms.paste') }}</span>
+                            </button>
+                            <div class="tp-room-browse__add" >
+                                <label class="tp-room-browse__add-label" for="addRooms">{{ t('rooms.add.label') }}</label>
+                                <input id="addRooms" class="tp-input tp-input--sm tp-room-browse__add-input"
+                                       type="number" min="1" max="50" appNumberLimit placeholder="1-10"
+                                       #roomAdds
+                                       [attr.aria-describedby]="'addRoomsHint'" >
+                                <button type="button" class="tp-btn tp-btn--filled tp-btn--sm" (click)="addRooms(+roomAdds.value); roomAdds.value = '1'">
+                                    <span class="tp-icon tp-icon--sm" aria-hidden="true">add</span>
+                                    <span class="tp-btn__label">{{ t('rooms.add.submit') }}</span>
+                                </button>
+                            </div>
+                        }
+                        @if (!roomEditable) {
+                            <span class="tp-room-browse__lock">
+                        <span class="tp-icon tp-icon--xs" aria-hidden="true">lock</span>{{ t('rooms.locked') }}
+                      </span>
+                        }
+                    </div>
+                </div>
+
+                <div class="tp-room-browse__zone">
+                    @if (!totalRooms) {
+                        <div class="tp-empty tp-room-browse__empty">
+                            <span class="tp-empty__mark tp-icon tp-icon--xl tp-icon--primary" aria-hidden="true">hotel</span>
+                            <h3 class="tp-empty__title">{{ t('rooms.empty.title') }}</h3>
+                            <p class="tp-empty__body">{{ t('rooms.empty.body') }}</p>
+                        </div>
+                    } @else if (!pagedRooms().length) {
+                        <div class="tp-empty tp-empty--inline tp-room-browse__empty">
+                            <p class="tp-empty__body">{{ t('rooms.noMatch') }}</p>
+                        </div>
+
+                    }
+                    @if (haveRooms) {
+                        <div  class="tp-room-browse__scroll" appMarqueContainer [selected]="selectedRooms()" [disabled]="!selectMode()" (commit)="toggleSelectRooms($event)">
+                            @if (roomViewMode === 'cards') {
+                                <ul class="tp-room-browse__cards" role="list" [class.is-selecting]="selectMode()">
+                                    @for (room of pagedRooms(); track room.id; let i = $index) {
+                                        <li class="tp-room-card"  #mi="marqueItem" [appMarqueItem]="room.id" >
+                                            <div class="tp-room-card__head">
+                                                @if (selectMode()) {
+                                                    <label class="tp-check" >
+                                                        <input type="checkbox" [checked]="mi.isChecked()" tabindex="-1"
+                                                        />
+                                                        <span class="tp-check__box"></span>
+                                                        <span class="tp-u-sr-only">{{ t('rooms.select.room', { name: room.name }) }}</span>
+                                                    </label>
+                                                }
+                                                @if (roomEditable && !selectMode()) {
+                                                    <input class="tp-input tp-input--inline tp-input--sm tp-room-card__name"
+                                                           [value]="room.name" [attr.aria-label]="t('rooms.name.label')"
+                                                           #roomName
+                                                           (change)="renameRoom(room.id, roomName.value)">
+                                                } @else {
+                                                    <span class="tp-room-card__name tp-u-truncate">{{ room.name }}</span>
+                                                }
+                                                <span class="tp-badge tp-badge--primary tp-badge--sm" role="img"
+                                                      [attr.aria-label]="t('rooms.count', { count: room.memberIds.size })"
+                                                      [title]="t('rooms.count', { count: room.memberIds.size })">{{ room.memberIds.size }}</span>
+                                                @if (roomEditable) {
+                                                    <button type="button" class="tp-icon-btn tp-icon-btn--xs tp-icon-btn--quiet tp-icon-btn--danger"
+                                                            [attr.aria-label]="t('rooms.delete', { name: room.name })" (click)="removeRoom(room.id); ">
+                                                        <span class="tp-icon tp-icon--xs" aria-hidden="true">delete</span>
+                                                    </button>
+                                                }
+                                            </div>
+                                            <!--                            @if (renameError(); as e) {-->
+                                            <!--                                @if (e.roomId === room.id) { <p class="tp-hint tp-hint&#45;&#45;error tp-room-card__error">{{ t('rooms.name.error.' + e.error) }}</p> }-->
+                                            <!--                            }-->
+                                            <ul class="tp-room-card__people" role="list">
+                                                @for (memberId of room.memberIds; track memberId) {
+                                                    <li class="tp-room-card__person">
+                                                        <span class="tp-avatar tp-avatar--xs" aria-hidden="true">{{ getMember(memberId).name.slice(0,2) }}</span>
+                                                        <span class="tp-grow tp-u-truncate">{{ getMember(memberId).name }}</span>
+                                                        @if (roomEditable) {
+                                                            <button type="button" class="tp-icon-btn tp-icon-btn--xs tp-icon-btn--quiet tp-icon-btn--danger"
+                                                                    [attr.aria-label]="t('rooms.removePerson', { name: getMember(memberId).name })"
+                                                                    (click)="removeMember(room.id, memberId)">
+                                                                <span class="tp-icon tp-icon--xs" aria-hidden="true">close</span>
+                                                            </button>
+                                                        }
+                                                    </li>
+                                                }
+                                            </ul>
+                                            @if (roomEditable) {
+                                                <button type="button" class="tp-btn tp-btn--ghost tp-btn--xs tp-room-card__add" (click)="openAssignRoom(room.id)">
+                                                    <span class="tp-icon tp-icon--xs" aria-hidden="true">person_add</span>
+                                                    <span class="tp-btn__label">{{ t('rooms.addPerson') }}</span>
+                                                </button>
+                                            }
+                                        </li>
+                                    }
+                                </ul>
+                            } @else {
+
+                                <div class="tp-table-wrap tp-table-wrap--flush" >
+                                    <table class="tp-table tp-table--compact" [class.is-selecting]="selectMode()">
+                                        <thead>
+                                        <tr>
+                                            @if (selectMode()) { <th scope="col" class="tp-room-browse__col-pick"><span class="tp-u-sr-only">{{ t('rooms.select.label') }}</span></th> }
+                                            <th scope="col" class="tp-room-browse__col-room">{{ t('rooms.table.room') }}</th>
+                                            <th scope="col">{{ t('rooms.table.people') }}</th>
+                                            <th scope="col" class="tp-table__actions"><span class="tp-u-sr-only">{{ t('rooms.table.actions') }}</span></th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                            @for (room of pagedRooms(); track room.id; let i = $index) {
+                                                <tr [appMarqueItem]="room.id"  #mi="marqueItem"  >
+                                                    @if (selectMode()) {
+                                                        <td class="tp-room-browse__col-pick">
+                                                            <label class="tp-check" >
+                                                                <input type="checkbox" [checked]="mi.isChecked()"/>
+                                                                <span class="tp-check__box"></span>
+                                                                <span class="tp-u-sr-only">{{ t('rooms.select.room', { name: room.name }) }}</span>
+                                                            </label>
+                                                        </td>
+                                                    }
+                                                    <td>
+                                                        <div class="tp-room-card__head">
+                                                            @if (!selectMode()) {
+                                                                <input class="tp-input tp-input--cell tp-room-card__name"
+                                                                       [value]="room.name" [attr.aria-label]="t('rooms.name.label')"
+                                                                       #roomName
+                                                                       (change)="renameRoom(room.id, roomName.value)">
+                                                            } @else {
+                                                                <span class="tp-table__name tp-u-truncate">{{ room.name }}</span>
+                                                            }
+                                                            <span class="tp-badge tp-badge--primary tp-badge--sm" role="img"
+                                                                  [attr.aria-label]="t('rooms.count', { count: room.memberIds.size })">{{ room.memberIds.size }}</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div class="tp-room-browse__chips">
+                                                            @for (memberId of room.memberIds; track memberId) {
+                                                                <span class="tp-chip">
+                                                        <span class="tp-avatar tp-avatar--xs" aria-hidden="true">{{ getMember(memberId).name.slice(0,2) }}</span>
+                                                        <span class="tp-chip__name">{{ getMember(memberId).name }}</span>
+                                                                    @if (roomEditable) {
+                                                                        <button type="button" class="tp-icon-btn tp-icon-btn--micro tp-icon-btn--danger"
+                                                                                [attr.aria-label]="t('rooms.removePerson', { name: getMember(memberId).name })"
+                                                                                (click)="removeMember(room.id, memberId)">
+                                                            <span class="tp-icon tp-icon--2xs" aria-hidden="true">close</span>
+                                                            </button>
+                                                                    }
+                                                    </span>
+                                                            }
+                                                        </div>
+                                                    </td>
+                                                    <td class="tp-table__actions">
+                                                        @if (roomEditable) {
+                                                            <button type="button" class="tp-icon-btn tp-icon-btn--sm tp-icon-btn--quiet"
+                                                                    [attr.aria-label]="t('rooms.addPeopleTo', { name: room.name })" (click)="openAssignRoom(room.id)">
+                                                                <span class="tp-icon tp-icon--sm" aria-hidden="true">person_add</span>
+                                                            </button>
+                                                            <button type="button" class="tp-icon-btn tp-icon-btn--sm tp-icon-btn--quiet tp-icon-btn--danger"
+                                                                    [attr.aria-label]="t('rooms.delete', { name: room.name })" (click)="removeRoom(room.id)">
+                                                                <span class="tp-icon tp-icon--sm" aria-hidden="true">delete</span>
+                                                            </button>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+
+                        </div>
+                    }
+
+                </div>
+
+                @if (showPager) {
+                    <app-paginator class="tp-room-browse__pager"
+                            [pageSize]="50"
+                            [pageSizeOptions]="[]"
+                            [hidePageSize]="true"
+                            [pageIndex]="roomPageNumber()-1"
+                            [length]="filteredRoomTotal()"
+                            [itemName]="t('master.stats.rooms')"
+                            (page)="setPage($event)"
+
+                    />
+                }
+            </div>
+
+            @if (selectMode()) {
+                <div class="tp-room-browse__seldock">
+                    <div class="tp-bar tp-glass tp-glass--chrome tp-glass--pill tp-room-browse__selbar" role="toolbar" [attr.aria-label]="t('rooms.select.label')">
+                        <strong class="tp-u-nowrap" aria-live="polite">
+                            @if (selectedRooms().size) { {{ t(selectedRooms().size === 1 ? 'rooms.select.count.one' : 'rooms.select.count.other', { count: selectedRooms().size }) }} }
+                            @else { {{ t('rooms.select.hint') }} }
+                        </strong>
+                        <button type="button" class="tp-btn tp-btn--ghost tp-btn--sm" (click)="togglePage()">
+                            {{ t(pageAllPicked() ? 'rooms.select.clearPage' : 'rooms.select.page') }}
+                        </button>
+                        <button type="button" class="tp-btn tp-btn--danger tp-btn--sm" [disabled]="!selectedRooms().size" (click)="removeSelected()">
+                            <span class="tp-icon tp-icon--sm" aria-hidden="true">delete</span>{{ t('rooms.select.delete') }}
+                        </button>
+                        <button type="button" class="tp-icon-btn tp-icon-btn--sm tp-icon-btn--quiet"
+                                [attr.aria-label]="t('rooms.select.done')" [title]="t('rooms.select.done')" (click)="clearSelected()">
+                            <span class="tp-icon tp-icon--sm" aria-hidden="true">close</span>
+                        </button>
+                    </div>
+                </div>
+
+            }
+
+        </section>
+
+    }
+</ng-container>

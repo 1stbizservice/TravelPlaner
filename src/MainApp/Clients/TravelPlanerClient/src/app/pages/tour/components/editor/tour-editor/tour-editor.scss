@@ -1,0 +1,303 @@
+// Tour editor page. Self-contained: the master header uses only its own
+// tp-tour-master__* classes (plus .tp-glass / .tp-icon), so global
+// .tp-input--inline / .tp-segment / .tp-stats / .tp-label changes can't reach it.
+// Every value is an existing token from styles/tokens.css.
+
+:host { display: block; }
+
+// ---- master header ---------------------------------------------------------
+.tp-tour-master {
+  // dial the global glass recipe, don't redeclare it
+  --tp-glass-blur: var(--glass-blur-lg);
+  --tp-glass-saturate: var(--tp-glass-saturate-card);
+  --tp-glass-rim: var(--tp-glass-rim-card);
+  --tp-glass-specular: var(--tp-glass-sheen);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: 20px var(--space-lg);
+  border-radius: var(--tp-radius-xl);
+  box-shadow: var(--tp-glass-inner-card), var(--tp-glass-shadow-card);
+  color: var(--color-foreground);
+
+  &__top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--color-muted-foreground);
+  }
+
+  &__back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    border-radius: var(--tp-radius-sm);
+    color: var(--color-primary);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+
+    &:hover { color: var(--color-primary-hover); text-decoration: underline; }
+    &:focus-visible { outline: var(--tp-focus-outline); outline-offset: var(--tp-focus-offset); }
+  }
+
+  &__lock {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-inline-start: auto;
+  }
+
+  &__main {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  &__name {
+    flex: 1 1 420px;
+    min-width: 0;
+  }
+
+  &__title,
+  &__name-input {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 28px;
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.02em;
+    color: var(--color-foreground);
+  }
+
+  &__title { line-height: 52px; }
+
+  // reads as the heading until hovered / focused
+  &__name-input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 52px;
+    padding: 0 var(--tp-control-px);
+    margin-inline-start: calc(var(--tp-control-px) * -1);
+    border: 1px solid transparent;
+    border-radius: var(--tp-radius-md);
+    background: transparent;
+    outline: none;
+    transition:
+            background var(--duration-fast) var(--ease-standard),
+            border-color var(--duration-fast) var(--ease-standard),
+            box-shadow var(--duration-fast) var(--ease-standard);
+
+    &::placeholder { color: var(--color-muted-foreground); }
+    &:hover:not(:focus) { background: var(--glass-highlight); border-color: var(--color-border); }
+    &:focus {
+      background: var(--color-surface);
+      border-color: var(--color-secondary);
+      box-shadow: 0 0 0 4px var(--tp-primary-soft);
+    }
+    &[aria-invalid="true"] { border-color: var(--color-danger); }
+  }
+
+  &__status {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__label {
+    padding-inline-start: var(--space-xs);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    color: var(--tp-neutral-700);
+  }
+
+  &__segment {
+    display: flex;
+    gap: var(--space-xs);
+    padding: var(--space-xs);
+    border: 1px solid var(--tp-glass-rim-card);
+    border-radius: var(--tp-radius-pill);
+    background: var(--glass-highlight);
+  }
+
+  &__segment-item {
+    height: 34px;
+    padding: 0 var(--tp-control-px);
+    border: 0;
+    border-radius: var(--tp-radius-pill);
+    background: transparent;
+    color: var(--tp-neutral-700);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+    transition:
+            background var(--duration-base) var(--ease-standard),
+            color var(--duration-fast) var(--ease-standard),
+            transform var(--duration-fast) var(--ease-standard);
+
+    &:hover:not([aria-pressed="true"]) { color: var(--color-primary); }
+    &:active { transform: scale(.97); }
+    &:focus-visible { outline: var(--tp-focus-outline); outline-offset: var(--tp-focus-offset); }
+    &[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); }
+  }
+
+  // read-only status (organizer view)
+  &__status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: var(--tp-control-h-sm);
+    padding: 0 var(--tp-control-px);
+    border-radius: var(--tp-radius-pill);
+    background: var(--tp-status-live-bg);
+    color: var(--color-primary);
+    font-size: 13px;
+    font-weight: var(--weight-semibold);
+  }
+
+  // flat row under a glass hairline — not the global .tp-stats pill
+  &__stats {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 22px;
+    padding-top: 14px;
+    border-top: 1px solid var(--tp-glass-rim-card);
+    font-size: var(--text-sm);
+    color: var(--tp-neutral-700);
+  }
+
+  &__stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__stat-icon { color: var(--color-primary); }
+
+  &__stat-value {
+    color: var(--color-foreground);
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__stat-sep {
+    width: 1px;
+    height: 16px;
+    background: var(--tp-neutral-200);
+  }
+
+  &__note {
+    margin-inline-start: auto;
+    font-size: 12.5px;
+    color: var(--color-muted-foreground);
+  }
+}
+
+// ---- page shell (unchanged from your version) -----------------------------
+.tp-tour-editor {
+  --tp-tour-editor-bar-h: 60px;
+  --tp-tour-editor-pad-b: var(--space-sm);
+  // what sits below the page content at full scroll: body padding + the save
+  // bar + its bottom margin. The room workspace subtracts it so, scrolled to
+  // the end, the workspace fits exactly between the top bar and this tail.
+  --tp-tour-editor-tail: calc(var(--tp-tour-editor-pad-b) + var(--tp-tour-editor-bar-h) );
+
+  &:not(:has(> .tp-tour-editor__bar)) { --tp-tour-editor-tail: var(--tp-tour-editor-pad-b); }
+
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+
+  &__body {
+    flex: 1;
+    width: 100%;
+    margin-inline: auto;
+    box-sizing: border-box;
+    padding: var(--space-xl) var(--space-xl) var(--tp-tour-editor-pad-b);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  &__split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg);
+    align-items: start;
+
+    &--side { grid-template-columns: var(--tp-split-rail) minmax(0, 1fr); }
+  }
+
+  &__collapsed {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--tp-control-h-lg);
+    padding: 0 var(--space-sm) 0 var(--space-md);
+    border-radius: var(--tp-radius-lg);
+    font: inherit;
+    color: var(--color-foreground);
+    text-align: start;
+    cursor: pointer;
+    transition: transform var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
+
+    &:hover { transform: translateY(-2px); box-shadow: var(--tp-glass-shadow-card-hover); }
+    &:active { transform: scale(.99); }
+    &:focus-visible { outline: var(--tp-focus-outline); outline-offset: var(--tp-focus-offset); }
+  }
+
+  &__expand {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--color-primary);
+  }
+
+  &__collapsed-sep {
+    width: 1px;
+    height: 16px;
+    background: var(--tp-glass-divider);
+  }
+
+  &__bar {
+    position: sticky;
+    bottom: var(--space-md);
+    z-index: var(--tp-z-sticky);
+    width: calc(100% - 2 * var(--space-xl));
+    max-width: calc(1440px - 2 * var(--space-xl));
+    margin: 0 auto var(--space-md);
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-lg);
+    border-radius: var(--tp-radius-xl);
+    box-shadow: var(--tp-glass-inner), var(--tp-glass-shadow-lg);
+  }
+
+  &__state {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    font-size: var(--text-sm);
+  }
+}
+
+@media (max-width: 960px) {
+  .tp-tour-editor { --tp-tour-editor-pad-b: var(--space-md); }
+  .tp-tour-editor__body { padding: var(--space-md); }
+  .tp-tour-editor__split--side { grid-template-columns: minmax(0, 1fr); }
+  .tp-tour-editor__bar { width: calc(100% - 2 * var(--space-md)); padding-inline-start: var(--space-md); }
+  .tp-tour-master__note { margin-inline-start: 0; flex-basis: 100%; }
+}

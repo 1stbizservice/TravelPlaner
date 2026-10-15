@@ -1,4 +1,4 @@
-import {inject, Injectable} from "@angular/core";
+import {inject, Injectable, Service} from "@angular/core";
 import {Group, GroupMember, GroupRole} from "./group.model";
 import {
     AppMemberRole,
@@ -11,6 +11,7 @@ import {
 import {EntityConvert, PageDto} from "./contracts";
 import {catchError, Observable, of} from "rxjs";
 import {Filterable, FilterFrom, FilterField, FilterableFieldDef} from "../../../utils/types/type-pivoter";
+import {App} from "../../../app";
 
 export interface EGroupDto {
     id: string;
@@ -55,11 +56,7 @@ export type GroupMemberFilter = FilterFrom<typeof GroupMemberFilterFields>
 export enum GroupMemberSort { Name='Name', Role='Role'}
 
 
-@Injectable(
-    {
-        providedIn: 'root'
-    }
-)
+@Service()
 export class GroupRepo {
     private readonly GroupClient = inject(GroupClient);
     loadGroups(pageNumber: number, pageSize: number, sorts: string[], filter: GroupFilter) : Observable<PageDto<EGroupDto>> {
@@ -77,4 +74,30 @@ export class GroupRepo {
     loadUserMember(groupId: string) : Observable<EUserGroupMemberDto> {
         return this.GroupClient.currentMember(groupId);
     }
+
+    extractPermission(actor: EUserGroupMemberDto, member: GroupMember) :MemberPermission  {
+        if (actor.id === member.id) return readOnlyPerm;
+        if (actor.isOwner) return  fullAccessPerm;
+        if (actor.role === AppMemberRole.PRIMARY && member.groupRole == AppMemberRole.PARTICIPANT)
+            return exceptRolePerm;
+        return readOnlyPerm;
+    }
+    availableRolesToAdd(actor: EUserGroupMemberDto) : AppMemberRole[] {
+        if (actor.isOwner) return [AppMemberRole.PARTICIPANT, AppMemberRole.PRIMARY]
+        if (actor.role === AppMemberRole.PRIMARY) return [AppMemberRole.PARTICIPANT]
+        return []
+    }
+}
+
+export interface MemberPermission {
+    canRename: boolean, canChangeRole: boolean, canDelete: boolean
+}
+const readOnlyPerm : MemberPermission = {
+    canRename: false, canChangeRole: false, canDelete: false
+}
+const fullAccessPerm : MemberPermission = {
+    canRename: true, canChangeRole: true, canDelete: true
+}
+const exceptRolePerm : MemberPermission = {
+    canRename: true, canChangeRole: false, canDelete: true
 }

@@ -1,27 +1,32 @@
 <ng-container *transloco="let t; prefix: 'calendar'">
+  @let r = draft();
   @if (mode() === 'range') {
     <div class="tp-calendar__ends" aria-live="polite">
       <span class="tp-calendar__end" [attr.aria-current]="picking() === 'start' ? 'step' : null">
         <span class="tp-calendar__end-label">{{ t('ends.start') }}</span>
-        <strong class="tp-calendar__end-value">{{ startLabel() ?? t('ends.none') }}</strong>
+        <strong class="tp-calendar__end-value">
+          @if (r.from) { {{ r.from | localDate }} } @else { {{ t('ends.none') }} }
+        </strong>
       </span>
       <span class="tp-calendar__end" [attr.aria-current]="picking() === 'end' ? 'step' : null">
         <span class="tp-calendar__end-label">{{ t('ends.end') }}</span>
-        <strong class="tp-calendar__end-value">{{ endLabel() ?? t('ends.choose') }}</strong>
+        <strong class="tp-calendar__end-value">
+          @if (r.to) { {{ r.to | localDate }} } @else { {{ t('ends.choose') }} }
+        </strong>
       </span>
     </div>
   }
 
   <div class="tp-calendar__head">
-    <strong class="tp-calendar__title" [id]="titleId" aria-live="polite">{{ monthLabel() }}</strong>
+    <strong class="tp-calendar__title" [id]="titleId" aria-live="polite">{{ cal.month() | date: 'LLLL y' : undefined : locale() }}</strong>
     <button type="button" class="tp-icon-btn tp-icon-btn--sm"
             [attr.aria-label]="t('nav.prev')" [title]="t('nav.prev')"
-            [disabled]="!canPrev()" (click)="shiftMonth(-1)">
+            [disabled]="!cal.canPrev()" (click)="cal.shift(-1)">
       <span class="tp-icon tp-icon--md" aria-hidden="true">chevron_left</span>
     </button>
     <button type="button" class="tp-icon-btn tp-icon-btn--sm"
             [attr.aria-label]="t('nav.next')" [title]="t('nav.next')"
-            [disabled]="!canNext()" (click)="shiftMonth(1)">
+            [disabled]="!cal.canNext()" (click)="cal.shift(1)">
       <span class="tp-icon tp-icon--md" aria-hidden="true">chevron_right</span>
     </button>
   </div>
@@ -30,8 +35,9 @@
          [attr.aria-multiselectable]="mode() === 'range' ? 'true' : null" (keydown)="onGridKey($event)">
     <thead>
       <tr>
-        @for (w of weekdays(); track $index) {
-          <th scope="col" class="tp-calendar__weekday" [attr.abbr]="w.long">{{ w.short }}</th>
+        @for (w of cal.weekdays(); track $index) {
+          <th scope="col" class="tp-calendar__weekday"
+              [attr.abbr]="w | date: 'EEEE' : undefined : locale()">{{ w | date: 'EEEEEE' : undefined : locale() }}</th>
         }
       </tr>
     </thead>
@@ -42,10 +48,10 @@
             <td role="gridcell" class="tp-calendar__cell"
                 [class.is-range-start]="c.start" [class.is-range-end]="c.end" [class.is-in-range]="c.mid"
                 [attr.aria-selected]="c.edge || c.mid">
-              <button type="button" class="tp-calendar__day" [class.tp-calendar__day--outside]="c.outside"
-                      [attr.aria-label]="c.ariaLabel" [attr.aria-current]="c.today ? 'date' : null"
+              <button type="button" class="tp-calendar__day" [class.tp-calendar__day--outside]="!c.inMonth"
+                      [attr.aria-label]="c.date | localDate" [attr.aria-current]="c.today ? 'date' : null"
                       [tabindex]="c.focusable ? 0 : -1" [disabled]="c.disabled"
-                      (click)="pick(c.date)">{{ c.label }}</button>
+                      (click)="pick(c)">{{ c.day }}</button>
             </td>
           }
         </tr>
@@ -67,7 +73,7 @@
             {{ t('hint.start') }}
           }
         } @else {
-          {{ singleLabel() ?? t('hint.single') }}
+          @if (r.from) { {{ r.from | localDate }} } @else { {{ t('hint.single') }} }
         }
       </span>
       <button type="button" class="tp-btn tp-btn--ghost" (click)="cancel()">{{ t('actions.cancel') }}</button>

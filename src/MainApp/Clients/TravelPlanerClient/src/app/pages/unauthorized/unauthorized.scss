@@ -4,7 +4,7 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: tp-center;
   padding: 96px 24px 48px;
   background: var(--gradient-aurora);
   font-family: var(--font-sans);
@@ -17,7 +17,7 @@
   padding: var(--space-xl);
   border-radius: var(--tp-radius-lg);
   box-shadow: var(--shadow-lg), var(--shadow-inner-glass);
-  text-align: center;
+  text-align: tp-center;
 }
 
 .unauthorized-icon {
@@ -28,8 +28,8 @@
   background: rgba(214, 50, 48, 0.12);
   color: var(--color-danger);
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: tp-center;
+  justify-content: tp-center;
 }
 
 .unauthorized-icon mat-icon {
@@ -75,8 +75,8 @@
 .unauthorized-button {
   width: 100%;
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  align-items: tp-center;
+  justify-content: tp-center;
   gap: 8px;
   padding: 13px 20px;
   border: none;

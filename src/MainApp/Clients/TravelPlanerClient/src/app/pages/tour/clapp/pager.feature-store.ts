@@ -1,26 +1,9 @@
-import {
-    patchState,
-    signalStore,
-    signalStoreFeature,
-    type,
-    withComputed, withHooks,
-    withMethods,
-    withState
-} from "@ngrx/signals";
+import {patchState, signalStoreFeature, type, withComputed, withMethods} from "@ngrx/signals";
 import {computed} from "@angular/core";
 import {CalculateNextPage, CalculatePreviousPage, CalculateTotalPages} from "../../../utils/helpers/pages";
-import {RoomDto} from "../../../api/generated-client";
-import {distinctUntilChanged, filter, Observable, pipe, switchMap, tap} from "rxjs";
+import {distinctUntilChanged, filter, Observable, of, pipe, switchMap, tap} from "rxjs";
 import {rxMethod} from "@ngrx/signals/rxjs-interop";
-import {Trip} from "../cldomain/tour.model";
-import {
-    EntityId,
-    EntityState,
-    SelectEntityId,
-    setAllEntities,
-    upsertEntities,
-    withEntities
-} from "@ngrx/signals/entities";
+import {EntityId, SelectEntityId, setAllEntities, withEntities} from "@ngrx/signals/entities";
 import {tapResponse} from "@ngrx/operators";
 import {EntityConvert, PageDto} from "../cldomain/contracts";
 import {isEqual} from "lodash";
@@ -55,12 +38,17 @@ export function withPagination<TState extends PageState<TFilter>, TEntity extend
     return signalStoreFeature(
         type<{ state: PageState<TFilter> }>(),
         withEntities<TEntity>(pageEntityConfig),
+
         withComputed((store, entityMap = store.entityMap, selectedEntityId = store.selectedEntityId )=> ({
             TotalPages: computed(()=> CalculateTotalPages(store.PageSize(), store.TotalRecords())),
             IsPending: computed(()=> store.Loading()),
             IsFulfilled: computed(()=> !store.Loading() && store.Errors() === '' ),
             IsError: computed(()=> !store.Loading() && store.Errors() !== ''),
-            selectedEntity: computed<TEntity | null>(()=> selectedEntityId() ? entityMap()[selectedEntityId() ?? ''] : null)
+            selectedEntity: computed<TEntity | null>(()=> {
+                const selectedId = store.selectedEntityId();
+                if (!selectedId) return  null;
+                return entityMap()[selectedId] ?? null
+            })
         })),
         withMethods((store)=> ({
             nextPage: () => {patchState(store, {PageNumber: CalculateNextPage(store.PageNumber(), store.TotalPages())})},
@@ -72,19 +60,31 @@ export function withPagination<TState extends PageState<TFilter>, TEntity extend
                     filter((p) => p !== null ),
                     distinctUntilChanged(isEqual),
                     tap(()=> patchState(store, {Loading: true})),
-                    switchMap((p)=> repoLoader(p).pipe(
-                        tapResponse({
-                            next: (pageDto)=> {
-                                let entities = pageDto.payload.map<TEntity>(entityConvert);
-                                patchState(store, {TotalRecords: pageDto.total, Errors: ''}, setAllEntities<TEntity>(entities, pageEntityConfig));
-                                if (!store.entityMap()[store.selectedEntityId() ?? '']) {
-                                    patchState(store, {selectedEntityId: null})
-                                }
-                            },
-                            error: (error) => patchState(store, {Errors: `cannot-load-${pageEntityConfig.name}`}),
-                            finalize: ()=> {patchState(store, {Loading: false})}
-                        })
-                    ))
+
+                    switchMap((p: TQueryParams)=> {
+                        if (p.PageNumber === -1)
+                        {
+                            patchState(store, {PageNumber: 1});
+                            return of(null);
+                        }
+
+                        return repoLoader(p).pipe(
+                            tapResponse({
+                                next: (pageDto)=> {
+                                    let entities = pageDto.payload.map<TEntity>(entityConvert);
+                                    patchState(store, {TotalRecords: pageDto.total, Errors: ''}, setAllEntities<TEntity>(entities, pageEntityConfig));
+                                    if (!store.entityMap()[store.selectedEntityId() ?? '']) {
+                                        patchState(store, {selectedEntityId: null})
+                                    }
+                                },
+                                error: (error) => patchState(store, {
+                                    Errors: `cannot-load-${pageEntityConfig.name}`,
+
+                                }),
+                                finalize: ()=> {patchState(store, {Loading: false})}
+                            })
+                        )
+                    })
                 )
             ),
             setFilter: (filter: Partial<TFilter>) => patchState(store, (state)=> ({Filter: {...state.Filter, ...filter}, PageNumber: 1})),

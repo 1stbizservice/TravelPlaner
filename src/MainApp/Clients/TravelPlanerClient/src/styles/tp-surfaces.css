@@ -388,7 +388,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-lg);
+  padding: var(--tp-scrim-p);
   background: var(--tp-scrim);
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
@@ -396,6 +396,8 @@
 }
 .tp-scrim--top { align-items: flex-start; overflow-y: auto; }
 .tp-scrim--quiet { background: var(--tp-scrim-quiet); }
+/* less air around the dialog, for data-heavy dialogs */
+.tp-scrim--tight { --tp-scrim-p: var(--tp-scrim-p-tight); }
 
 .tp-dialog {
   position: relative;
@@ -412,6 +414,27 @@
 .tp-dialog--md { max-width: 560px; }
 .tp-dialog--lg { max-width: 860px; }
 .tp-dialog--xl { max-width: 1120px; }
+/* fixed height = the viewport minus the scrim gap. Content (filtering, panels)
+   never resizes the dialog; the body scrolls instead. */
+.tp-dialog--fill { height: calc(100dvh - 2 * var(--tp-scrim-p)); max-height: none; }
+
+/* Snap body: the form scrolls away and the last pane locks to the bottom
+   edge. A pane is exactly one body-viewport tall, so its own list scrolls
+   inside it. Pair with .tp-dialog--fill. */
+.tp-dialog__body--snap {
+  container-type: size;
+  scroll-snap-type: y proximity;
+  scroll-padding-block: 0 var(--space-xs);
+}
+.tp-dialog__body--snap > :first-child { scroll-snap-align: start; }
+.tp-dialog__pane {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  height: 100cqh;
+  min-height: 0;
+  scroll-snap-align: end;
+}
 
 .tp-dialog__header {
   display: flex;
@@ -449,11 +472,14 @@
   gap: var(--space-md);
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0 var(--tp-dialog-p);
 }
 .tp-dialog__footer {
   display: flex;
-  align-items: center;
+  align-items:center;
+
+  flex-direction: row;
   gap: var(--space-sm);
   padding: var(--space-md) var(--tp-dialog-p) var(--tp-dialog-p);
 }

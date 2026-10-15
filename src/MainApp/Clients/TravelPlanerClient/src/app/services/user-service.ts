@@ -1,7 +1,11 @@
 import {inject, Service, signal} from "@angular/core";
 import {UserClient} from "../api/generated-client";
 import {CheckExistService, CheckExistServiceAsync} from "./interfaces/CheckExistService";
-import {catchError, map, Observable, of, tap} from "rxjs";
+import {catchError, filter, map, Observable, of, pipe, switchMap, tap} from "rxjs";
+import {patchState, signalStore, withHooks, withMethods, withState} from "@ngrx/signals";
+import {rxMethod} from "@ngrx/signals/rxjs-interop";
+import {AuthService} from "./auth-service";
+import {tapResponse} from "@ngrx/operators";
 
 @Service()
 export class UserService implements CheckExistServiceAsync {
@@ -26,6 +30,33 @@ export class UserService implements CheckExistServiceAsync {
     }
 
 }
+
+const UserInitState: UserInfo = {displayName: '', email: ''}
+
+export const UserStore = signalStore(
+    {providedIn: 'root'},
+    withState(UserInitState),
+    withMethods((store, userClient = inject(UserClient))=> ({
+        load: rxMethod<boolean>(
+            pipe(
+                filter(v=> v),
+                switchMap(_=> userClient.detail()),
+                tapResponse({
+                    next: (value) => {
+                        patchState(store, {displayName: value.displayName, email: value.email})
+                        console.log(store.displayName());
+                    },
+                    error: (_) => {}
+                })
+            )
+        )
+    })),
+    withHooks({
+        onInit: (store, authService = inject(AuthService)) => {
+            store.load(authService.IsAuthorized);
+        }
+    })
+)
 
 export type UserInfo = {
     displayName: string,

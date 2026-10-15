@@ -1,6 +1,6 @@
 import {
   afterNextRender, booleanAttribute, ChangeDetectionStrategy, Component, computed,
-  effect, ElementRef, Injector, input, output, viewChild, ViewEncapsulation, inject,
+  effect, ElementRef, Injector, input, output, viewChild, ViewEncapsulation, inject, Input,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 
@@ -39,12 +39,9 @@ let nextId = 0;
   styleUrl: './confirm-dialog.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    '(document:keydown.escape)': 'onEscape()',
-  },
+
 })
 export class ConfirmDialog {
-  readonly open = input(false, { transform: booleanAttribute });
   readonly type = input<ConfirmDialogType>('info');
   readonly title = input.required<string>();
   readonly message = input<string>('');
@@ -55,7 +52,6 @@ export class ConfirmDialog {
   /** OK is in flight: both buttons lock and Escape / scrim clicks are ignored. */
   readonly busy = input(false, { transform: booleanAttribute });
   /** Scrim click cancels. Off for dialogs that must be answered. */
-  readonly dismissible = input(true, { transform: booleanAttribute });
 
   readonly confirm = output<void>();
   readonly cancel = output<void>();
@@ -64,24 +60,9 @@ export class ConfirmDialog {
   protected readonly titleId = `tp-confirm-title-${++nextId}`;
   protected readonly messageId = `tp-confirm-msg-${nextId}`;
 
-  private readonly okBtn = viewChild<ElementRef<HTMLButtonElement>>('okBtn');
-  private readonly cancelBtn = viewChild<ElementRef<HTMLButtonElement>>('cancelBtn');
-  private readonly injector = inject(Injector);
-  private returnFocus: HTMLElement | null = null;
 
   constructor() {
-    effect(() => {
-      if (this.open()) {
-        this.returnFocus = document.activeElement as HTMLElement | null;
-        afterNextRender(() => {
-          const target = this.type() === 'danger' ? this.cancelBtn() : this.okBtn();
-          target?.nativeElement.focus();
-        }, { injector: this.injector });
-      } else if (this.returnFocus) {
-        this.returnFocus.focus?.();
-        this.returnFocus = null;
-      }
-    });
+
   }
 
   protected onOk(): void {
@@ -92,21 +73,4 @@ export class ConfirmDialog {
     if (!this.busy()) this.cancel.emit();
   }
 
-  protected onEscape(): void {
-    if (this.open()) this.onCancel();
-  }
-
-  protected onScrim(event: MouseEvent): void {
-    if (this.dismissible() && event.target === event.currentTarget) this.onCancel();
-  }
-
-  /** Two buttons, so the focus trap is just a wrap-around. */
-  protected trapTab(event: Event): void {
-    const e = event as KeyboardEvent;
-    const first = this.cancelBtn()?.nativeElement;
-    const last = this.okBtn()?.nativeElement;
-    if (!first || !last) return;
-    if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
-    else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
-  }
 }

@@ -21,6 +21,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--tp-radius-lg);
   box-shadow: var(--shadow-sm);
+
 }
 /* inside a panel that already draws the chrome */
 .tp-table-wrap--flush { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
@@ -150,7 +151,12 @@
 .tp-grid__search { display: flex; align-items: center; gap: var(--space-xs); min-width: 0; }
 
 .tp-grid__body { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
-.tp-grid__body--scroll { max-height: var(--tp-grid-max-h, 60vh); }
+/*.tp-grid__body--scroll { max-height: var(--tp-grid-max-h, 60vh); }*/
+
+/* fill the parent's remaining height (inside .tp-dialog__pane); the body
+   scrolls, head + foot stay put. Keeps ~3 rows even when a panel is open. */
+.tp-grid--fill { flex: 1 1 auto; min-height: calc(var(--tp-row-head-h) + 3 * var(--tp-row-h)); }
+.tp-grid--fill > .tp-grid__body { flex: 1 1 auto; max-height: none; }
 
 .tp-grid__row {
   min-height: var(--tp-row-h);
@@ -245,6 +251,7 @@
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
+  margin-top: var(--space-sm);
 }
 .tp-pager__page:hover { background: var(--color-muted); color: var(--color-primary); }
 .tp-pager__page[aria-current="page"],

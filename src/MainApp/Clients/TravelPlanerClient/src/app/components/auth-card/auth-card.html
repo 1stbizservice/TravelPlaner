@@ -1,30 +1,30 @@
-<div class="auth-wrap" #cardWrap>
-    <div class="auth-card glass glass-strong">
-        <mat-button-toggle-group class="mode-switch" [value]="currentMode().value" (change)="switchMode.emit($event)"
+<div class="tp-stage" #cardWrap>
+    <div class="tp-auth tp-glass tp-glass--strong tp-glass tp-glass tp-glass--strong">
+        <mat-button-toggle-group class="tp-segment tp-auth__switch" [value]="currentMode().value" (change)="switchMode.emit($event)"
                                  hideSingleSelectionIndicator="true">
             @for ( mode of listModes(); track mode.value) {
                 <mat-button-toggle [value]="mode.value">{{ mode.text }}</mat-button-toggle>
             }
         </mat-button-toggle-group>
-        <h2 class="auth-heading"> {{headerText()}}</h2>
-        <p class="auth-subtext">{{subHeaderText()}}</p>
+        <h2 class="tp-auth__heading"> {{headerText()}}</h2>
+        <p class="tp-auth__subtext">{{subHeaderText()}}</p>
         <ng-content >
 
         </ng-content>
 
-        <div class="auth-switch-text">
-            {{switchText() }}<button type="button" class="link-btn" (click)="switchMode.emit($event)">{{ switchActionText() }}</button>
+        <div class="tp-auth__footnote">
+            {{switchText() }}<button type="button" class="tp-btn tp-btn--link" (click)="switchMode.emit($event)">{{ switchActionText() }}</button>
         </div>
         <ng-container *transloco="let t; prefix 'auth'" >
             @if (currentMode().value !== 'forgot') {
-                <div class="social-block">
-                    <div class="divider"><span></span><em>{{ t('socialDivider') }}</em><span></span></div>
-                    <div class="social-row">
-                        <button matButton="outlined" type="button" class="social-btn">
+                <div class="tp-auth__social">
+                    <div class="tp-divider"><span></span><em>{{ t('socialDivider') }}</em><span></span></div>
+                    <div class="tp-auth__social-row">
+                        <button matButton="outlined" type="button" class="tp-btn tp-btn--outline">
                             <img src="assets/svgs/googleIcon.svg" alt="Google" width="18" height="18">
                             {{ t('continueGoogle') }}
                         </button>
-                        <button matButton="outlined" type="button" class="social-btn">
+                        <button matButton="outlined" type="button" class="tp-btn tp-btn--outline">
                             <img src="assets/svgs/appleIcon.svg" alt="Apple" width="18" height="18">
                             {{ t('continueApple') }}
                         </button>

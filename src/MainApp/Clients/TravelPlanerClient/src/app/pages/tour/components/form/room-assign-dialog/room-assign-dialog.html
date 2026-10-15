@@ -1,49 +1,49 @@
 <div class="tp-scrim">
     <div class="tp-dialog" role="dialog" aria-modal="true" aria-labelledby="tp-add-title" (click)="$event.stopPropagation()">
-        <div class="tp-dialog__head">
+        <div class="tp-dialog__header">
             <h3 class="tp-dialog__title" id="tp-add-title">Add members to {{ roomStore.selectedEntity()?.name }}</h3>
             <button type="button" class="tp-icon-btn tp-icon-btn--sm" aria-label="Close" (click)="closeAddMembers()">
                 <span class="tp-icon tp-icon--sm" aria-hidden="true">close</span>
             </button>
         </div>
 
-        <div class="tp-dialog__search">
+        <div class="tp-input-wrap">
             <span class="tp-icon tp-icon--sm tp-icon--muted" aria-hidden="true">search</span>
             <input #addSearch type="text" placeholder="Search members" [formControl]="searchControl" />
         </div>
 
-        <div class="tp-dialog__list">
-            @for (member of assignments(); track member.id) {
-                @let disabled = member.roomId !== '';
-                <label class="tp-roster-row" [class.tp-roster-row--disabled]="disabled">
-                    <input type="checkbox" #checkBox [checked]="selectedMemberIds.has(member.id)" [disabled]="disabled" tabindex="-1"
-                           (change)="selectMember(member.id,$event )" />
-                    <div class="tp-roster-row__body">
-                        <div class="tp-roster-row__name">{{ member.name }}</div>
-                        @if (disabled) {
-                            <div class="tp-roster-row__note">Already in {{ member.roomName }}</div>
-                        }
+        <div class="tp-dialog__body">
+<!--            @for (member of assignments(); track member.id) {-->
+<!--                @let disabled = member.roomId !== '';-->
+<!--                <label class="tp-popover__item" [class.is-disabled]="disabled">-->
+<!--                    <input type="checkbox" #checkBox [checked]="selectedMemberIds.has(member.id)" [disabled]="disabled" tabindex="-1"-->
+<!--                           (change)="selectMember(member.id,$event )" />-->
+<!--                    <div class="tp-grow">-->
+<!--                        <div class="">{{ member.name }}</div>-->
+<!--                        @if (disabled) {-->
+<!--                            <div class="tp-popover__note">Already in {{ member.roomName }}</div>-->
+<!--                        }-->
 
-                    </div>
-                    @if (disabled) {
-                        <button  type="button" class="tp-icon-btn tp-icon-btn--xs"
-                                [attr.aria-label]="'Move ' + member.name + ' here'" [title]="'Move ' + member.name + ' here'"
-                                (click)="reAssign(member.id, member.roomId); $event.stopPropagation()">
-                            <span class="tp-icon tp-icon--sm" aria-hidden="true">arrow_forward</span>
-                        </button>
-                    }
+<!--                    </div>-->
+<!--                    @if (disabled) {-->
+<!--                        <button  type="button" class="tp-icon-btn tp-icon-btn&#45;&#45;xs"-->
+<!--                                [attr.aria-label]="'Move ' + member.name + ' here'" [title]="'Move ' + member.name + ' here'"-->
+<!--                                (click)="reAssign(member.id, member.roomId); $event.stopPropagation()">-->
+<!--                            <span class="tp-icon tp-icon&#45;&#45;sm" aria-hidden="true">arrow_forward</span>-->
+<!--                        </button>-->
+<!--                    }-->
 
-                </label>
-            }
-            @if (assignments().length === 0) {
-                <p class="tp-roster-row__note">No matches.</p>
-            }
+<!--                </label>-->
+<!--            }-->
+<!--            @if (assignments().length === 0) {-->
+<!--                <p class="tp-popover__note">No matches.</p>-->
+<!--            }-->
         </div>
 
-        <div class="tp-dialog__foot">
-            @if (roomStore.UnassignedMembers().members.length <= roomStore.MaxRoomSize() ) {
-                <button type="button" class="tp-btn tp-btn--ghost tp-btn--sm" (click)="fillRoom()">Add everyone left</button>
-            }
+        <div class="tp-dialog__footer">
+<!--            @if (roomStore.UnassignedMembers().members.length <= roomStore.MaxRoomSize() ) {-->
+<!--                <button type="button" class="tp-btn tp-btn&#45;&#45;ghost tp-btn&#45;&#45;sm" (click)="fillRoom()">Add everyone left</button>-->
+<!--            }-->
             <button type="button" class="tp-btn tp-btn--primary tp-btn--sm" (click)="closeAddMembers()">Done</button>
         </div>
     </div>

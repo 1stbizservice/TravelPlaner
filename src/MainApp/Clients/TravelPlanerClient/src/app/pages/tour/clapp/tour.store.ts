@@ -10,7 +10,7 @@ import {
     withState
 } from "@ngrx/signals";
 
-import {computed, inject} from "@angular/core";
+import {computed, inject, Injectable} from "@angular/core";
 
 import {
     DefaultInitPageState,
@@ -18,12 +18,13 @@ import {
     PageQueryParams,
     PageState,
     withPagination
-} from "./base.store";
+} from "./pager.feature-store";
 import {GroupStore} from "./group.store";
 import {ETourDto, TourFilter, TourRepo, TourSortCategory, TourStat} from "../cldomain/tour.repo";
 import {rxMethod} from "@ngrx/signals/rxjs-interop";
 import {distinctUntilChanged, filter, pipe, switchMap, tap} from "rxjs";
 import {tapResponse} from "@ngrx/operators";
+import {withSaveSelected} from "./save-selected.feature-store";
 
 
 
@@ -39,14 +40,18 @@ const TourInitState :TourState  = {
 interface TourQueryParams extends PageQueryParams<TourFilter> {
     GroupId: string
 }
-
-export const TourStore = signalStore(
+@Injectable()
+export class TourStore extends signalStore(
     withState(TourInitState),
     withFeature((store, tourRepo = inject(TourRepo) )=> withPagination({
          entityConvert: tourRepo.TourEntityConverter, pageEntityConfig: TourEntityCfg
         , repoLoader: (queryParams: TourQueryParams) => tourRepo.loadTours(queryParams.GroupId,queryParams.PageSize, queryParams.PageNumber, queryParams.Sorts
             , undefined, queryParams.Filter.Name, queryParams.Filter.Status, queryParams.Filter.CreatedFrom, queryParams.Filter.CreatedTo )
     })),
+    withFeature(store=>
+        withSaveSelected('tour')
+    ),
+
     withComputed((store,  groupStore = inject(GroupStore) )=> ({
             TourQueryParams: computed<TourQueryParams | null>(()=> (groupStore.selectedEntityId() ?? '').toString() !== ''
                 ? {GroupId: (groupStore.selectedEntityId() ?? '').toString(), PageNumber: store.PageNumber(),PageSize: store.PageSize(), Sorts: store.Sorts(), Filter: store.Filter() }
@@ -74,4 +79,4 @@ export const TourStore = signalStore(
             void store.loadTourStat(store.GroupId);
         }
     })
-)
+){}

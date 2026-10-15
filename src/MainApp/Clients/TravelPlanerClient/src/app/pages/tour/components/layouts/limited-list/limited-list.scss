@@ -1,0 +1,19 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;              /* consumers can override; the component reads the real value */
+  position: relative;    /* containing block for hidden items */
+  flex: 1 1 0;
+  min-width: 0;
+}
+.item, .ellipsis { flex: none; }
+
+/* Hidden but still measurable: out of the flow, keeps its natural width. */
+.overflow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  visibility: hidden;
+  pointer-events: none;
+}

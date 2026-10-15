@@ -1,0 +1,241 @@
+<ng-template #rowNote   >
+    <ng-container *transloco="let t; prefix: 'tour.detail.paste'">
+
+        <div #rowNoteContent class="tp-room-paste-note tp-glass tp-glass--strong" role="status" popover="manual"
+             [class.is-open]="isPinned()"
+              >
+            @if (noteRow(); as n) {
+                @let  existing = n.Room.status === 'exist';
+                <div class="tp-room-paste-note__head">
+                    <span class="tp-icon tp-icon--md tp-room-paste__room" [class.tp-room-paste__room--new]="!existing" aria-hidden="true">{{ existing ? 'meeting_room' : 'add_circle' }}</span>
+                    <div class="tp-room-paste-note__titles">
+                        <strong class="tp-room-paste-note__title tp-room-paste__room" [class.tp-room-paste__room--new]="!existing">{{ n.Room.name }}</strong>
+                        <span class="tp-room-paste-note__meta">
+                    {{ t(existing ? 'note.existing' : 'note.new') }} · {{ t('note.members.' + (n.Members.length === 1 ? 'one' : 'other'), { count: n.Members.length }) }}
+                  </span>
+                    </div>
+                    @if (isPinned()) {
+                        <button type="button" class="tp-icon-btn tp-icon-btn--sm " [attr.aria-label]="t('note.close')" (click)="unpin()">
+                            <span class="tp-icon tp-icon--sm" aria-hidden="true">close</span>
+                        </button>
+                    } @else {
+                        <span class="tp-room-paste-note__hint">{{ t('note.pinHint') }}</span>
+                    }
+                </div>
+                <ul class="tp-room-paste-note__list">
+                    <li class="tp-room-paste-note__line">
+                        <span class="tp-icon tp-icon--sm tp-room-paste__room" [class.tp-room-paste__room--new]="!existing" aria-hidden="true">{{ existing ? 'meeting_room' : 'add_circle' }}</span>
+                        <span>
+                    {{ t(existing ? 'note.updateRoom' : 'note.addRoom') }}
+                            <q class="tp-room-paste__room" [class.tp-room-paste__room--new]="!existing">{{ n.Room.name }}</q>
+                  </span>
+                    </li>
+                    @for (m of n.Members; track m.id) {
+                        <li class="tp-room-paste-note__line">
+                            <span class="tp-icon tp-icon--sm tp-room-paste__who--{{ m.status }}" aria-hidden="true">{{ m.icon }}</span>
+                            @switch (m.status) {
+                                @case ('stay') {
+                                    <span>
+                          {{ t('note.stay.lead') }} <q class="tp-room-paste__who tp-room-paste__who--stay">{{ m.name }}</q>
+                                        {{ t('note.stay.in') }} <q class="tp-room-paste__room">{{ n.Room.name }}</q>
+                        </span>
+                                }
+                                @case ('new') {
+                                    <span>
+                          {{ t('note.moveNew.lead') }} <q class="tp-room-paste__who tp-room-paste__who--new">{{ m.name }}</q>
+                                        {{ t('note.moveNew.rest') }} <q class="tp-room-paste__room" [class.tp-room-paste__room--new]="!existing">{{ n.Room.name }}</q>
+                        </span>
+                                }
+                                @case ('move') {
+                                    <span>
+                          {{ t('note.moveExisting.lead') }} <q class="tp-room-paste__who tp-room-paste__who--move">{{ m.name }}</q>
+                                        {{ t('note.moveExisting.from') }} <q class="tp-room-paste__room">{{ m.fromRoom }}</q>
+                                        {{ t('note.moveExisting.to') }} <q class="tp-room-paste__room" [class.tp-room-paste__room--new]="!existing">{{ n.Room.name }}</q>
+                        </span>
+                                }
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+
+    </ng-container>
+</ng-template>
+
+<ng-container *transloco="let t; prefix: 'tour.detail.paste'">
+
+    <section class="tp-room-paste" aria-labelledby="pasteTitle">
+        <div class="tp-room-paste__head">
+            <span class="tp-icon tp-icon--md tp-icon--primary" aria-hidden="true">content_paste</span>
+            <div class="tp-grow">
+                <h3 class="tp-room-paste__title" id="pasteTitle">{{ t('title') }}</h3>
+                <p class="tp-room-paste__body">{{ t('body') }}</p>
+            </div>
+        </div>
+
+        <div class="tp-room-paste__grid">
+            <textarea class="tp-textarea tp-textarea--code tp-room-paste__input" spellcheck="false"
+                #text [placeholder]="t('input.placeholder')" [attr.aria-label]="t('input.label')"
+               [formControl]="formControl" ></textarea>
+
+            <div class="tp-room-paste__side">
+
+                <div class="tp-room-paste__stage" #stage>
+                    <div class="tp-table-wrap tp-room-paste__preview" aria-live="polite">
+                        @if (rows().length) {
+                            <table class="tp-table tp-table--compact">
+                                <thead>
+                                <tr>
+                                    <th scope="col" >
+                                        <span class="tp-room-paste__key" tabindex="0" aria-describedby="pasteLegend-room">
+                                            <span class="tp-room-paste__key-word tp-room-paste__key-word--room">{{ t('preview.room') }}</span>
+                                        </span>
+                                        <span id="pasteLegend-room" class="tp-room-paste-legend tp-glass tp-glass--strong" role="tooltip">
+                                            <strong class="tp-room-paste-legend__title">{{ t('legend.room.title') }}</strong>
+                                            <span class="tp-room-paste-legend__item tp-room-paste-legend__item--primary">{{ t('legend.room.existing') }}</span>
+                                            <span class="tp-room-paste-legend__item tp-room-paste-legend__item--accent">{{ t('legend.room.new') }}</span>
+                                          </span>
+                                    </th>
+                                    <th scope="col">
+                                         <span class="tp-room-paste__key" tabindex="0" aria-describedby="pasteLegend-room">
+                                            <span class="tp-room-paste__key-word tp-room-paste__key-word--member">{{ t('preview.people') }}</span>
+                                        </span>
+                                        <span id="pasteLegend-member" class="tp-room-paste-legend tp-glass tp-glass--strong" role="tooltip">
+                                            <strong class="tp-room-paste-legend__title">{{ t('legend.member.title') }}</strong>
+                                            <span class="tp-room-paste-legend__item tp-room-paste-legend__item--primary">{{ t('legend.member.move') }}</span>
+                                            <span class="tp-room-paste-legend__item tp-room-paste-legend__item--tertiary">{{ t('legend.member.stay') }}</span>
+                                            <span class="tp-room-paste-legend__item tp-room-paste-legend__item--accent">{{ t('legend.member.new') }}</span>
+                                        </span>
+                                    </th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                    @for (row of rows(); track $index; let i = $index) {
+                                        <tr class="tp-room-paste__row" tabindex="0" #row
+                                            [class.is-active]="active() === i" [class.is-selected]="isPinned() && pinned() === i"
+                                            [attr.aria-describedby]="active() === i ? 'pasteNote' : null"
+                                            (pointerenter)="peek(i, $event)" (pointerleave)="unpeek(i)"
+                                             (blur)="unpeek(i)"
+                                            (click)="tap(i, $event)"
+                                            (keydown.escape)="unpin()"
+                                            [style.anchor-name]="(pinned() ?? active()) === i ? '--row-note': null  "
+
+                                        >
+                                            <td class="tp-table__name">
+                                                <span class="tp-room-paste__room" [class.tp-room-paste__room--new]="row.Room.status !== 'exist'">{{ row.Room.name }}</span>
+                                                @if (isPinned() && pinned() === i) {
+                                                    <span class="tp-icon tp-icon--xs tp-icon--primary" aria-hidden="true">push_pin</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <span class="tp-room-paste__people">
+                                                  @for (m of row.Members; track m.id) {
+                                                      <span class="tp-room-paste__who tp-room-paste__who--{{ m.status }}">{{ m.name }}</span>
+                                                  } @empty {
+                                                      <span class="tp-u-muted">{{ t('preview.noMembers') }}</span>
+                                                  }
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        } @else {
+                            <p class="tp-empty tp-empty--inline tp-room-paste__none">{{ t('preview.empty') }}</p>
+                        }
+                    </div>
+
+                   <ng-container *ngTemplateOutlet="rowNote" />
+                </div>
+
+                @if (rows().length) { <p class="tp-hint tp-room-paste__hint">{{ t('preview.hint') }}</p> }
+            </div>
+        </div>
+
+        <div class="tp-room-paste__foot">
+            @if (pasteSummary(); as s) {
+                <div class="tp-room-paste__summary">
+                    <strong>{{ t('summary', s) }}</strong>
+                    <span>{{ t('summaryMember', s)}}</span>
+                </div>
+            }
+            @if (invalids(); as bad) {
+                <ng-container #invalids="appToggle" appToggleDirective>
+                    @let badCount = bad.duplicateMember.length + bad.notInGroup.length;
+                    <span class="tp-room-paste__flag">
+                      <button type="button" class="tp-icon-btn tp-icon-btn--md tp-icon-btn--danger"
+                              [attr.aria-label]="t('invalid.open', { count: badCount })" [title]="t('invalid.open', { count: badCount })"
+                              aria-haspopup="dialog" (click)="invalids.toggle(); clearCopy()">
+                        <span class="tp-icon tp-icon--sm" aria-hidden="true">error</span>
+                      </button>
+                      <span class="tp-badge tp-badge--danger tp-badge--sm tp-room-paste__flag-count" aria-hidden="true">{{ badCount }}</span>
+                    </span>
+                    @if (invalids.on()) {
+                        <div class="tp-scrim" (click)="invalids.toggle()">
+                            <div class="tp-dialog tp-dialog--md tp-glass tp-glass--strong" role="dialog" aria-modal="true" #invalidDialog
+                                 aria-labelledby="invalidTitle" aria-describedby="invalidSub"
+                                 cdkTrapFocus cdkTrapFocusAutoCapture="true" (click)="$event.stopPropagation()">
+                                <div class="tp-dialog__header">
+                                    <span class="" aria-hidden="true">
+                                        <span class="tp-icon tp-icon--md tp-icon-circle tp-icon-circle--danger ">error</span>
+                                    </span>
+                                    <div class="tp-dialog__titles">
+                                        <h2 class="tp-dialog__title" id="invalidTitle">{{ t('invalid.title') }}</h2>
+                                        <p class="tp-dialog__subtitle" id="invalidSub">{{ t('invalid.subtitle') }}</p>
+                                    </div>
+                                </div>
+
+                                <div class="tp-dialog__body">
+                                    @let notInGroup = bad.notInGroup;
+                                    @let duplicates = bad.duplicateMember;
+                                    <ul class="tp-room-paste-invalid">
+                                        @if (notInGroup.length) {
+                                            <li class="tp-room-paste-invalid__row">
+                                                <span class="tp-badge tp-badge--danger tp-badge--sm">{{ notInGroup.length }}</span>
+                                                <span><strong>{{ t('invalid.notInGroup' ) }}:</strong> {{ notInGroup.join(', ') }}</span>
+                                            </li>
+                                        }
+                                        @if (duplicates.length) {
+                                            <li class="tp-room-paste-invalid__row">
+                                                <span class="tp-badge tp-badge--danger tp-badge--sm">{{ duplicates.length }}</span>
+                                                <span><strong>{{ t('invalid.duplicate') }}:</strong> {{ duplicates.join(', ') }}</span>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+
+                                <div class="tp-dialog__footer">
+                                   <span class="tp-hint tp-grow" [class.tp-hint--success]="copyState() === 'copied'" [class.tp-hint--error]="copyState() === 'failed'" aria-live="polite">
+                                    @if (copyState() === 'copied') { {{ t('invalid.copied') }} }
+                                    @else if (copyState() === 'failed') { {{ t('invalid.copyFailed') }} }
+                                  </span>
+                                    <button type="button" class="tp-btn tp-btn--ghost" (click)="invalids.toggle()">{{ t('invalid.close') }}</button>
+                                    <button type="button" class="tp-btn tp-btn--outline" (click)="copyInvalid(t('invalid.notInGroup' ), t('invalid.duplicate' ))">
+                                        <span class="tp-icon tp-icon--sm" aria-hidden="true">{{ copyState() === 'copied' ? 'check' : 'content_copy' }}</span>
+                                        <span class="">{{ t('invalid.copy') }}</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                    }
+
+                </ng-container>
+
+            }
+
+
+            <button type="button" class="tp-btn tp-btn--ghost" (click)="closed.emit()">{{ t('cancel') }}</button>
+            <button type="button" class="tp-btn tp-btn--filled" [disabled]="!rows().length" (click)="apply()">
+                <span class="tp-icon tp-icon--sm" aria-hidden="true">playlist_add</span>
+                <span class="tp-btn__label">{{ t('apply', { count: rows().length }) }}</span>
+            </button>
+        </div>
+    </section>
+
+</ng-container>
+
+
+
+

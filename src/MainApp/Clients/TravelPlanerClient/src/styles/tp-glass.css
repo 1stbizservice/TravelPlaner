@@ -68,6 +68,17 @@
 }
 .tp-glass--quiet::before { opacity: .55; }
 
+/* Card glass — the grid card over a vivid aurora. Thinner body, brighter
+   rim, a diagonal sheen instead of the top-edge specular. */
+.tp-glass--card {
+  --tp-glass-alpha: var(--tp-glass-alpha-card);
+  --tp-glass-saturate: var(--tp-glass-saturate-card);
+  --tp-glass-rim: var(--tp-glass-rim-card);
+  --tp-glass-specular: var(--tp-glass-sheen);
+  border-radius: var(--tp-radius-card);
+  box-shadow: var(--tp-glass-shadow-card), var(--tp-glass-inner-card);
+}
+
 /* Cool / warm bias, for a surface that needs to separate from a neighbour. */
 .tp-glass--cool { --tp-glass-tint: 240 249 255; }
 .tp-glass--warm { --tp-glass-refraction:
@@ -150,5 +161,12 @@
     radial-gradient(55% 50% at 88% 12%, rgba(64,188,216,.26) 0%, rgba(64,188,216,0) 70%),
     radial-gradient(70% 60% at 70% 95%, rgba(243,146,55,.20) 0%, rgba(243,146,55,0) 70%),
     var(--color-background);
+  color: var(--color-foreground);
+}
+
+/* Vivid mesh — behind a page of .tp-glass--card. */
+.tp-aurora--vivid {
+  background: var(--gradient-aurora-mesh-vivid), var(--color-background);
+  background-attachment: fixed;
   color: var(--color-foreground);
 }

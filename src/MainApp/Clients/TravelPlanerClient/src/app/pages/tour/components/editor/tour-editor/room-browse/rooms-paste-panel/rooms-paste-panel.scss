@@ -1,0 +1,341 @@
+:host { display: block; }
+
+.tp-room-paste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--tp-panel-p);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--text-base);
+    font-weight: var(--weight-semibold);
+  }
+
+  &__body {
+    margin: 2px 0 0;
+    font-size: var(--text-sm);
+    color: var(--tp-neutral-700);
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: var(--space-md);
+    align-items: start;
+  }
+
+  // tab-size keeps pasted Excel columns lined up
+  &__input {
+    min-height: 280px;
+    resize: vertical;
+    white-space: pre;
+    overflow: auto;
+    tab-size: 16;
+  }
+
+  &__side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    min-width: 0;
+    overflow: visible;
+  }
+
+  // Header label is the legend trigger: tinted word + info glyph. Hovering it
+  // shows the sibling .tp-room-paste-legend (CSS only, no JS state).
+  &__key {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    margin: -3px -6px;
+    padding: 3px 6px;
+    border-radius: var(--tp-radius-sm);
+    color: var(--tp-neutral-500);
+    cursor: help;
+    transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+
+    &:hover { color: var(--color-primary); background: var(--tp-primary-soft); }
+    &:focus { outline: none; }
+    &:focus-visible { box-shadow: 0 0 0 .5px var(--color-ring); }
+  }
+
+  // The word is painted by a clipped gradient, so it splits by width in any
+  // language. Short oklab seams keep each run on-hue (oklch would swing the
+  // orange→blue midpoint through magenta). All stops are ink shades: 4.5:1 holds.
+  &__key-word {
+    background-image: linear-gradient(in oklab to right,
+    var(--tp-accent-ink) 0 44%, var(--color-primary) 56% 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+
+    &--member {
+      background-image: linear-gradient(in oklab to right,
+      var(--color-primary) 0 27%, var(--tp-tertiary-ink) 39% 61%, var(--tp-accent-ink) 73% 100%);
+    }
+
+    @media (forced-colors: active) {
+      background: none;
+      color: ButtonText;
+    }
+  }
+
+  &__stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__preview {
+    flex: 1;
+    background: var(--color-surface);
+    --tp-paste-top: 62px;
+    max-height: calc(100dvh - var(--tp-paste-top) - 45px);
+    min-height: calc(var(--tp-row-h) * 4);
+    overflow-y: auto;
+  }
+
+  &__row {
+    cursor: default;
+    user-select: none;
+    transition: background var(--duration-fast) var(--ease-standard);
+
+    &.is-active { background: var(--tp-primary-soft); }
+    &.is-selected { background: var(--tp-primary-soft-hover); }
+    &:focus-visible { outline: var(--tp-focus-outline); outline-offset: calc(var(--tp-focus-offset) * -1); }
+  }
+
+  &__people {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-sm);
+  }
+
+  &__room {
+    color: var(--color-primary);
+    font-weight: var(--weight-semibold);
+
+    &--new { color: var(--tp-accent-ink); }
+  }
+
+  // Changes read heavier than "stay", so the eye lands on what will move.
+  &__who {
+    font-weight: var(--weight-medium);
+
+    &--move { color: var(--color-primary); font-weight: var(--weight-semibold); }
+    &--stay { color: var(--tp-tertiary-ink); }
+    &--new { color: var(--tp-accent-ink); font-weight: var(--weight-semibold); }
+  }
+
+  &__hint { margin: 0; }
+
+  // Danger icon button with a count pip on its corner.
+  &__flag {
+    position: relative;
+    display: inline-flex;
+  }
+
+  &__flag-count {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    pointer-events: none;
+  }
+  &__none { padding: var(--space-xl) var(--space-md); text-align: center; }
+
+  &__foot {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+  }
+
+  &__summary {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    font-size: var(--text-sm);
+  }
+}
+
+// Row description: strong liquid glass, one at a time, pinned on double-tap.
+// Top-layer popover: escapes the table wrap's overflow clip, needs no z-index.
+// Anchor is set on the row via [style.anchor-name].
+.tp-room-paste-note[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  overflow: visible;
+  color: inherit;
+  position-try-fallbacks: flip-block;
+  position-visibility: anchors-visible;
+  position-anchor: --row-note;
+  top: calc(anchor(bottom) + 4px);
+  right: calc(anchor(right) + var(--space-md));
+  width: min(400px, calc(anchor-size(width) - 2 * var(--space-md)));
+  z-index: var(--tp-z-popover);
+  // our display:flex would otherwise beat the UA's closed-popover display:none
+
+}
+
+
+.tp-room-paste-note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-radius: var(--tp-radius-card);
+  border-color: var(--tp-glass-rim-card);
+  background-image: var(--tp-glass-sheen);
+  box-shadow: var(--tp-glass-shadow-card), var(--tp-glass-inner-card);
+  pointer-events: none;
+
+  &.is-open { pointer-events: auto; }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  &__titles {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  &__title {
+    font-size: var(--text-base);
+    letter-spacing: -0.01em;
+  }
+
+  &__meta,
+  &__hint {
+    font-size: var(--text-xs);
+    color: var(--tp-neutral-700);
+  }
+
+  &__hint { white-space: nowrap; }
+
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: var(--space-sm) 0 0;
+    border-top: 1px solid var(--tp-glass-divider);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  &__line {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-xs);
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    color: var(--tp-neutral-700);
+    text-wrap: pretty;
+  }
+}
+
+// Header legend tooltip. Absolute inside the sticky <th>; the preview stretches
+// to the textarea's min-height, so it has room below the header to open into.
+.tp-room-paste-legend {
+  position: absolute;
+  top: calc(100% - 4px);
+  left: var(--tp-row-px);
+  z-index: var(--tp-z-tooltip);
+  display: flex;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard), visibility var(--duration-fast);
+  letter-spacing: normal;
+  text-transform: none;
+  font-weight: var(--weight-regular);
+  text-align: start;
+  white-space: normal;
+  flex-direction: column;
+  gap: 6px;
+  width: max-content;
+  max-width: 260px;
+  padding: 10px 12px;
+  border-radius: var(--tp-radius-md);
+  border-color: var(--tp-glass-rim-card);
+  box-shadow: var(--tp-glass-shadow-card), var(--tp-glass-inner-card);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+  color: var(--tp-neutral-700);
+
+  .tp-room-paste__key:hover + &,
+  .tp-room-paste__key:focus-visible + & {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+
+  &__title {
+    color: var(--color-foreground);
+    font-weight: var(--weight-semibold);
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    &::after {
+      content: '';
+      order: -1;
+      flex: none;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--tp-legend-dot);
+    }
+
+    &--primary { --tp-legend-dot: var(--color-primary); }
+    &--tertiary { --tp-legend-dot: var(--color-tertiary); }
+    &--accent { --tp-legend-dot: var(--color-accent); }
+  }
+}
+
+// Invalid-names dialog: count badge, title, comma-separated names.
+.tp-room-paste-invalid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+
+  &__row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-xs);
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    color: var(--tp-neutral-700);
+    text-wrap: pretty;
+
+    strong { color: var(--color-foreground); font-weight: var(--weight-semibold); }
+  }
+}
+
+@media (max-width: 720px) {
+  .tp-room-paste__grid { grid-template-columns: minmax(0, 1fr); }
+}

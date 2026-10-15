@@ -1,9 +1,21 @@
-import {Component, computed, effect, ElementRef, inject, Input, input, OnInit, output, ViewChild} from "@angular/core";
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  Input,
+  input,
+  OnInit,
+  output,
+  ViewChild
+} from "@angular/core";
 import {MatButtonModule} from "@angular/material/button";
 import {MatIconModule} from "@angular/material/icon";
 import {TranslocoDirective} from "@jsverse/transloco";
 import {FormControl, FormRecord, ReactiveFormsModule, Validators} from "@angular/forms";
-import {debounceTime, distinctUntilChanged, filter, identity, map, merge, switchMap} from "rxjs";
+import {debounceTime, distinctUntilChanged, filter, identity, map, merge, skip, startWith, switchMap} from "rxjs";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {MatFormField, MatInputModule} from "@angular/material/input";
 import {MatFormFieldModule} from "@angular/material/form-field";
@@ -71,18 +83,37 @@ export class ListingPage<TStatData extends { [p: string]: any}> implements  OnIn
           (statData[s] instanceof Date && !isNaN(statData[s].getDate()) ) ? this.localDate.transform(statData[s]) : statData[s]
     }))
   })
+  private destroyRef = inject(DestroyRef);
 
-  constructor() {
+  ngOnInit(): void {
+    for (const key of Object.keys(this.filters())) {
+      this.filtersForm.addControl(
+          key,
+          new FormControl<FilterValue>(''),
+          { emitEvent: false }            // ← no valueChanges during setup
+      );
+    }
+    this.sortControl.setValue(this.sorts()[0].key, { emitEvent: false });
+
+    // subscribe AFTER controls exist, so init can never trigger it
+    const initial = this.currentFilterSort();
 
     merge(this.filtersForm.valueChanges, this.sortControl.valueChanges).pipe(
-        filter(()=> this.filtersForm.valid),
-        debounceTime(1000),
-        map(()=> ({
-          filters: this.filtersForm.getRawValue(), sorts: this.sortControl.getRawValue() ?? ''
-        })),
-        distinctUntilChanged(),
-        takeUntilDestroyed(),
-    ).subscribe(value => this.filterSortChange.emit(value))
+        filter(() => this.filtersForm.valid),
+        debounceTime(300),
+        map(() => this.currentFilterSort()),
+        startWith(initial),                                   // seed the comparison
+        distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),
+        skip(1),                                              // don't emit the seed
+        takeUntilDestroyed(this.destroyRef),                  // needed outside constructor
+    ).subscribe(value => this.filterSortChange.emit(value));
+  }
+
+  private currentFilterSort() {
+    return {
+      filters: this.filtersForm.getRawValue(),
+      sorts: this.sortControl.getRawValue() ?? '',
+    };
   }
 
 
@@ -94,15 +125,7 @@ export class ListingPage<TStatData extends { [p: string]: any}> implements  OnIn
     })
   }
 
-  ngOnInit(): void {
-    for(const item of Object.entries(this.filters())) {
-      let key = item[0];
-      let initValue = '';
-      //if (item[1].type === Filterable.Enum &&  item[1].options) initValue = item[1].options[0].value.toString();
-      this.filtersForm.addControl(key, new FormControl<FilterValue>(initValue, {validators:  []}));
-    }
-    this.sortControl.setValue(this.sorts()[0].key, {emitEvent: false});
-  }
+
 
   protected readonly LPFilterType = LPFilterType;
 

@@ -1,15 +1,15 @@
 <ng-template #navOptions >
     <ng-container *transloco="let t; prefix: 'common.navigation'">
-        <a matButton >{{t('features') }}</a>
-        <a matButton >{{t('stories') }}</a>
-        <a matButton >{{t('pricing') }}</a>
+        <button class="tp-btn tp-btn--lg"  >{{t('features') }}</button>
+        <button class="tp-btn tp-btn--lg" >{{t('stories') }}</button>
+        <button class="tp-btn tp-btn--lg" >{{t('pricing') }}</button>
     </ng-container>
 </ng-template>
 <ng-template #navActions>
     <ng-container *transloco="let t; prefix: 'common.navigation'">
-        <button matButton [matMenuTriggerFor]="langMenu" class="nav-lang" (click)="this.isActing = true" >
+        <button  [matMenuTriggerFor]="langMenu" class="tp-navlink" (click)="this.isActing = true" >
             <mat-icon>language</mat-icon>{{'language' | transloco}}
-            <mat-icon class="caret">expand_more</mat-icon>
+            <mat-icon class="tp-navlink__caret">expand_more</mat-icon>
         </button>
         <mat-menu #langMenu="matMenu" >
             @for (lang of supportedLangs; track lang.id) {
@@ -17,68 +17,68 @@
             }
         </mat-menu>
         @if(AuthorState() == 'empty') {
-            <button matButton="outlined" class="nav-auth" routerLinkActive="menu-item-active" routerLink="/auth">
+            <button matButton="outlined" class="tp-btn tp-btn--sm" routerLinkActive="is-active" routerLink="/auth">
                 <mat-icon>login</mat-icon>{{t('sign-in')}}
             </button>
         }
         @if(AuthorState() != 'empty') {
-            <button matButton="outlined" class="nav-auth" routerLinkActive="menu-item-active" routerLink="/logout">
+            <button matButton="outlined" class="tp-btn tp-btn--sm" routerLinkActive="is-active" routerLink="/logout">
                 <mat-icon>logout</mat-icon>{{t('sign-out')}}
             </button>
         }
        @if(AuthorState() == 'activated') {
-           <button matButton="filled" class="nav-auth" routerLinkActive="menu-item-active" routerLink="/manage-trips">
+           <button matButton="filled" class="tp-btn tp-btn--sm" routerLinkActive="is-active" routerLink="/manage-trips">
                <mat-icon>luggage</mat-icon>{{t('manage-trips')}}
            </button>
        }
-        <button matButton="filled" class="nav-auth" routerLink="/tour" routerLinkActive="menu-item-active" >
+        <button matButton="filled" class="tp-btn tp-btn--sm" routerLink="/tour" routerLinkActive="is-active" >
             <mat-icon>group_add</mat-icon>{{t('start-a-group')}}
         </button>
     </ng-container>
 </ng-template>
 <ng-template #brandBtn>
-    <span matButton class="brand" routerLink="/">TravelPlaner</span>
+    <span  class="tp-brand" routerLink="/">TravelPlaner</span>
 </ng-template>
 
 <mat-sidenav-container >
         <mat-sidenav  mode="over" >
-            <mat-toolbar class="side-nav">
-                <div class="side-nav-header">
+            <div class="tp-sidenav">
+                <div class="tp-sidenav__head">
                     <ng-container *ngTemplateOutlet="brandBtn" ></ng-container>
                     <button matIconButton  (click)="toggleSideNav()">
                         <mat-icon>close</mat-icon>
                     </button>
                 </div>
-                <nav class="side-nav-links" >
+                <nav class="tp-sidenav__links" >
                     <ng-container *ngTemplateOutlet="navOptions" ></ng-container>
                 </nav>
-                <div class="side-nav-divider"></div>
-                <div class="side-nav-actions"  >
+                <div class="tp-sidenav__divider"></div>
+                <div class="tp-sidenav__actions"  >
                     <ng-container *ngTemplateOutlet="navActions" ></ng-container>
                 </div>
-            </mat-toolbar>
+            </div>
         </mat-sidenav>
     <mat-sidenav-content>
-        <div class="nav-header">
-            <mat-toolbar class="nav" >
-                <button matIconButton class="sidenav-menu" (click)="toggleSideNav()">
+        <div class="tp-topbar">
+            <div class="tp-topbar__inner" >
+                <button  class="tp-topbar__menu" (click)="toggleSideNav()">
                     <mat-icon >menu</mat-icon>
                 </button>
                 <ng-container *ngTemplateOutlet="brandBtn" ></ng-container>
-                    <span class="nav-links">
+                    <span class="tp-topbar__links">
                      <ng-container *ngTemplateOutlet="navOptions" ></ng-container>
                     </span>
-                        <span class="nav-actions">
+                        <span class="tp-topbar__actions">
                        <ng-container *ngTemplateOutlet="navActions" ></ng-container>
                     </span>
 
-            </mat-toolbar>
-            <section class="progress-indicator" >
+            </div>
+            <section class="tp-topbar__progress" >
                 <clapp-standard-progress-bar [state]="ProgressState()"/>
             </section>
         </div>
 
-        <section class="main-content">
+        <section class="tp-topbar-offset">
             <ng-content></ng-content>
         </section>
     </mat-sidenav-content>

@@ -1,4 +1,4 @@
-import {DefaultInitPageState, PageEntityConfig, PageQueryParams, PageState, withPagination} from "./base.store";
+import {DefaultInitPageState, PageEntityConfig, PageQueryParams, PageState, withPagination} from "./pager.feature-store";
 import {
     patchState,
     signalStore,
@@ -10,23 +10,20 @@ import {
     withState
 } from "@ngrx/signals";
 import {computed, inject} from "@angular/core";
-import {AppMemberRole} from "../../../api/generated-client";
+
 import {GroupStore} from "./group.store";
-import {GroupMember} from "../cldomain/group.model";
-import {EUserGroupMemberDto, GroupMemberFilter, GroupMemberSort, GroupRepo} from "../cldomain/group.repo";
-import {rxMethod} from "@ngrx/signals/rxjs-interop";
-import {tapResponse} from "@ngrx/operators";
-import {distinctUntilChanged, filter, pipe, switchMap, tap} from "rxjs";
-import {isEqual} from "lodash"
+import { GroupMember} from "../cldomain/group.model";
+import { GroupMemberFilter, GroupMemberSort, GroupRepo} from "../cldomain/group.repo";
+
+import {addEntity, updateEntity, upsertEntities, withEntities} from "@ngrx/signals/entities";
+
 
 export interface GroupMemberState extends PageState<GroupMemberFilter> {
-    UserMember: EUserGroupMemberDto
 }
 export const  GroupMemberEntityCfg : PageEntityConfig<GroupMember> = {entity: type<GroupMember>(), name: 'GroupMember', selectId: (e)=> e.id};
 
 export const InitGroupMemberState : GroupMemberState = {...DefaultInitPageState
     , Sorts: [GroupMemberSort.Name]
-    , UserMember: {id: '', groupId: '', name: '', isOwner: false, role: AppMemberRole.PARTICIPANT}
     , Filter: {Name: undefined, Role: undefined}
 };
 
@@ -62,29 +59,28 @@ export const GroupMemberStore = signalStore(
         ),
     })),
     withMethods((store, groupRepo = inject(GroupRepo)) => ({
-        loadUserMember: rxMethod<string>(
-            pipe(
-                filter((groupId) => groupId !== '' ),
-                distinctUntilChanged(isEqual),
-                tap(()=> patchState(store, {Loading: true})),
-                switchMap((groupId)=> groupRepo.loadUserMember(groupId).pipe(
-                    tapResponse({
-                        next: (memberDto)=> {
-                            patchState(store, {UserMember: memberDto})
-                        },
-                        error: (error) => patchState(store, {Errors: `cannot-load-user-member`}),
-                        finalize: ()=> {patchState(store, {Loading: false})}
-                    })
-                ))
-            )
-        ),
+
+        addMember: (member: Omit<GroupMember, 'id'| 'groupId'>) => {
+            const groupId = store.groupId();
+            const newMember: GroupMember = {
+                id: crypto.randomUUID(),
+                name: member.name,
+                groupId: groupId,
+                groupRole: member.groupRole
+            };
+            patchState(store, addEntity(newMember));
+        },
+        updateMember: (member: Partial<Omit<GroupMember, 'groupId'>> & Pick<GroupMember, 'id'>) => {
+            patchState(store, updateEntity({id: member.id
+                , changes: (entity)=> member}))
+        }
 
     })),
     withHooks({
         onInit: store => {
             store.loadPage(store.groupMemberQueryParams);
-            store.loadUserMember(store.groupId);
         }
     })
 )
+
 

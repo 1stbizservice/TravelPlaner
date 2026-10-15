@@ -1,0 +1,59 @@
+<ng-container *transloco="let t; prefix: 'tour.detail'">
+    <div class="tp-dialog tp-glass tp-glass--strong tp-dialog--md" >
+        <div class="tp-dialog__header">
+            <span class="tp-dialog__mark tp-icon-circle"><span class="tp-icon tp-icon--md" aria-hidden="true">meeting_room</span></span>
+            <div class="tp-dialog__titles">
+                <h2 class="tp-dialog__title" id="assignTitle">{{ t('assign.title', { room: room().name }) }}</h2>
+                <p class="tp-dialog__subtitle">{{ t('assign.subtitle', { trip: trip().location, count: room().memberIds.size }) }}</p>
+            </div>
+            <button type="button" class="tp-icon-btn tp-icon-btn--quiet" [attr.aria-label]="t('assign.close')" (click)="close()">
+                <span class="tp-icon tp-icon--sm" aria-hidden="true">close</span>
+            </button>
+        </div>
+        <div class="tp-dialog__body tp-pick">
+            <div class="tp-input-wrap">
+                <span class="tp-input-wrap__lead tp-icon tp-icon--sm" aria-hidden="true">search</span>
+                <input type="search" class="tp-input" cdkFocusInitial
+                        [placeholder]="t('assign.search.placeholder')" [attr.aria-label]="t('assign.search.label')"
+                       #name
+                       (input)="onQuery(name.value)">
+            </div>
+            <div class="tp-segment tp-pick__tabs" role="group" [attr.aria-label]="t('assign.source')">
+                <button type="button" class="tp-segment__item" [attr.aria-pressed]="browseType() === 'unassigned'" (click)="setSource('unassigned')">
+                    <span  style="flex: 1;">{{ t('assign.tab.unassigned', { count: unassignedMembers().length }) }}</span>
+                </button>
+                <button type="button" class="tp-segment__item" [attr.aria-pressed]="browseType() === 'assigned'" (click)="setSource('assigned')">
+                    <span style="flex: 1;">{{ t('assign.tab.others', { count: assignedMembers().length }) }}</span>
+                </button>
+            </div>
+
+            <div class="tp-pick__list tp-u-scroll-y" role="list" appMarqueContainer [selected]="this.selected()" (commit)="onSelect($event)">
+                @for (p of membersList(); track p.id) {
+                    <li>
+                        <label class="tp-check tp-pick__row" #mi="marqueItem" [appMarqueItem]="p.id">
+                            <input type="checkbox"  [checked]="mi.isChecked()" >
+                            <span class="tp-check__box" aria-hidden="true"></span>
+                            <span class="tp-check__label tp-grow">{{ p.name }}</span>
+                                <span class="tp-u-xs tp-u-muted">{{p.roomName  ? t('assign.inRoom', { room: p.roomName }) : t('assign.notInRoom') }}</span>
+                        </label>
+                    </li>
+                } @empty {
+                    <li class="tp-empty tp-empty--inline"><p class="tp-empty__body">{{ t('assign.empty') }}</p></li>
+                }
+            </div>
+        </div>
+        <div class="tp-dialog__footer">
+            @let count = selected().size;
+                <div class="tp-pick__state">
+                <strong>{{ count ? t('assign.selected', { count: count }) : t('assign.none') }}</strong>
+            </div>
+            <button type="button" class="tp-btn tp-btn--ghost" (click)="close()">{{ t('assign.cancel') }}</button>
+            <button type="button" class="tp-btn tp-btn--primary" [disabled]="!count" (click)="submit()">
+                {{ t('assign.confirm', { count: count }) }}
+            </button>
+        </div>
+
+
+
+    </div>
+</ng-container>

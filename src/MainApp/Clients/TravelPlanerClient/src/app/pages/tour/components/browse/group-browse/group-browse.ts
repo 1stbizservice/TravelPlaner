@@ -14,6 +14,9 @@ import {SidePanelDrawer} from "../../../../../services/side-panel-drawer";
 import {MatIcon} from "@angular/material/icon";
 import {ActivatedRoute, Router} from "@angular/router";
 import {Card} from "../../layouts/card/card";
+import {Dialog} from "@angular/cdk/dialog";
+import {GroupForm} from "../../form/group-form/group-form";
+import {Overlay} from "@angular/cdk/overlay";
 
 @Component({
   selector: "app-group-browse",
@@ -33,8 +36,8 @@ export class GroupBrowse  {
   private injector = inject(Injector);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-
-
+  private readonly dialog = inject(Dialog);
+  private readonly overlay = inject(Overlay);
 
 
   constructor() {
@@ -61,5 +64,20 @@ export class GroupBrowse  {
     this.groupStore.setSelectedEntityId(groupId);
     this.router.navigate(['tours'], { relativeTo: this.route }).then();
 
+
+  }
+
+  protected openGroupForm(groupId?: string) {
+    groupId ? this.groupStore.setSelectedEntityId(groupId) : this.groupStore.setSelectedEntityId('')
+
+    this.dialog.open(GroupForm, {
+      injector: this.injector,
+      scrollStrategy: this.overlay.scrollStrategies.block(),
+    })
+  }
+
+  protected emptySelected() {
+    console.log('blurring')
+    this.groupStore.setSelectedEntityId('');
   }
 }

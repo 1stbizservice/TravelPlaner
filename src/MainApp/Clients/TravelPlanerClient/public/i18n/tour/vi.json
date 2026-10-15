@@ -23,6 +23,261 @@
     "total": "Chuyến đi",
     "lastAdded": "Ngày thêm gần nhất"
 
+  },
+  "detail": {
+    "status": {
+      "planning": "Đang lên kế hoạch",
+      "ongoing": "Đang diễn ra",
+      "archived": "Đã lưu trữ"
+    },
+    "master": {
+      "back": "Tất cả chuyến đi",
+      "locked": "Chỉ chủ nhóm mới có thể sửa tour và các chặng",
+      "name": {
+        "label": "Tên tour",
+        "placeholder": "Tên tour"
+      },
+      "status": {
+        "label": "Trạng thái tour"
+      },
+      "stats": {
+        "noDates": "Chưa có ngày",
+        "trips": "chặng",
+        "rooms": "phòng",
+        "unassigned": "chưa có phòng",
+        "note": "Ngày và số liệu được tính từ các chặng"
+      }
+    },
+    "trips": {
+      "title": "Các chặng",
+      "add": "Thêm chặng",
+      "untitled": "Chặng chưa đặt tên",
+      "filter": {
+        "label": "Lọc chặng",
+        "placeholder": "Lọc chặng"
+      },
+      "sort": {
+        "label": "Sắp xếp chặng",
+        "from": "Bắt đầu",
+        "to": "Kết thúc",
+        "unassigned": "Chưa có phòng",
+        "natural": "Đã sắp xếp",
+        "reversed": "Đã sắp xếp, đảo ngược"
+      },
+      "rooms": "{{count}} phòng",
+      "unassigned": "{{count}} chưa có phòng",
+      "remove": "Xóa {{name}}",
+      "empty": "Chưa có chặng nào.",
+      "noMatch": "Không có chặng nào khớp bộ lọc.",
+      "layout": {
+        "label": "Bố cục danh sách chặng",
+        "top": "Chặng ở trên, cuộn ngang",
+        "side": "Chặng ở bên trái",
+        "hidden": "Ẩn danh sách chặng"
+      },
+      "collapsed": "Đang xem phòng của {{name}}",
+      "expand": "Hiện các chặng",
+      "allAssigned": "Đã xếp phòng hết"
+    },
+    "rooms": {
+      "noTrip": {
+        "title": "Chọn một chặng",
+        "body": "Chọn một chặng ở bên trái để xem các phòng."
+      },
+      "trip": {
+        "name": {
+          "label": "Tên chặng",
+          "placeholder": "ví dụ: Châu Đốc"
+        },
+        "dates": {
+          "label": "Ngày"
+        },
+        "nights": "{{count}} đêm",
+        "delete": {
+          "title": "Xóa {{name}}?",
+          "message": "{{count}} phòng và toàn bộ việc xếp phòng trong chặng này sẽ bị xóa. Mọi người được đưa về danh sách của tour. Không thể hoàn tác.",
+          "ok": "Xóa chặng"
+        },
+        "actions": {
+          "label": "Thao tác chặng",
+          "position": "Chặng {{index}} / {{total}}",
+          "new": "Chặng mới",
+          "duplicate": "Nhân bản",
+          "delete": "Xóa",
+          "copyName": "{{name}} (bản sao)"
+        }
+      },
+      "summary": "{{rooms}} phòng · {{unassigned}} người chưa có phòng",
+      "search": {
+        "label": "Tìm phòng hoặc người",
+        "placeholder": "Tìm phòng hoặc người"
+      },
+      "view": {
+        "label": "Kiểu hiển thị phòng",
+        "cards": "Thẻ",
+        "table": "Bảng"
+      },
+      "paste": "Dán danh sách phòng",
+      "add": {
+        "label": "Thêm",
+        "placeholder": "3 hoặc 101, 102",
+        "submit": "Phòng",
+        "prefix": "Phòng",
+        "hint": "Nhập một số để thêm phòng đánh số. Nhập tên cách nhau bằng dấu phẩy để thêm phòng theo tên.",
+        "done": "Đã thêm {{count}} phòng.",
+        "skipped": "Đã thêm {{added}} phòng. {{count}} tên đã tồn tại nên được bỏ qua."
+      },
+      "locked": "Người tổ chức quản lý phòng",
+      "name": {
+        "label": "Tên phòng",
+        "error": {
+          "required": "Phòng cần có tên.",
+          "taken": "Đã có phòng khác dùng tên này."
+        }
+      },
+      "count": "{{count}} người",
+      "delete": "Xóa {{name}}",
+      "addPerson": "Thêm người",
+      "addPeopleTo": "Thêm người vào {{name}}",
+      "removePerson": "Đưa {{name}} ra khỏi phòng",
+      "tray": {
+        "title": "Chưa có phòng ({{count}})",
+        "more": "+{{count}} người nữa",
+        "assign": "Chọn phòng cho {{name}}"
+      },
+      "table": {
+        "room": "Phòng",
+        "people": "Người ở",
+        "actions": "Thao tác"
+      },
+      "empty": {
+        "title": "Chặng này chưa có phòng",
+        "body": "Người tổ chức có thể thêm từng phòng hoặc dán từ Excel."
+      },
+      "noMatch": "Không có phòng hoặc người nào khớp với tìm kiếm.",
+      "pager": {
+        "label": "Các trang phòng",
+        "range": "Phòng {{start}}–{{end}} trên {{total}}",
+        "prev": "Trang trước",
+        "next": "Trang sau",
+        "page": "Trang {{page}}"
+      },
+      "select": {
+        "start": "Chọn",
+        "label": "Phòng đã chọn",
+        "hint": "Chạm hoặc kéo qua các phòng",
+        "count": {
+          "one": "Đã chọn 1 phòng",
+          "other": "Đã chọn {{count}} phòng"
+        },
+        "page": "Chọn cả trang",
+        "clearPage": "Bỏ chọn trang",
+        "delete": "Xóa",
+        "done": "Xong",
+        "room": "Chọn {{name}}"
+      },
+      "deleteMany": {
+        "title": {
+          "one": "Xóa 1 phòng?",
+          "other": "Xóa {{count}} phòng?"
+        },
+        "message": "Mọi người trong các phòng này sẽ trở về danh sách Chưa có phòng. Không thể hoàn tác.",
+        "ok": {
+          "one": "Xóa phòng",
+          "other": "Xóa các phòng"
+        }
+      }
+    },
+    "paste": {
+      "title": "Dán danh sách phòng từ Excel",
+      "body": "Mỗi dòng một phòng: tên phòng ở cột đầu, sau đó mỗi cột một người. Có thể dùng dấu phẩy.",
+      "close": "Đóng khung dán",
+      "input": {
+        "label": "Các dòng đã dán",
+        "placeholder": "Phòng 501\tNguyễn Minh Anh\tTrần Quốc Bảo"
+      },
+      "preview": {
+        "room": "Phòng",
+        "people": "Người ở",
+        "status": "Xem trước",
+        "empty": "Dán các dòng vào bên trái để xem trước ở đây.",
+        "more": "và {{count}} dòng nữa"
+      },
+      "row": {
+        "new": "Mới",
+        "move": "Chuyển {{count}} người",
+        "warn": "{{count}} người không được thêm",
+        "duplicate": "Đã có, bỏ qua"
+      },
+      "summary": "{{rooms}} phòng · {{people}} người",
+      "issues": "{{count}} dòng cần xem lại. Dòng bị bỏ qua và người không có trong chặng sẽ không được thêm.",
+      "allGood": "Mọi thứ đều ổn.",
+      "headerSkipped": "Đã bỏ qua dòng tiêu đề.",
+      "cancel": "Hủy",
+      "apply": "Thêm {{count}} phòng"
+    },
+    "assign": {
+      "title": "Thêm người vào {{room}}",
+      "subtitle": "{{trip}} · {{count}} người đã ở phòng này",
+      "close": "Đóng",
+      "search": {
+        "label": "Tìm người",
+        "placeholder": "Tìm người"
+      },
+      "source": "Hiển thị người",
+      "tab": {
+        "unassigned": "Chưa có phòng ({{count}})",
+        "others": "Ở phòng khác ({{count}})"
+      },
+      "inRoom": "Ở {{room}}",
+      "notInRoom": "Chưa có phòng",
+      "empty": "Không có ai khớp.",
+      "more": "Đang hiển thị {{shown}} trên {{total}}. Hãy tìm kiếm để thu hẹp danh sách.",
+      "selected": "Đã chọn {{count}}",
+      "none": "Chưa chọn ai",
+      "moving": "Người ở phòng khác sẽ được chuyển sang đây.",
+      "cancel": "Hủy",
+      "confirm": "Thêm {{count}} người"
+    },
+    "chooseRoom": {
+      "title": "Chọn phòng cho {{name}}",
+      "subtitle": "{{trip}} · {{count}} phòng",
+      "close": "Đóng",
+      "search": {
+        "label": "Tìm phòng hoặc người",
+        "placeholder": "Tìm phòng hoặc người"
+      },
+      "newRoom": {
+        "label": "Tên phòng mới",
+        "placeholder": "Phòng mới, ví dụ: Phòng 910"
+      },
+      "people": "{{count}} người",
+      "more": "Đang hiển thị {{shown}} trên {{total}}. Hãy tìm kiếm để thu hẹp danh sách.",
+      "error": {
+        "required": "Hãy đặt tên cho phòng mới.",
+        "taken": "Đã có phòng mang tên này."
+      },
+      "cancel": "Hủy",
+      "confirm": {
+        "new": "Tạo phòng và xếp vào",
+        "room": "Xếp vào {{room}}",
+        "idle": "Xếp phòng"
+      }
+    },
+    "footer": {
+      "label": "Lưu thay đổi",
+      "unsaved": "Bạn có thay đổi chưa lưu",
+      "noChanges": "Chưa có thay đổi",
+      "perm": {
+        "owner": "Là chủ nhóm, bạn có thể sửa tour và các chặng.",
+        "organizer": "Là người tổ chức, bạn có thể sửa phòng.",
+        "both": "Bạn có thể sửa tour, các chặng và phòng."
+      },
+      "readOnly": "Chỉ xem. Bấm Sửa tour để thay đổi.",
+      "cancel": "Hủy",
+      "save": "Lưu tour",
+      "edit": "Sửa tour"
+    }
   }
 
 }
