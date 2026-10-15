@@ -10,5 +10,9 @@
   "nextLabel": "Next page",
   "lastLabel": "Last page",
   "pageNoItems": "No items",
-  "pageDescription": "{{start}} - {{end}} of {{total}} {{itemName}}"
+  "pageDescription": "{{start}} - {{end}} of {{total}} {{itemName}}",
+  "confirm": {
+    "cancel": "Cancel",
+    "ok": "OK"
+  }
 }

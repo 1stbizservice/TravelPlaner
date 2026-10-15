@@ -60,23 +60,25 @@
   --tp-gradient-cta: var(--gradient-cta);
 
   /* Semantic aliases — M3-friendly: theme-aware roles read --mat-sys-*; brand accents are literal */
-  --color-primary: var(--mat-sys-primary);
-  --color-on-primary: var(--mat-sys-on-primary);
+  /* Fallbacks = brand values, so tp-* still renders if mat.theme isn't in
+     scope (wrong selector, theme.scss not loaded, or loaded after tp.css). */
+  --color-primary: var(--mat-sys-primary, #1c77c3);
+  --color-on-primary: var(--mat-sys-on-primary, #ffffff);
   --color-primary-hover: #175f9c;
-  --color-secondary: var(--mat-sys-secondary);
+  --color-secondary: var(--mat-sys-secondary, #39a9db);
   --color-tertiary: #40bcd8;
   --color-accent: #f39237;
   --color-accent-hover: #d97b1f;
   --color-accent-foreground: #ffffff;
-  --color-background: var(--mat-sys-surface);
+  --color-background: var(--mat-sys-surface, #f0f9ff);
   --color-surface: #ffffff;
-  --color-foreground: var(--mat-sys-on-surface);
+  --color-foreground: var(--mat-sys-on-surface, #0c4a6e);
   --color-muted: #e8f2f8;
   --color-muted-foreground: #6b8fa3;
   --color-border: #bae6fd;
   --color-border-strong: #7dd3fc;
-  --color-destructive: var(--mat-sys-error);
-  --color-ring: var(--mat-sys-primary);
+  --color-destructive: var(--mat-sys-error, #d63230);
+  --color-ring: var(--mat-sys-primary, #1c77c3);
 
   --brand-red-500: #d63230;      /* Tomato Jam, if not already there */
   --color-danger: var(--brand-red-500);
@@ -91,7 +93,10 @@
   --duration-slow:   400ms;
   --duration-slower: 700ms;
 
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  /* Plus Jakarta Sans — load it in index.html:
+     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+     Previous: 'Inter', -apple-system, … */
+  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
 
 
@@ -142,9 +147,20 @@
   --tp-control-h-lg: 48px;
   --tp-control-px: 14px;
 
+  --tp-edge-fade-size: 40px; /* [tpEdgeFade] mask length per edge */
+
   --tp-row-h: 48px;         /* data grid / table body row */
   --tp-row-head-h: 40px;    /* data grid / table header row */
   --tp-row-px: var(--space-md);
+
+  /* filter-bar field sizing — a field never squeezes below the min; the strip
+     scrolls instead */
+  --tp-filter-field-min: 132px;
+  --tp-filter-field-max: 280px;
+
+  /* width of the fixed rail in .tp-split — override per instance on the
+     element (style="--tp-split-rail: 380px") when a screen needs a wider one */
+  --tp-split-rail: 320px;
 
   --tp-card-p: var(--space-lg);      /* card body padding */
   --tp-panel-p: var(--space-lg);     /* panel header/body padding */
@@ -169,6 +185,10 @@
   --tp-primary-soft-hover: rgba(28,119,195,.16);
   --tp-accent-soft: rgba(243,146,55,.12);
   --tp-accent-soft-hover: rgba(243,146,55,.20);
+  /* Ink shades — brand hue kept, lightness lowered to reach 4.5:1 on white,
+     for coloured text where the brand tint itself is too light to read. */
+  --tp-accent-ink: #b35a0c;    /* Carrot Orange */
+  --tp-tertiary-ink: #13798f;  /* Sky Surge */
   --tp-danger-soft: rgba(214,50,48,.10);
   --tp-danger-soft-hover: rgba(214,50,48,.18);
   --tp-success: #1f9d6b;
@@ -226,11 +246,36 @@
   --tp-glass-shadow-lg: 0 2px 4px rgba(12,74,110,.06), 0 40px 80px -32px rgba(12,74,110,.45);
   --tp-glass-inner: inset 0 1px 0 rgba(255,255,255,.85), inset 0 0 0 1px rgba(255,255,255,.26);
 
+  /* Card glass — the "liquid glass on aurora" grid card (.tp-glass--card).
+     Thinner body than default glass so the aurora reads through. */
+  --tp-radius-card: 20px;
+  --tp-glass-alpha-card: .52;
+  --tp-glass-saturate-card: 170%;
+  --tp-glass-rim-card: rgba(255,255,255,.75);
+  --tp-glass-divider: rgba(255,255,255,.65);
+  --tp-glass-sheen: linear-gradient(145deg, rgba(255,255,255,.70) 0%, rgba(255,255,255,0) 42%);
+  --tp-glass-inner-card: inset 0 1px 0 rgba(255,255,255,.90), inset 0 -1px 0 rgba(255,255,255,.25);
+  --tp-glass-shadow-card: 0 8px 28px rgba(12,74,110,.10);
+  --tp-glass-shadow-card-hover: 0 18px 44px rgba(12,74,110,.18);
+  /* small glass controls sitting on a glass card (edit bubble) */
+  --tp-glass-control: rgba(255,255,255,.45);
+  --tp-glass-control-hover: rgba(255,255,255,.85);
+
+  /* Vivid aurora mesh — stronger blobs than .tp-aurora--mesh, for a page
+     whose main content is glass cards */
+  --gradient-aurora-mesh-vivid:
+      radial-gradient(45% 55% at 8% 0%,   rgba(57,169,219,.45) 0%, rgba(57,169,219,0) 70%),
+      radial-gradient(40% 50% at 96% 18%, rgba(64,188,216,.40) 0%, rgba(64,188,216,0) 70%),
+      radial-gradient(40% 45% at 50% 105%, rgba(243,146,55,.32) 0%, rgba(243,146,55,0) 70%);
+
   /* Scrims — behind dialogs and drawers */
   --tp-scrim: rgba(12,74,110,.42);
   --tp-scrim-quiet: rgba(12,74,110,.18);
+  --tp-scrim-p: var(--space-lg);        /* gap between viewport and dialog */
+  --tp-scrim-p-tight: var(--space-sm);  /* .tp-scrim--tight */
 
   /* Elevation order — one scale, so nothing guesses 9999 again */
+  --tp-z-raised: 1;   /* controls above a stretched card link */
   --tp-z-sticky: 20;
   --tp-z-nav: 100;
   --tp-z-drawer: 200;

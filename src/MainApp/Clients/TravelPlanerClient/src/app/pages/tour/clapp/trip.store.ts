@@ -19,7 +19,7 @@ import {
     PageQueryParams,
     PageState,
     withPagination
-} from "./base.store";
+} from "./pager.feature-store";
 import {TripRepo, TripFilter, TripSortCategory} from "../cldomain/trip.repo";
 import {addEntity, EntityId, removeEntity, setEntity, updateEntity} from "@ngrx/signals/entities";
 

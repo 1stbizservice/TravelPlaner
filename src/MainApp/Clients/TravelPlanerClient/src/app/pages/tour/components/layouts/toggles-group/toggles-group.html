@@ -1,0 +1,10 @@
+<div class="tp-segment" role="group" [attr.aria-label]="label()">
+    @for (toggle of groups(); track toggle.key) {
+        <button type="button" class="tp-segment__item"
+                [attr.aria-pressed]="pressedKey() === toggle.key"
+                [attr.aria-label]="toggle.name" [title]="toggle.name"
+                (click)="toggle.handler(toggle.key)">
+            <span class="tp-icon tp-icon--sm" aria-hidden="true">{{toggle.icon}}</span>
+        </button>
+    }
+</div>

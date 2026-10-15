@@ -24,6 +24,37 @@
     "groupRolePARTICIPANT": "Participant",
     "sortByName": "Member name",
     "sortByRole": "Role"
+  },
+  "form" : {
+    "title": "Create group",
+    "subtitle": "Name your crew, then add everyone coming along.",
+    "members": "members",
+    "member": "member",
+
+    "groupName": {
+      "label": "Group name",
+      "placeHolder": "Weekend in Lisbon",
+      "hint": "Shows on the group card and every trip you plan together."
+    },
+    "groupDescription": {
+      "label": "Description",
+      "placeHolder": "Who's in this crew and what you plan together."
+    },
+    "addMember": {
+      "label": "Add",
+      "addOneTitle": "Add 1 member",
+      "addOneLabel": "1",
+      "addManyTitle": "Add several members at once",
+      "addManyLabel": "many",
+      "pasteList" : "Paste a list",
+      "memberNamePrefix": "Member",
+      "memberNameHint": "{n} becomes the row number, so rows land pre-named and you only edit what changes. Leave it empty for blank rows.",
+      "cancel": "Cancel",
+      "namePattern": "Name pattern",
+      "optional": " - optional"
+    },
+    "PRIMARY": "Organiser",
+    "PARTICIPANT": "Participant"
 
   }
 }

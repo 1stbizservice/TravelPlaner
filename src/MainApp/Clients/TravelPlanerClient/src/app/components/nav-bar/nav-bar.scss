@@ -1,99 +1,61 @@
-.nav-header { position: fixed; top: 0; left: 0; right: 0; z-index: 9999; }
-.nav { height: 60px; background-color: var(--color-primary); color: #fff; margin: 0 auto; padding: var(--space-md) var(--space-lg); }
-.brand { font-weight: 800; font-size: 20px; letter-spacing: var(--tracking-tight); }
-.nav-links { flex: 1; display: flex; justify-content: center; gap: var(--space-sm); }
-.nav-links a { color: #fff; }
-.progress-indicator { display: block; }
-.main-content {margin-top: 60px;}
+// nav-bar.component.scss
+// Top bar + mobile side sheet. All chrome comes from tp-nav.css; this file
+// owns only what is genuinely local: the host offset and the Material
+// sidenav/toolbar plumbing this component still uses.
+//
+// Template classes: tp-topbar, tp-topbar__inner, tp-brand, tp-topbar__links,
+// tp-topbar__actions, tp-navlink (+ .is-active via routerLinkActive),
+// tp-sidenav*, tp-progress.
 
-.nav-actions { display: flex; align-items: center; gap: var(--space-sm); }
-.nav-lang {
-  color: #fff;
-  border-radius: var(--tp-radius-pill) !important;
-  padding-inline: 14px !important;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
+:host {
+  display: block;
 }
-.nav-lang:hover { background: rgba(255,255,255,.22); }
-.nav-lang .caret { font-size: 18px; width: 18px; height: 18px; opacity: .8; margin-left: -2px; }
-.nav-auth { border-radius: var(--tp-radius-pill) !important; padding-inline: 22px !important; font-weight: 600; }
-.nav-auth[matButton="outlined"] {
-  color: #fff !important;
-  --mat-outlined-button-outline-color: rgba(255,255,255,.6);
-  background: transparent;
-}
-.nav-auth[matButton="outlined"]:hover { background: rgba(255,255,255,.14); }
 
-.nav-auth.menu-item-active {
-  text-decoration: underline;
+// Material's toolbar brings its own height, padding and font. Neutralise it —
+// .tp-topbar__inner is the one that decides.
+.tp-topbar__inner.mat-toolbar,
+.mat-toolbar.tp-sidenav {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  background: inherit;
+  color: inherit;
+  font-family: var(--font-sans);
 }
-mat-sidenav {
-  width: min(300px, 85vw);
-  box-shadow: var(--shadow-lg);
+
+.tp-topbar__inner.mat-toolbar {
+  height: var(--tp-topbar-h);
+  padding-inline: var(--space-lg);
 }
-.side-nav {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  height: 100%;
-  box-sizing: border-box;
+
+.mat-toolbar.tp-sidenav {
   padding: var(--space-md);
-  gap: var(--space-sm);
-}
-.side-nav-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: var(--space-sm);
-}
-.side-nav-header .brand { color: var(--color-foreground); }
-.side-nav-links {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-}
-.side-nav-links a {
-  justify-content: flex-start;
-  width: 100%;
-  color: var(--color-foreground);
-  border-radius: var(--tp-radius-sm);
-}
-.side-nav-links a:hover { background: var(--color-muted); }
-.side-nav-divider {
-  height: 1px;
-  background: var(--color-border);
-  margin: var(--space-sm) 0;
-}
-.side-nav-actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-.side-nav-actions .nav-lang,
-.side-nav-actions .nav-auth {
-  width: 100%;
-  justify-content: center;
-}
-.side-nav-actions .nav-lang {
-  color: var(--color-foreground);
-  background: var(--color-muted);
-  border: 1px solid var(--color-border);
-}
-.side-nav-actions .nav-auth[matButton="outlined"] {
-  color: var(--color-primary) !important;
-  --mat-outlined-button-outline-color: var(--color-border-strong);
+  align-items: stretch;
 }
 
-
-@media (min-width: 1024px) {
-  mat-sidenav {display: none}
-  .sidenav-menu {display: none}
+// The route-loading bar rides the bottom edge of the bar, full width.
+.tp-topbar__progress {
+  display: block;
+  height: 3px;
 }
 
-@media (max-width: 1024px) {
-  .nav-links, .nav-actions { display: none; }
-  .sidenav-menu { display: inline-flex; color: var(--color-on-primary)}
+// Content below the fixed bar.
+.tp-topbar-offset {
+  display: block;
+  padding-top: var(--tp-topbar-h);
+}
 
+// Language picker — a navlink that opens a menu, so it keeps the caret tight.
+.tp-navlink__caret {
+  margin-inline-start: -2px;
+  opacity: .8;
+}
+
+// The sidenav shell itself (Material component, can't be a plain element yet).
+.mat-drawer-container {
+  min-height: 100vh;
+}
+
+@media (min-width: 1025px) {
+  mat-sidenav { display: none; }
 }

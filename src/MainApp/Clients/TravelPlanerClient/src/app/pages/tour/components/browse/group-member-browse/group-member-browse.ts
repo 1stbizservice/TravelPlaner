@@ -37,11 +37,9 @@ export class GroupMemberBrowse {
   protected readonly ref = inject(DialogRef);
 
   protected readonly  members = computed(() => {
-    let userMember = this.memberStore.UserMember();
-    return this.memberStore.entities().map<MemberData>(m => ({
+    return this.memberStore.entities().map<GroupMember>(m => ({
       id: m.id, name: m.name, groupId: m.id, groupRole: m.groupRole
-      , removable: m.id !== userMember.id &&
-          (userMember.isOwner || (m.groupRole === AppMemberRole.PARTICIPANT && userMember.role === AppMemberRole.PRIMARY))
+
     }));
   })
 
@@ -69,6 +67,4 @@ export class GroupMemberBrowse {
 
   }
 }
-export interface MemberData extends GroupMember {
-  removable: boolean
-}
+

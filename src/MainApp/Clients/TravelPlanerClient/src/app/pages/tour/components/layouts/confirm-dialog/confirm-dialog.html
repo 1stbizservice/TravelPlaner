@@ -1,12 +1,10 @@
-<ng-container *transloco="let t; prefix: 'confirm'">
-  @if (open()) {
-    <div class="tp-scrim" (click)="onScrim($event)">
-      <div class="tp-dialog tp-dialog--sm tp-glass tp-glass--strong tp-confirm"
-           role="alertdialog" aria-modal="true"
-           [attr.aria-labelledby]="titleId"
-           [attr.aria-describedby]="message() ? messageId : null"
-           [attr.aria-busy]="busy() || null"
-           (keydown.tab)="trapTab($event)" (keydown.shift.tab)="trapTab($event)">
+<ng-container *transloco="let t; prefix: 'layout.confirm'">
+    <div class="tp-dialog tp-dialog--sm tp-glass tp-glass--strong tp-confirm"
+         role="alertdialog" aria-modal="true"
+         [attr.aria-labelledby]="titleId"
+         [attr.aria-describedby]="message() ? messageId : null"
+         [attr.aria-busy]="busy() || null"
+    >
 
         <div class="tp-confirm__main">
           <span class="tp-icon-circle tp-icon-circle--sm"
@@ -15,33 +13,32 @@
                 aria-hidden="true">
             <span class="tp-icon tp-icon--md">{{ glyph() }}</span>
           </span>
-          <div class="tp-dialog__titles">
-            <h2 [id]="titleId" class="tp-dialog__title tp-confirm__title">{{ title() }}</h2>
-            @if (message()) {
-              <p [id]="messageId" class="tp-confirm__message">{{ message() }}</p>
-            }
-            <ng-content></ng-content>
-          </div>
+            <div class="tp-dialog__titles">
+                <h2 [id]="titleId" class="tp-dialog__title tp-confirm__title">{{ title() }}</h2>
+                @if (message()) {
+                    <p [id]="messageId" class="tp-confirm__message">{{ message() }}</p>
+                }
+                <ng-content></ng-content>
+            </div>
         </div>
 
         <footer class="tp-dialog__footer tp-dialog__footer--end">
-          <button #cancelBtn type="button" class="tp-btn tp-btn--ghost tp-btn--md"
-                  [disabled]="busy()" (click)="onCancel()">
-            {{ cancelLabel() || t('cancel') }}
-          </button>
-          <button #okBtn type="button" class="tp-btn tp-btn--md tp-confirm__ok"
-                  [class.tp-btn--primary]="type() === 'warning'"
-                  [class.tp-btn--danger]="type() === 'danger'"
-                  [class.tp-btn--filled]="type() === 'info'"
-                  [disabled]="busy()" (click)="onOk()">
-            @if (busy()) {
-              <span class="tp-icon tp-icon--sm tp-icon--spin" aria-hidden="true">sync</span>
-            }
-            {{ okLabel() || t('ok') }}
-          </button>
+            <button #cancelBtn type="button" class="tp-btn tp-btn--ghost tp-btn--md"
+                    [disabled]="busy()" (click)="onCancel()">
+                {{ cancelLabel() || t('cancel') }}
+            </button>
+            <button #okBtn type="button" class="tp-btn tp-btn--md tp-confirm__ok"
+                    [class.tp-btn--primary]="type() === 'warning'"
+                    [class.tp-btn--danger]="type() === 'danger'"
+                    [class.tp-btn--filled]="type() === 'info'"
+                    [disabled]="busy()" (click)="onOk()">
+                @if (busy()) {
+                    <span class="tp-icon tp-icon--sm tp-icon--spin" aria-hidden="true">sync</span>
+                }
+                {{ okLabel() || t('ok') }}
+            </button>
         </footer>
 
-      </div>
     </div>
-  }
+
 </ng-container>

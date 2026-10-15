@@ -1,0 +1,19 @@
+<ng-container>
+    @for (item of renderedItems(); track item.id; let i = $index) {
+        <div
+            #item
+            class="item"
+            [style.min-width.px]="minItemWidth()"
+            [class.overflow]="i >= visibleCount()">
+            <ng-container
+                    [ngTemplateOutlet]="itemDef().template"
+                    [ngTemplateOutletContext]="{ $implicit: item, index: i }" />
+        </div>
+    }
+    @if (hiddenCount() > 0) {
+            <div class="ellipsis" [style.width.px]="ellipsisWidth()" [title]="hiddenCount() + ' more'">
+                <ng-content select="[ellipsis-content]">
+                </ng-content>
+            </div>
+    }
+</ng-container>

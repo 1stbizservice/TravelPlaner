@@ -1,5 +1,6 @@
-/* TravelPlaner card shell — plain CSS on design-system tokens.
-   Works on <article tpCard> (component) or <article class="tp-card"> (static). */
+/* TravelPlaner card shell. Glass comes from .tp-glass + .tp-glass--card
+   (tp-glass.css) — this file never re-declares backdrop-filter or ::before.
+   Page ground: put .tp-aurora--vivid on the page wrapper. */
 
 .tp-card {
   position: relative;
@@ -7,15 +8,24 @@
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
-  background: var(--color-surface, #fff);
-  border: 1px solid var(--color-border, #bae6fd);
-  border-radius: var(--radius-lg, 16px);
-  box-shadow: var(--shadow-sm, 0 1px 2px rgba(12, 74, 110, 0.06));
-  color: var(--color-foreground, #0c4a6e);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--tp-radius-lg);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-foreground);
   transition:
-          transform var(--duration-base, 220ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1)),
-          box-shadow var(--duration-base, 220ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1)),
-          border-color var(--duration-fast, 150ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1));
+    transform var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+  // flat-card defaults; the glass modifier overrides these below
+  --tp-card-divider: var(--color-border);
+  --tp-card-text: var(--color-muted-foreground);
+}
+
+/* Glass variant: background/border/radius/shadow come from tp-glass.css */
+.tp-card.tp-glass {
+  --tp-card-divider: var(--tp-glass-divider);
+  --tp-card-text: var(--tp-neutral-700);
 }
 
 /* Slots ---------------------------------------------------------------- */
@@ -23,7 +33,7 @@
 .tp-card__media {
   position: relative;
   overflow: hidden;
-  background: var(--color-muted, #e8f2f8);
+  background: var(--color-muted);
   aspect-ratio: 16 / 10;
 }
 
@@ -33,16 +43,9 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform var(--duration-slow, 400ms) var(--ease-out, cubic-bezier(0, 0, 0.2, 1));
+  transition: transform var(--duration-slow) var(--ease-out);
 }
 
-/* Image placeholder — soft aurora block + centred icon. Use when a card has
-   no photo yet:
-     <div card-image class="tp-card__placeholder">
-       <svg class="tp-card__placeholder-icon" …>…</svg>
-     </div>                                            (any Lucide glyph) */
-
-.tp-card__media > .tp-card__placeholder,
 .tp-card__placeholder {
   display: flex;
   width: 100%;
@@ -50,239 +53,121 @@
   min-height: 120px;
   align-items: center;
   justify-content: center;
-  background: var(--gradient-aurora-soft, linear-gradient(135deg, rgba(28, 119, 195, 0.22) 0%, rgba(64, 188, 216, 0.18) 45%, rgba(243, 146, 55, 0.16) 100%));
-  color: var(--color-muted-foreground, #4a7a94);
+  background: var(--gradient-aurora-soft);
+  color: var(--color-muted-foreground);
 }
 
-/* Accent variant — for the warm/CTA-leaning card in a grid. */
-.tp-card__media > .tp-card__placeholder--accent,
 .tp-card__placeholder--accent {
-  background:
-          radial-gradient(120% 120% at 15% 0%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 55%),
-          var(--gradient-cta, linear-gradient(135deg, #f39237 0%, #f7ab5c 100%));
-  color: var(--color-accent-foreground, #fff);
+  background: var(--gradient-cta);
+  color: var(--color-accent-foreground);
 }
 
 .tp-card__placeholder-icon {
   width: 28px;
   height: 28px;
   flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.9;
-  transition: transform var(--duration-slow, 400ms) var(--ease-out, cubic-bezier(0, 0, 0.2, 1));
-}
-
-/* The media rule scales real <img> children; a placeholder gets the same
-   nudge via its icon instead, so the gradient block stays put. */
-@media (hover: hover) {
-  .tp-card--interactive:hover .tp-card__placeholder-icon {
-    transform: scale(1.12);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tp-card__placeholder-icon { transition-duration: 1ms; }
-  .tp-card--interactive:hover .tp-card__placeholder-icon { transform: none; }
+  opacity: .9;
+  transition: transform var(--duration-slow) var(--ease-out);
 }
 
 .tp-card__body {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: var(--space-md, 16px);
-  padding: var(--space-md, 16px) var(--space-md, 16px);
+  gap: var(--space-xs);
+  padding: var(--space-lg) var(--space-lg) var(--space-md);
 }
 
 .tp-card__footer {
   display: flex;
   align-items: center;
-  gap: var(--space-sm, 12px);
-  padding: var(--space-sm, 12px) var(--space-lg, 24px) var(--space-md, 16px);
-  border-top: 1px solid var(--color-border, #bae6fd);
+  gap: var(--space-sm);
+  margin-top: auto;
+  padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-lg);
+  border-top: 1px solid var(--tp-card-divider);
   container: card-footer / inline-size;
 }
 
-/* Content ------------------------------------------------------------- */
+/* Content — class and attribute forms share one rule --------------------- */
 
-.tp-card__title {
+.tp-card :is(.tp-card__title, [card-title]) {
+  display: block;
   margin: 0;
-  font-size: var(--text-lg, 20px);
-  font-weight: var(--weight-bold, 700);
-  letter-spacing: -0.025em;
-  line-height: 1.25;
-  color: var(--color-foreground, #0c4a6e);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
+  line-height: var(--leading-snug);
+  color: var(--color-foreground);
   text-wrap: pretty;
 }
 
-.tp-card__subtitle {
-  margin-top: var(--space-sm);
-  font-size: var(--text-base, 16px);
-  font-weight: var(--weight-regular, 400);
-  line-height: 1.55;
-  color: var(--color-muted-foreground, #4a7a94);
+.tp-card :is(.tp-card__subtitle, [card-subtitle]) {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-normal);
+  color: var(--tp-card-text);
   text-wrap: pretty;
 }
 
-/* Clamp long copy to keep cards in a grid the same height. */
 .tp-card__subtitle--clamp {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   overflow: hidden;
 }
 
-/* Footer split: left column of meta, right column of actions ----------- */
+/* Footer split --------------------------------------------------------- */
 
-.tp-card__split {
+.tp-card :is(.tp-card__split, [card-split]) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-sm, 12px);
+  gap: var(--space-sm);
   width: 100%;
   min-width: 0;
-  /* No wrapping — the action stays on the meta's row, never a third line. */
   flex-wrap: nowrap;
 }
 
-/* Vertically stacked halves (the "Created / Members" block). */
-.tp-card__split-start,
-.tp-card__split-end {
+.tp-card :is(.tp-card__split-start, .tp-card__split-end, [card-split-start], [card-split-end]) {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-xs);
 }
 
-/* Grows to absorb the leftover space, so the end half is always pushed to
-   the far edge — including when the action collapses to a 26px icon. */
-.tp-card__split-start {
-  flex: 1 1 auto;
-}
+.tp-card :is(.tp-card__split-start, [card-split-start]) { flex: 1 1 auto; }
 
-.tp-card__split-end {
+.tp-card :is(.tp-card__split-end, [card-split-end]) {
   align-items: flex-end;
   flex: 0 0 auto;
   margin-left: auto;
 }
 
-/* Side-by-side halves instead of stacked. */
-.tp-card__split-start--row,
-.tp-card__split-end--row {
+.tp-card :is(.tp-card__split-start--row, .tp-card__split-end--row, [card-split-start][row], [card-split-end][row]) {
   flex-direction: row;
-  align-items: flex-end;
-  gap: var(--space-md, 12px);
+  align-items: center;
+  gap: var(--space-sm);
 }
 
-/* Label + value meta line: "Created  21/08/2026". */
-.tp-card__meta {
+.tp-card :is(.tp-card__meta, [card-meta]) {
   display: flex;
   align-items: baseline;
-  gap: var(--space-xs, 8px);
-  font-size: var(--text-base, 16px);
-  color: var(--color-muted-foreground, #4a7a94);
+  gap: var(--space-xs);
+  font-size: var(--text-sm);
+  color: var(--tp-card-text);
   white-space: nowrap;
 }
 
-.tp-card__meta-value {
-  font-weight: var(--weight-bold, 700);
-  color: var(--color-foreground, #0c4a6e);
+.tp-card :is(.tp-card__meta-value, [card-meta] > strong, [card-meta] > [card-meta-value]) {
+  font-weight: var(--weight-semibold);
+  color: var(--color-foreground);
 }
 
-/* Unfilled slots collapse instead of leaving empty boxes. The :has() rules
-   are the ones that matter in the Angular component, where the wrapper always
-   holds a whitespace text node and :empty never matches. */
-.tp-card__media:empty,
-.tp-card__footer:empty,
+/* Unfilled slots collapse (:has — Angular slots hold a whitespace node) */
 .tp-card__media:not(:has(*)),
 .tp-card__footer:not(:has(*)) {
   display: none;
-}
-
-/* Attribute-selector aliases -------------------------------------------
-   Inside <article tpCard> you can mark up content by attribute instead of
-   class — shorter in Angular templates, and it reads as structure:
-
-     <h3 card-title>…</h3>
-     <p card-subtitle>…</p>
-     <div card-footer>
-       <div card-split>
-         <div card-split-start>…</div>
-         <div card-split-end>…</div>
-       </div>
-     </div>                                                             */
-
-.tp-card [card-title] {
-  display: block;
-  margin: 0;
-  font-size: var(--text-base, 20px);
-  font-weight: var(--weight-bold, 700);
-  letter-spacing: -0.025em;
-  line-height: 1.25;
-  color: var(--color-foreground, #0c4a6e);
-  text-wrap: pretty;
-}
-
-.tp-card [card-subtitle] {
-  margin: 0;
-  font-size: var(--text-base, 16px);
-  font-weight: var(--weight-regular, 400);
-  line-height: 1.55;
-  color: var(--color-muted-foreground, #4a7a94);
-  text-wrap: pretty;
-}
-
-.tp-card [card-split] {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm, 12px);
-  width: 100%;
-  min-width: 0;
-  flex-wrap: nowrap;
-}
-
-.tp-card [card-split-start],
-.tp-card [card-split-end] {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.tp-card [card-split-start] {
-  flex: 1 1 auto;
-}
-
-.tp-card [card-split-end] {
-  align-items: flex-end;
-  flex: 0 0 auto;
-  margin-left: auto;
-}
-
-.tp-card [card-split-start][row],
-.tp-card [card-split-end][row] {
-  flex-direction: row;
-  align-items: center;
-  gap: var(--space-sm, 12px);
-}
-
-.tp-card [card-meta] {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-xs, 8px);
-  font-size: var(--text-base, 16px);
-  color: var(--color-muted-foreground, #4a7a94);
-  white-space: nowrap;
-}
-
-.tp-card [card-meta] > strong,
-.tp-card [card-meta] > [card-meta-value] {
-  font-weight: var(--weight-bold, 700);
-  color: var(--color-foreground, #0c4a6e);
 }
 
 /* Interaction ---------------------------------------------------------- */
@@ -294,81 +179,71 @@
 
 @media (hover: hover) {
   .tp-card--interactive:hover {
-    transform: translateY(-4px);
-    border-color: var(--color-border-strong, #7dd3fc);
-    box-shadow: var(--shadow-lg, 0 12px 24px rgba(12, 74, 110, 0.14));
+    transform: translateY(-3px);
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-lg);
   }
-
-  .tp-card--interactive:hover .tp-card__media > :first-child {
+  .tp-card--interactive.tp-glass:hover {
+    border-color: var(--tp-glass-rim-card);
+    box-shadow: var(--tp-glass-shadow-card-hover), var(--tp-glass-inner-card);
+  }
+  .tp-card--interactive:hover .tp-card__media > :first-child:not(.tp-card__placeholder) {
     transform: scale(1.04);
   }
-
-  /* A placeholder block stays put — its icon does the moving. */
-  .tp-card--interactive:hover .tp-card__media > .tp-card__placeholder {
-    transform: none;
+  .tp-card--interactive:hover .tp-card__placeholder-icon {
+    transform: scale(1.12);
   }
 }
 
 .tp-card--interactive:active {
-  transform: scale(0.985);
-  box-shadow: var(--shadow-md, 0 4px 12px rgba(12, 74, 110, 0.1));
-  transition-duration: var(--duration-fast, 150ms);
+  transform: scale(.985);
+  transition-duration: var(--duration-fast);
 }
 
 .tp-card--interactive:focus-visible {
-  outline: 2px solid var(--color-ring, #1c77c3);
+  outline: var(--tp-focus-outline);
   outline-offset: 3px;
 }
 
-/* Selected ------------------------------------------------------------- */
+/* Selected — ring + accent rail (::after; ::before belongs to glass) ------ */
 
-.tp-card--selected {
-  border-color: var(--color-primary, #1c77c3);
-  box-shadow:
-          0 0 0 1px var(--color-primary, #1c77c3),
-          var(--shadow-glow-primary, 0 8px 24px rgba(28, 119, 195, 0.35));
+.tp-card.is-selected {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary), var(--shadow-glow-primary);
 }
 
-/* Accent rail that grows in on select — no static left-border accent. */
 .tp-card::after {
   content: "";
   position: absolute;
   inset: auto 0 0 0;
   height: 3px;
-  background: var(--gradient-primary, linear-gradient(135deg, #1c77c3, #39a9db));
+  background: var(--gradient-primary);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform var(--duration-base, 220ms) var(--ease-bounce, cubic-bezier(0.34, 1.56, 0.64, 1));
+  transition: transform var(--duration-base) var(--ease-bounce);
+  pointer-events: none;
 }
 
-.tp-card--selected::after {
-  transform: scaleX(1);
-}
-
-.tp-card--selected.tp-card--interactive:hover {
-  box-shadow:
-          0 0 0 1px var(--color-primary, #1c77c3),
-          var(--shadow-xl, 0 24px 48px rgba(12, 74, 110, 0.18));
-}
+.tp-card.is-selected::after { transform: scaleX(1); }
 
 /* Disabled ------------------------------------------------------------- */
 
-.tp-card--disabled {
+.tp-card.is-disabled {
   cursor: not-allowed;
-  opacity: 0.55;
+  opacity: .55;
   transform: none;
-  box-shadow: var(--shadow-sm, 0 1px 2px rgba(12, 74, 110, 0.06));
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tp-card,
   .tp-card::after,
-  .tp-card__media > :first-child {
+  .tp-card__media > :first-child,
+  .tp-card__placeholder-icon {
     transition-duration: 1ms;
   }
-
   .tp-card--interactive:hover,
-  .tp-card--interactive:active {
+  .tp-card--interactive:active,
+  .tp-card--interactive:hover .tp-card__placeholder-icon {
     transform: none;
   }
 }

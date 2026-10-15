@@ -1,10 +1,10 @@
-<div class="pgn" [class.pgn--disabled]="disabled()" *transloco="let t; prefix: 'layout'">
+<div class="tp-pager tp-glass tp-glass--chrome" [class.is-disabled]="disabled()" *transloco="let t; prefix: 'layout'">
     @if (!hidePageSize()) {
-        <div class="pgn__size">
-            <label class="pgn__label" [for]="selectId">{{ `${itemName()} ${t('perPage')}` }}</label>
-            <div class="pgn__select-wrap">
+        <div class="tp-pager__size">
+            <label class="tp-pager__label" [for]="selectId">{{ `${itemName()} ${t('perPage')}` }}</label>
+            <div class="">
                 <select
-                        class="pgn__select"
+                        class="tp-select tp-select--sm tp-select--auto"
                         [id]="selectId"
                         [disabled]="disabled()"
                         (change)="onSizeChange($event)"
@@ -17,59 +17,35 @@
         </div>
     }
 
-    <p class="pgn__range" aria-live="polite">{{`${t(rangeLabel().name, rangeLabel().params )}`  }}</p>
+    <p class="tp-pager__range" aria-live="polite">{{`${t(rangeLabel().name, rangeLabel().params )}`  }}</p>
 
-    <nav class="pgn__nav" [attr.aria-label]="t('Pagination')">
+    <nav class="tp-pager__nav" [attr.aria-label]="t('Pagination')">
         @if (showFirstLastButtons()) {
-            <button
-                    type="button"
-                    class="pgn__btn"
+            <button type="button" class="tp-pager__btn"
                     [attr.aria-label]="t('firstLabel')"
-                    [disabled]="disabled() || isFirst()"
-                    (click)="goTo(0)"
-            >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M11 17 6 12l5-5M18 17l-5-5 5-5" />
-                </svg>
+                    [disabled]="disabled() || isFirst()" (click)="goTo(0)">
+                <span class="tp-icon tp-icon--sm" aria-hidden="true">first_page</span>
             </button>
         }
 
-        <button
-                type="button"
-                class="pgn__btn"
+        <button type="button" class="tp-pager__btn"
                 [attr.aria-label]="t('previousLabel')"
-                [disabled]="disabled() || isFirst()"
-                (click)="goTo(pageIndex() - 1)"
-        >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m15 18-6-6 6-6" />
-            </svg>
+                [disabled]="disabled() || isFirst()" (click)="goTo(pageIndex()-1)">
+            <span class="tp-icon tp-icon--sm" aria-hidden="true">chevron_left</span>
         </button>
-
-        <button
-                type="button"
-                class="pgn__btn"
+        <button type="button" class="tp-pager__btn"
                 [attr.aria-label]="t('nextLabel')"
-                [disabled]="disabled() || isLast()"
-                (click)="goTo(pageIndex() + 1)"
-        >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m9 18 6-6-6-6" />
-            </svg>
+                [disabled]="disabled() || isLast()" (click)="goTo(pageIndex()+1)">
+            <span class="tp-icon tp-icon--sm" aria-hidden="true">chevron_right</span>
         </button>
 
         @if (showFirstLastButtons()) {
-            <button
-                    type="button"
-                    class="pgn__btn"
+            <button type="button" class="tp-pager__btn"
                     [attr.aria-label]="t('lastLabel')"
-                    [disabled]="disabled() || isLast()"
-                    (click)="goTo(totalPages() - 1)"
-            >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="m13 7 5 5-5 5M6 7l5 5-5 5" />
-                </svg>
+                    [disabled]="disabled() || isLast()" (click)="goTo(totalPages()-1)">
+                <span class="tp-icon tp-icon--sm" aria-hidden="true">last_page</span>
             </button>
         }
+
     </nav>
 </div>

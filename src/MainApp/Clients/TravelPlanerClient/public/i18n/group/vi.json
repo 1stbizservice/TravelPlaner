@@ -25,5 +25,31 @@
     "groupRolePARTICIPANT": "Người tham gia",
     "sortByName": "Tên thành viên",
     "sortByRole": "Vai trò"
+  },
+  "form" : {
+    "title": "Create group",
+    "subtitle": "Name your crew, then add everyone coming along.",
+    "members": "members",
+    "member": "member",
+    "groupName": {
+      "label": "Group name",
+      "placeHolder": "Weekend in Lisbon",
+      "hint": "Shows on the group card and every trip you plan together."
+    },
+    "groupDescription": {
+      "label": "Description",
+      "placeHolder": "Who's in this crew and what you plan together."
+    },
+    "addMember": {
+      "label": "Add",
+      "addOneTitle": "Add 1 member",
+      "addOneLabel": "1",
+      "addManyTitle": "Add several members at once",
+      "addManyLabel": "many",
+      "pasteList" : "Paste a list"
+    },
+    "Primary": "Organiser",
+    "Participant": "Participant"
+
   }
 }

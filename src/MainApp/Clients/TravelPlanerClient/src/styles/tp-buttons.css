@@ -137,14 +137,18 @@
 .tp-btn--link:hover:not(:disabled) { color: var(--color-primary-hover); text-decoration: underline; }
 .tp-btn--link:active:not(:disabled) { transform: none; }
 
-/* toggled on (filter applied, view active) */
-.tp-btn.is-active {
+/* toggled on (filter applied, view active, panel open). aria-pressed is the
+   preferred hook; :active gives one-shot actions the same flash on press. */
+.tp-btn.is-active,
+.tp-btn[aria-pressed="true"],
+.tp-btn--outline:active:not(:disabled) {
   background: var(--color-primary);
   border-color: var(--color-primary);
   color: var(--color-on-primary);
   box-shadow: var(--shadow-sm);
 }
-.tp-btn.is-active:hover:not(:disabled) { background: var(--color-primary-hover); }
+.tp-btn.is-active:hover:not(:disabled),
+.tp-btn[aria-pressed="true"]:hover:not(:disabled) { background: var(--color-primary-hover); }
 
 /* label hides when the footer it lives in gets narrow */
 @container tp-card-foot (max-width: 300px) {
@@ -244,9 +248,10 @@
 .tp-segment__item {
   display: inline-flex;
   align-items: center;
+  justify-items: center;
   gap: var(--space-xs);
   height: var(--tp-control-h-sm);
-  padding-inline: 14px;
+  padding-inline: var(--space-sm);
   border: 0;
   border-radius: var(--tp-radius-pill);
   background: transparent;

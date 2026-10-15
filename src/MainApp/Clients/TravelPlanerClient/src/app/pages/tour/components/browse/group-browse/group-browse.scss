@@ -1,22 +1,45 @@
-.tp-drawer .cdk-dialog-container {
+/* Group card — only what tpCard (card.scss) + tp-glass--card don't cover.
+   Global: belongs with the page's component-local blocks, not card.scss. */
+
+.tp-group-card__head {
   display: flex;
-  height: 100%;
-  outline: none;
-}
-
-
-
-.listing-grid {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
+  align-items: flex-start;
   gap: var(--space-sm);
-  grid-template-columns: repeat(auto-fill, minmax(var(--lp-card-min), 1fr));
+}
+.tp-group-card__head .tp-card__title { flex: 1 1 auto; min-width: 0; }
 
-
-
+/* edit bubble — glass control; only its own hover/focus brightens it */
+.tp-group-card__edit {
+  margin: calc(var(--space-xs) * -1) calc(var(--space-xs) * -1) 0 0;
+  background: var(--tp-glass-control);
+  border: 1px solid var(--tp-glass-rim-card);
+  box-shadow: var(--tp-glass-inner-card);
+}
+.tp-group-card__edit:hover:not(:disabled),
+.tp-group-card__edit:focus-visible {
+  background: var(--tp-glass-control-hover);
+  color: var(--color-primary);
 }
 
-
+/* members count as a quiet pill button */
+.tp-group-card__members {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-xs);
+  height: var(--tp-control-h-sm);
+  padding: 0 var(--space-xs) 0 var(--space-sm);
+  border: 0;
+  border-radius: var(--tp-radius-pill);
+  background: transparent;
+  color: var(--color-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-standard),
+  transform var(--duration-fast) var(--ease-standard);
+}
+.tp-group-card__members strong { font-weight: var(--weight-semibold); }
+.tp-group-card__members:hover { background: var(--tp-glass-control-hover); transform: translateY(-1px); }
+.tp-group-card__members:active { transform: scale(.97); }
 

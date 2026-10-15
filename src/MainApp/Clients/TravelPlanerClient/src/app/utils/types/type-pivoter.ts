@@ -69,3 +69,8 @@ export function buildFilter<M extends Record<string, FilterableFieldDef>>(
         Object.entries(fields).map(([name, f]) => [name, parsers[f.type](raw[name])]),
     ) as FilterFrom<M>;
 }
+
+
+export function getEnumKeys<T extends object>(enumObj: T): (keyof T)[] {
+    return Object.keys(enumObj).filter(key => isNaN(Number(key))) as (keyof T)[];
+}

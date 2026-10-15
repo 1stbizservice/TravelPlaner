@@ -1,30 +1,48 @@
 <ng-container *transloco="let t; prefix:'tour.browse'" >
     <app-listing-page  name="tour" [title]="t('page-title')" [subtitle]="t('page-subtitle')" i18nPrefix="tour.browse"
-                [totalItems]="tourStore.TotalRecords()"  [currentPage]="tourStore.PageNumber()-1" [pageSize]="tourStore.PageSize()"
+                [totalItems]="tourStore.TotalRecords()"  [currentPage]="tourStore.PageNumber()" [pageSize]="tourStore.PageSize()"
                        [filters]="tourFilters"
                        [sorts]="tourSorts"
                        [statData]="tourStore.Stat()"
                        (setPageSize)="tourStore.setPageSize($event)" (filterSortChange)="setCriteria($event)"
                        (toPage)="tourStore.toPage($event)"
+
     >
 
         <div>
-            <div style="display: flex; align-items: start">
-                <div class="tp-view-toggle" role="group" aria-label="Room view">
-                    <button type="button" class="tp-view-toggle__btn" [attr.aria-pressed]="view === 'cards'" (click)="view = 'cards'">
+            <div >
+                <div class="tp-segment" role="group" aria-label="Room view">
+                    <button type="button" class="tp-segment__item" [attr.aria-pressed]="view === 'cards'" (click)="view = 'cards'">
                         <span class="tp-icon tp-icon--md" aria-hidden="true">grid_view</span>
                     </button>
-                    <button type="button" class="tp-view-toggle__btn" [attr.aria-pressed]="view === 'table'" (click)="view = 'table'">
+                    <button type="button" class="tp-segment__item" [attr.aria-pressed]="view === 'table'" (click)="view = 'table'">
                         <span class="tp-icon tp-icon--md" aria-hidden="true">table_rows</span>
                     </button>
                 </div>
             </div>
 
             @if (view === 'cards') {
-                <div class="tp-card-grid">
+                <div class="tp-cards">
                     @for (tour of tourStore.entities(); track tour.id) {
                         <article tpCard selectable="true" [selected]="tour.id === tourStore.selectedEntityId()" (click)="openTripPage(tour.id, $event)">
                             <div card-image class="tp-card__placeholder tp-card__placeholder--accent">
+                                @switch (tour.status) {
+                                    @case (TourStatus.Planning) {
+                                        <span class="tp-status tp-status--planning"><span class="tp-icon" aria-hidden="true">event</span>
+                                            {{t('planning')}}
+                                        </span>
+                                    }
+                                    @case (TourStatus.OnGoing) {
+                                        <span class="tp-status tp-status--live"><span class="tp-icon" aria-hidden="true">play_circle</span>
+                                            {{t('onGoing')}}
+                                        </span>
+                                    }
+                                    @case (TourStatus.Archived) {
+                                        <span class="tp-status tp-status--archived"><span class="tp-icon" aria-hidden="true">inventory_2</span>
+                                            {{t('archived')}}
+                                        </span>
+                                    }
+                                }
                                 <svg class="tp-card__placeholder-icon" viewBox="0 0 24 24"><!-- Lucide path --></svg>
                             </div>
                             <div card-body class="tp-card__split">
@@ -32,44 +50,28 @@
                                     <h2 class="tp-card__title">{{tour.name}}</h2>
                                 </div>
                                 <div class="tp-card__split-end">
-                                    @switch (tour.status) {
-                                        @case (TourStatus.Planning) {
-                                            <span class="listing-chip listing-chip--planing"><span class="listing-icon" aria-hidden="true">event</span>
-                                                {{t('planning')}}
-                                        </span>
-                                        }
-                                        @case (TourStatus.OnGoing) {
-                                            <span class="listing-chip listing-chip--ongoing"><span class="listing-icon" aria-hidden="true">play_circle</span>
-                                                {{t('onGoing')}}
-                                        </span>
-                                        }
-                                        @case (TourStatus.Archived) {
-                                            <span class="listing-chip listing-chip--archived"><span class="listing-icon" aria-hidden="true">inventory_2</span>
-                                                {{t('archived')}}
-                                        </span>
-                                        }
-                                    }
+
                                 </div>
                             </div>
                             <div card-footer class="tp-card__split">
-                                <div class="tp-card__split-start">
-                                    <div class="listing-meta__text">
-                                        <dt class="listing-meta__label">{{ t('starts') }}</dt>
-                                        <dd class="listing-meta__value">{{ tour.firstDateFrom | localDate}}</dd>
+                                <div class="tp-card__split-start--row">
+                                    <div class="tp-u-min0">
+                                        <dt class="tp-u-eyebrow">{{ t('starts') }}</dt>
+                                        <dd class="tp-card__meta-value">{{ tour.firstDateFrom | localDate}}</dd>
                                     </div>
-                                    <div class="listing-meta__text">
-                                        <dt class="listing-meta__label">{{ t('trips') }}</dt>
-                                        <dd class="listing-meta__value">{{tour.trips}}</dd>
+                                    <div class="tp-u-min0">
+                                        <dt class="tp-u-eyebrow">{{ t('trips') }}</dt>
+                                        <dd class="tp-card__meta-value">{{tour.trips}}</dd>
                                     </div>
                                 </div>
                                 <div class="tp-card__split-end">
-                                    <div class="listing-meta__text">
-                                        <dt class="listing-meta__label">{{ t('ends') }}</dt>
-                                        <dd class="listing-meta__value">{{ tour.lastDateTo | localDate}}</dd>
+                                    <div class="tp-u-min0">
+                                        <dt class="tp-u-eyebrow">{{ t('ends') }}</dt>
+                                        <dd class="tp-card__meta-value">{{ tour.lastDateTo | localDate}}</dd>
                                     </div>
-                                    <div class="listing-meta__text">
-                                        <dt class="listing-meta__label">{{ t('created') }}</dt>
-                                        <dd class="listing-meta__value">{{ tour.createdAt | localDate }}</dd>
+                                    <div class="tp-u-min0">
+                                        <dt class="tp-u-eyebrow">{{ t('created') }}</dt>
+                                        <dd class="tp-card__meta-value">{{ tour.createdAt | localDate }}</dd>
                                     </div>
 
                                 </div>
@@ -79,53 +81,53 @@
                     }
                 </div>
             }  @else {
-                <div class="listing-tablewrap">
-                    <table class="listing-table">
+                <div class="tp-table-wrap">
+                    <table class="tp-table">
                         <thead>
                         <tr>
                             <th scope="col">{{ t('page-title') }}</th>
                             <th scope="col">{{ t('filterByStatus') }}</th>
                             <th scope="col">{{ t('starts') }}</th>
                             <th scope="col" >{{ t('ends') }}</th>
-                            <th scope="col" class="listing-table__count">{{ t('trips') }}</th>
-                            <th scope="col" class="listing-table__col--optional">{{ t('created') }}</th>
-                            <th scope="col" class="listing-table__actions"><span class="sr-only">Actions</span></th>
+                            <th scope="col" class="tp-table__num">{{ t('trips') }}</th>
+                            <th scope="col" class="tp-table__col-optional">{{ t('created') }}</th>
+                            <th scope="col" class="tp-table__actions"><span class="sr-only">Actions</span></th>
                         </tr>
                         </thead>
                         <tbody>
                             @for (tour of tourStore.entities(); track tour.id) {
                                 <tr>
                                     <td>
-                                        <div class="listing-table__id">
-                                            <span class="listing-table__media"><span class="listing-icon" aria-hidden="true">photo_camera</span></span>
+                                        <div class="tp-table__id">
+                                            <span class="tp-table__thumb"><span class="tp-icon" aria-hidden="true">photo_camera</span></span>
                                             <div>
-                                                <div class="listing-table__name">{{tour.name}}</div>
+                                                <div class="tp-table__name">{{tour.name}}</div>
                                             </div>
                                         </div>
                                     </td>
                                     <td>
                                         @switch (tour.status) {
                                             @case (TourStatus.Planning) {
-                                                <span class="listing-chip listing-chip--planing"><span class="listing-icon" aria-hidden="true">event</span>
+                                                <span class="tp-status tp-status tp-status--planning"><span class="tp-icon" aria-hidden="true">event</span>
                                                     {{t('planning')}}
                                         </span>
                                             }
                                             @case (TourStatus.OnGoing) {
-                                                <span class="listing-chip listing-chip--ongoing"><span class="listing-icon" aria-hidden="true">play_circle</span>
+                                                <span class="tp-status tp-status tp-status--live"><span class="tp-icon" aria-hidden="true">play_circle</span>
                                                     {{t('onGoing')}}
                                         </span>
                                             }
                                             @case (TourStatus.Archived) {
-                                                <span class="listing-chip listing-chip--archived"><span class="listing-icon" aria-hidden="true">inventory_2</span>
+                                                <span class="tp-status tp-status tp-status--archived"><span class="tp-icon" aria-hidden="true">inventory_2</span>
                                                     {{t('archived')}}
                                         </span>
                                             }
                                         }
                                     </td>
-                                    <td class="listing-table__date">{{tour.firstDateFrom | localDate}}</td>
-                                    <td class="listing-table__date">{{tour.lastDateTo | localDate}}</td>
-                                    <td class="listing-table__count">{{tour.trips}}</td>
-                                    <td class="listing-table__date listing-table__col--optional">{{tour.createdAt | localDate}}</td>
+                                    <td class="tp-table__date">{{tour.firstDateFrom | localDate}}</td>
+                                    <td class="tp-table__date">{{tour.lastDateTo | localDate}}</td>
+                                    <td class="tp-table__num">{{tour.trips}}</td>
+                                    <td class="tp-table__date tp-table__col-optional">{{tour.createdAt | localDate}}</td>
                                 </tr>
                             }
                         </tbody>

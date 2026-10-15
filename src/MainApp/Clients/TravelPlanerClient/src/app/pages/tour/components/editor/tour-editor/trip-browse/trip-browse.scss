@@ -4,7 +4,7 @@
 // global. What remains here is the rooms-assignment UI, which exists nowhere
 // else in the app.
 
-:host { display: block; }
+:host { display: block; min-width: 0; }
 
 // --- trip strip card --------------------------------------------------------
 // A .tp-card in a horizontal scroller: fixed width so the strip has rhythm.
@@ -225,3 +225,138 @@
 @media (max-width: 600px) {
   .tp-rooms { padding: var(--space-md); }
 }
+
+
+.tp-trips-browse {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--tp-radius-xl);
+  overflow: hidden;
+
+  &__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    border-bottom: 1px solid var(--tp-glass-divider);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--text-base);
+    font-weight: var(--weight-semibold);
+  }
+
+  &__titlebar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  // three equal-ish columns; "Not in a room" is the longest label
+  &__sort { justify-self: start; }
+
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: var(--space-sm);
+    max-height: min(560px, 60dvh);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    scrollbar-width: thin;
+  }
+
+  // --- top: everything in one bar, both bar and strip scroll sideways --------
+  &--top &__head {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-md);
+    padding-block: var(--space-sm);
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  &--top &__title { white-space: nowrap; }
+  &--top &__search { flex: none; width: 240px; }
+  &--top &__sort { flex: none;  }
+  // view options sit at the end of the bar
+  &__layout { margin-inline-start: auto; }
+
+  &--top &__list {
+    flex-direction: row;
+    gap: var(--space-sm);
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x proximity;
+  }
+
+  &--top .tp-trip-item {
+    flex: 0 0 290px;
+    scroll-snap-align: start;
+  }
+
+  &--top .tp-trip-item__foot { white-space: nowrap; }
+}
+
+// one trip: name + dates, then allocation chips + remove. The whole card selects.
+.tp-trip-item {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: 10px var(--space-sm) var(--space-sm) 12px;
+  border: 1.5px solid transparent;
+  border-radius: var(--tp-radius-lg);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-standard);
+
+  &:hover { background: var(--tp-glass-control-hover); }
+
+  &.is-selected {
+    background: var(--color-surface);
+    border-color: var(--color-primary);
+  }
+
+  &__main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-foreground);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &:focus-visible { outline: var(--tp-focus-outline); outline-offset: var(--tp-focus-offset); border-radius: var(--tp-radius-sm); }
+  }
+
+  &__name {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+  }
+
+  &__dates {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--text-xs);
+    color: var(--tp-neutral-700);
+    white-space: nowrap;
+  }
+
+  &__foot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+  }
+}
+

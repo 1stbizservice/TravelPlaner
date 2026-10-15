@@ -30,7 +30,7 @@ export const TripFilterFields = {
     DateTo: { type: Filterable.Date,   name: 'filterByDateTo' },
 
 } satisfies Record<string, FilterableFieldDef>;
-export enum TripSortCategory {Location="location", DateFromAsc="dateFrom",  DateFromDesc="-dateFrom", DateToAsc="dateTo", DateToDesc="-dateTo" }
+export enum TripSortCategory { DateFromAsc="dateFrom",  DateFromDesc="-dateFrom", DateToAsc="dateTo", DateToDesc="-dateTo", NotAllocatedAsc="allocs", NotAllocatedDesc="-allocs"}
 export type TripFilter = FilterFrom<typeof TripFilterFields> ;
 
 export enum RoomSortCategory {name="Name", memberCount="MemberCount"}

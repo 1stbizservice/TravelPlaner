@@ -45,11 +45,10 @@ export class AuthService {
 
     Login(user: {email: string, password: string, remember: boolean} ) {
         this.KickOutUser();
-        const payload :  SignInUserPasswordCommand = {
-            init: () => {}, isPersistent: false, toJSON: ()=>{},
-            deviceType: DeviceType.BROWSER ,email: user.email, password: user.password, remember: user.remember
+        const payload  = new SignInUserPasswordCommand({
+            deviceType: DeviceType.BROWSER, email: user.email, password: user.password, remember: user.remember
 
-        }
+        })
         return this._userClient.login(payload)
             .pipe(
                 switchMap((_)=> {
@@ -64,11 +63,9 @@ export class AuthService {
 
     Register(user: {displayName: string, email: string, password: string}) {
         this.KickOutUser();
-        const payload : CreateUserWithPasswordCommand = {
-            init: () => {}, isPersistent: false, toJSON: ()=>{},
+        const payload  = new  CreateUserWithPasswordCommand({
             displayName: user.displayName, email: user.email, password: user.password
-
-        }
+        })
         return this._userClient.register(payload).pipe(
             switchMap((value)=> {
                 return this.Login({email: user.email, password: user.password, remember: false});
@@ -101,8 +98,12 @@ export class AuthService {
         }
         return this._authExecuted$;
     }
+    private readonly loadId = Math.random().toString(36).slice(2, 6);
+
     RefreshOnce() {
+        console.log(`[${this.loadId}] Refresh at ${new Date().toISOString()}`);
         if (!this._refreshed$) {
+            console.log(`NO refresh running at ${new Date()}`)
 
             this._refreshed$ = this.RefreshToken()
                 .pipe(

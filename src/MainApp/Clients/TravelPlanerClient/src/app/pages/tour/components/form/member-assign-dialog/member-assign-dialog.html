@@ -1,22 +1,22 @@
 
 <div class="tp-scrim" (click)="closeRoomPicker()">
-    <div class="tp-dialog tp-dialog--compact" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <div class="tp-dialog tp-dialog--sm" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
         <h3 class="tp-dialog__title">Put {{ data?.name }} in…</h3>
 
-        <div class="tp-dialog__search">
+        <div class="tp-input-wrap">
             <span class="tp-icon tp-icon--sm tp-icon--muted" aria-hidden="true">search</span>
             <input #addSearch type="text" placeholder="Search members" [formControl]="searchControl" />
         </div>
-        <div class="tp-dialog__list">
+        <div class="tp-dialog__body">
             @for (room of rooms(); track room.id) {
-                <button type="button" class="tp-room-pick" (click)="assignFromPicker(room.id)">
+                <button type="button" class="tp-tile" (click)="assignFromPicker(room.id)">
                     <span>{{ room.name }}</span>
-                    <span class="tp-room-pick__count">{{ room.memberIds.size }} now</span>
+                    <span class="tp-u-muted tp-u-sm">{{ room.memberIds.size }} now</span>
                 </button>
             }
 
         </div>
-        <div class="tp-dialog__foot tp-dialog__foot--end">
+        <div class="tp-dialog__footer tp-dialog__footer--end">
             <button type="button" class="tp-btn tp-btn--ghost tp-btn--sm" (click)="closeRoomPicker()">Cancel</button>
         </div>
     </div>

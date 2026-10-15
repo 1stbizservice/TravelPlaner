@@ -1,3 +1,7 @@
+using System.ComponentModel;
+using System.Globalization;
+using System.Linq.Expressions;
+
 namespace Tp.Contracts;
 public interface ICurrentUser
 {
@@ -6,3 +10,4 @@ public interface ICurrentUser
     UserTier Tier {get;}
     bool IsAuthenticated { get; }
 }
+

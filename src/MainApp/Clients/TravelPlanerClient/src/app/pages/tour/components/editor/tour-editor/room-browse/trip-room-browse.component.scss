@@ -1,0 +1,332 @@
+// Only what exists nowhere else: the trip header, the add-rooms control,
+// the unassigned tray and the room card. Panel, table, pager, chips,
+// badges and buttons are global.
+:host { display: block; min-width: 0; }
+
+.tp-room-browse {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: visible; // date picker toggle + validation hints
+
+  &__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-md) var(--tp-panel-p);
+  }
+
+  &__trip {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+  }
+
+  &__trip-name {
+    font-size: var(--text-xl);
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.01em;
+    margin-inline-start: calc(var(--tp-control-px) * -1);
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin: 0;
+    font-size: var(--text-xl);
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.01em;
+  }
+
+  &__sub {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--tp-neutral-700);
+  }
+
+  // every control on this row is 40px tall with a 12px corner, so the
+  // outline buttons, the search box and the add box line up edge to edge
+  // Toolbar + rooms zone + pager share one viewport-tall box. Scroll to the
+  // end of the page and the box fills the screen: toolbar at the top, pager
+  // at the bottom, rooms scrolling in between. The zone keeps the same height
+  // whether it holds nothing, a no-match note or a full page of rooms.
+  &__workspace {
+    display: flex;
+    flex-direction: column;
+    // viewport minus the top bar and the page tail (save bar + padding), so at
+    // the end of the page the toolbar sits right under the top bar and the
+    // pager right above the save bar — nothing overlaps the zone
+    height: calc(100dvh - var(--tp-topbar-h) - var(--tp-tour-editor-tail, 0px));
+    min-height: 420px; // short screens: the page scrolls instead of crushing the zone
+    border-top: 1px solid var(--color-border);
+  }
+  // not sticky: the workspace is sized to the viewport, so the toolbar is
+  // already at the top of it; sticking would cover the zone's first rows
+  &__bar {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--tp-panel-p);
+    background: var(--color-surface);
+  }
+  &__paste { flex: none; max-height: 45%; overflow-y: auto; border-top: 1px solid var(--color-border); }
+  &__zone {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-top: 1px solid var(--color-border);
+  }
+  // the scroller inside the zone (carries appMarqueeContainer): fills the zone,
+  // scrolls on its own, and is the positioning box for the marquee
+  &__scroll {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    touch-action: none;
+  }
+
+  &__toolbar { flex-wrap: wrap; gap: var(--space-sm); }
+  &__toolbar > .tp-btn { border-radius: var(--tp-radius-md); }
+  &__search { flex: 1 1 220px; max-width: 320px; }
+
+  &__lock {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
+  }
+
+  // "Add [3 or 101, 102] + Rooms"
+  // 3px inset + 32px controls + 1px border = the 40px row height
+  &__add {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 3px 3px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--tp-radius-md);
+    background: var(--color-surface);
+
+    > .tp-btn { border-radius: var(--tp-radius-sm); }
+  }
+  &__add-label { font-size: var(--text-sm); color: var(--tp-neutral-700); }
+  &__add-input {
+    width: 56px;
+    padding-inline: 4px;
+    border-color: var(--tp-primary-soft);
+    border-radius: var(--tp-radius-sm);
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    appearance: textfield;
+    -moz-appearance: textfield;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  }
+  &__add-hint { margin: 0; text-align: end; }
+
+  &__tray {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--tp-panel-p) var(--space-md);
+    border-top: 1px solid var(--color-border);
+    background: var(--color-background);
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  &__cards {
+    list-style: none;
+    margin: 0;
+    padding: var(--space-md) var(--tp-panel-p);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: var(--space-sm);
+    align-items: start;
+  }
+
+  &__col-room { width: 220px; }
+
+  // centred in the zone, so empty and no-match keep the zone's full height
+  &__empty {
+    flex: 1;
+    justify-content: center;
+    padding-block: var(--space-2xl);
+  }
+
+  &__pager {
+
+  }
+}
+
+// one room in card view (the table view reuses __head / __name)
+.tp-room-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--tp-primary-soft);
+  border-radius: var(--tp-radius-lg);
+  background: var(--color-surface);
+  transition: transform var(--duration-base) var(--ease-standard), box-shadow var(--duration-base) var(--ease-standard);
+
+  &:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding: var(--space-sm) var(--space-sm) 6px 12px;
+    border-bottom: 1px solid var(--color-background);
+
+    td & { padding: 0; border: 0; }
+  }
+
+  &__name {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+  }
+
+  &__error { margin: 4px 12px 0; }
+
+  &__people {
+    list-style: none;
+    margin: 0;
+    padding: 6px 6px 4px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__person {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-height: 30px;
+    font-size: var(--text-sm);
+    color: var(--tp-neutral-700);
+  }
+
+  &__add { align-self: flex-start; margin: 0 6px var(--space-sm); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-room-card:hover { transform: none; }
+}
+
+// trip actions: position on the left, New / Duplicate / Delete on the right
+.tp-room-browse__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm) var(--space-xs) var(--tp-panel-p);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--tp-neutral-50);
+  border-radius: var(--tp-radius-xl) var(--tp-radius-xl) 0 0;
+}
+.tp-room-browse__pos {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--text-sm);
+  color: var(--tp-neutral-700);
+}
+// a toolbar, not a joined .tp-btn-group: each button keeps its own corners
+// (concentric with the container: 12px outer − 3px inset ≈ 8px)
+.tp-room-browse__action-group {
+  display: inline-flex;
+  align-items: stretch;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--tp-radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+
+  > .tp-btn { border-radius: var(--tp-radius-sm); }
+  > .tp-btn--ghost:hover:not(:disabled) { background: var(--tp-primary-soft); }
+}
+.tp-room-browse__action-sep {
+  width: 1px;
+  margin-block: 6px;
+  background: var(--color-border);
+}
+
+// select mode
+.tp-room-browse__cards.is-selecting .tp-room-card,
+.tp-table.is-selecting tbody tr {
+  cursor: pointer;
+  user-select: none;
+  touch-action: none; // the finger drags a selection instead of scrolling
+}
+.tp-room-card.is-selected {
+  border-color: var(--color-primary);
+  background: var(--tp-primary-soft);
+  box-shadow: 0 0 0 1px var(--color-primary);
+}
+.tp-table tbody tr.is-selected { background: var(--tp-primary-soft); }
+.tp-room-browse__col-pick { width: 36px; }
+
+// Selection bar. Lives outside the scrolling zone (a sticky child of an
+// overflow box only sticks inside that box), as a zero-height dock at the end
+// of the panel, so the panel is its sticky range:
+//  - panel end below the fold: dock pins to the viewport, bar floats one gap
+//    above the save bar (bar bottom = bar-h + 2 × md from the viewport edge)
+//  - panel end on screen: dock rests at the panel bottom, bar sits one gap
+//    above the pager (or the panel edge when there is no pager)
+// Both cases follow the DOM through :has(), so @if (showPager) and
+// @if (selecting()) drive them with no class binding.
+.tp-room-browse {
+  --tp-room-browse-pager-h: calc(var(--tp-control-h) + 2 * var(--space-sm) + 1px); // pager row + its border-top
+  --tp-room-browse-selbar-h: calc(var(--tp-control-h-sm) + 2 * var(--space-sm) + 2px); // sm controls + .tp-bar padding + glass rim
+
+  &:not(:has(.tp-room-browse__pager)) { --tp-room-browse-pager-h: 0px; }
+
+  // the bar floats over the rooms: a transparent spacer as the last child of
+  // the element that actually scrolls lets the last row scroll clear, while
+  // rows mid-scroll still pass under the glass
+  &:has(.tp-room-browse__selbar) .tp-room-browse__scroll::after {
+    content: "";
+    display: block;
+    flex: none;
+    height: calc(var(--tp-room-browse-selbar-h) + 2 * var(--space-md));
+    pointer-events: none;
+  }
+}
+.tp-room-browse__seldock {
+  position: sticky;
+  bottom: calc(var(--tp-tour-editor-bar-h, 0px) + var(--space-md) - var(--tp-room-browse-pager-h));
+  z-index: var(--tp-z-sticky);
+  height: 0;
+}
+.tp-room-browse__selbar {
+  position: absolute;
+  bottom: calc(var(--tp-room-browse-pager-h) + var(--space-md));
+  inset-inline: 0;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--space-md));
+  margin-inline: auto;
+  padding-inline: var(--space-md) var(--space-xs);
+  gap: var(--space-xs);
+}

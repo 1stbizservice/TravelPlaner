@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 
-import { AuthCard } from "./auth-card";
+import { AuthCard } from "./tp-auth tp-glass tp-glass--strong";
 
 describe("AuthCard", () => {
   let component: AuthCard;

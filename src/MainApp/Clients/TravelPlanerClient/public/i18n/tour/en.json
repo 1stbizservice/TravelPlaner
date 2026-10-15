@@ -24,7 +24,304 @@
     "viewTable": "Table",
     "total": "Tours",
     "lastAdded": "Last added date"
-
+  },
+  "detail": {
+    "status": {
+      "Planning": "Planning",
+      "OnGoing": "On going",
+      "Archived": "Archived"
+    },
+    "master": {
+      "back": "All tours",
+      "locked": "Only the group owner can edit the tour and trips",
+      "name": {
+        "label": "Tour name",
+        "placeholder": "Tour name"
+      },
+      "status": {
+        "label": "Tour status"
+      },
+      "stats": {
+        "noDates": "No dates yet",
+        "trips": "trips",
+        "rooms": "rooms",
+        "unassigned": "not in a room",
+        "note": "Dates and counts come from the trips"
+      }
+    },
+    "trips": {
+      "title": "Trips",
+      "add": "Add trip",
+      "untitled": "Untitled trip",
+      "filter": {
+        "label": "Filter trips",
+        "placeholder": "Filter trips"
+      },
+      "sort": {
+        "label": "Sort trips",
+        "from": "Start",
+        "to": "End",
+        "notIn": "Not in a room",
+        "natural": "Sorted",
+        "reversed": "Sorted, reversed"
+      },
+      "rooms": "{{count}} rooms",
+      "unassigned": "{{count}} not in a room",
+      "remove": "Remove {{name}}",
+      "empty": "No trips yet.",
+      "noMatch": "No trips match your filter.",
+      "layout": {
+        "label": "Trips layout",
+        "top": "Trips on top, scroll sideways",
+        "side": "Trips on the left",
+        "collapse": "Hide trips"
+      },
+      "collapsed": "Showing rooms for {{name}}",
+      "expand": "Show trips",
+      "allAssigned": "All in rooms"
+    },
+    "rooms": {
+      "noTrip": {
+        "title": "Pick a trip",
+        "body": "Choose a trip on the left to see its rooms."
+      },
+      "trip": {
+        "name": {
+          "label": "Trip name",
+          "placeholder": "e.g. Chau Doc"
+        },
+        "dates": {
+          "label": "Dates"
+        },
+        "nights": "{{count}} nights",
+        "delete": {
+          "title": "Delete {{name}}?",
+          "message": "{{count}} rooms and every room assignment in this trip are removed. People go back to the tour. This can't be undone.",
+          "ok": "Delete trip"
+        },
+        "actions": {
+          "label": "Trip actions",
+          "position": "Trip {{index}} of {{total}}",
+          "new": "New trip",
+          "duplicate": "Duplicate",
+          "delete": "Delete",
+          "copyName": "{{name}} (copy)"
+        }
+      },
+      "summary": "{{rooms}} rooms · {{unassigned}} not in a room",
+      "search": {
+        "label": "Find a room or person",
+        "placeholder": "Find a room or person"
+      },
+      "view": {
+        "label": "Rooms view",
+        "cards": "Cards",
+        "table": "Table"
+      },
+      "paste": "Paste rooms",
+      "add": {
+        "label": "Add",
+        "placeholder": "3 or 101, 102",
+        "submit": "Rooms",
+        "prefix": "Room",
+        "hint": "A number adds numbered rooms. Names separated by commas add named rooms.",
+        "done": "Added {{count}} rooms.",
+        "skipped": "Added {{added}} rooms. {{count}} names already existed and were skipped."
+      },
+      "locked": "Organizers manage rooms",
+      "name": {
+        "label": "Room name",
+        "error": {
+          "required": "A room needs a name.",
+          "taken": "Another room already has this name."
+        }
+      },
+      "count": "{{count}} people",
+      "delete": "Delete {{name}}",
+      "addPerson": "Add person",
+      "addPeopleTo": "Add people to {{name}}",
+      "removePerson": "Remove {{name}} from room",
+      "tray": {
+        "title": "Not in a room ({{count}})",
+        "more": "+{{count}} more",
+        "assign": "Choose a room for {{name}}"
+      },
+      "table": {
+        "room": "Room",
+        "people": "People",
+        "actions": "Actions"
+      },
+      "empty": {
+        "title": "No rooms for this trip yet",
+        "body": "Organizers can add rooms one by one or paste them from Excel."
+      },
+      "noMatch": "No rooms or people match your search.",
+      "pager": {
+        "label": "Rooms pages",
+        "range": "Rooms {{start}}–{{end}} of {{total}}",
+        "prev": "Previous page",
+        "next": "Next page",
+        "page": "Page {{page}}"
+      },
+      "select": {
+        "start": "Select",
+        "label": "Selected rooms",
+        "hint": "Tap or drag across rooms",
+        "count": {
+          "one": "1 room selected",
+          "other": "{{count}} rooms selected"
+        },
+        "page": "Select page",
+        "clearPage": "Clear page",
+        "delete": "Delete",
+        "done": "Done selecting",
+        "room": "Select {{name}}"
+      },
+      "deleteMany": {
+        "title": {
+          "one": "Delete 1 room?",
+          "other": "Delete {{count}} rooms?"
+        },
+        "message": "Everyone in them goes back to Not in a room. This can't be undone.",
+        "ok": {
+          "one": "Delete room",
+          "other": "Delete rooms"
+        }
+      }
+    },
+    "paste": {
+      "title": "Paste rooms from Excel",
+      "body": "One room per row: room name in the first column, then one person per column. Commas work too.",
+      "close": "Close paste panel",
+      "input": {
+        "label": "Pasted rows",
+        "placeholder": "Room 501\tNguyen Minh Anh\tTran Quoc Bao"
+      },
+      "legend": {
+        "label": "Colour key",
+        "room": {
+          "title": "Room name colour",
+          "existing": "Room already exists",
+          "new": "New room, created on apply"
+        },
+        "member": {
+          "title": "Member name colour",
+          "move": "Moves from another room",
+          "stay": "Stays in this room",
+          "new": "New, from not in a room"
+        }
+      },
+      "preview": {
+        "room": "Room",
+        "people": "Member",
+        "noMembers": "No matching members",
+        "empty": "Paste rows on the left to preview them here.",
+        "hint": "Hover a row to see what it will do. Double-tap to pin it; Esc closes it."
+      },
+      "note": {
+        "existing": "Existing room",
+        "new": "New room",
+        "moveNew": {
+          "lead": "Move member",
+          "rest": "from unassigned list to"
+        },
+        "members": {
+          "one": "1 member",
+          "other": "{{count}} members"
+        },
+        "pinHint": "Double-tap to pin",
+        "close": "Close description",
+        "addRoom": "Add new room:",
+        "updateRoom": "Update room:",
+        "moveExisting": {
+          "lead": "Move member",
+          "from": "from",
+          "to": "to"
+        },
+        "stay": {
+          "lead": "Keep member",
+          "in": "in"
+        }
+      },
+      "summary": "{{rooms}} rooms ({{created}} new) · {{people}} member",
+      "summaryMember": "{{move}} move · {{stay}} stay · {{new}} new",
+      "invalid": {
+        "open": "{{count}} names were not added. Show them",
+        "title": "Names that weren't added",
+        "subtitle": "Copy them into your sheet as two columns, fix them, then paste the rows again.",
+        "notInGroup": "Not in this group",
+        "duplicate": "Listed more than once",
+        "copy": "Copy for sheet",
+        "copied": "Copied. Paste into your sheet.",
+        "copyFailed": "Couldn't copy. Select the names above and copy them by hand.",
+        "close": "Close"
+      },
+      "cancel": "Cancel",
+      "apply": "Apply {{count}} rooms"
+    },
+    "assign": {
+      "title": "Add member to {{room}}",
+      "subtitle": "{{trip}} · {{count}} already in this room",
+      "close": "Close",
+      "search": {
+        "label": "Search member",
+        "placeholder": "Search member"
+      },
+      "source": "Show member",
+      "tab": {
+        "unassigned": "Not in a room ({{count}})",
+        "others": "In other rooms ({{count}})"
+      },
+      "inRoom": "In {{room}}",
+      "notInRoom": "Not in a room",
+      "empty": "Nobody matches.",
+      "more": "Showing {{shown}} of {{total}}. Search to narrow the list.",
+      "selected": "{{count}} selected",
+      "none": "Nobody selected",
+      "moving": "Member from other rooms will move here.",
+      "cancel": "Cancel",
+      "confirm": "Add {{count}} member"
+    },
+    "chooseRoom": {
+      "title": "Choose a room for {{name}}",
+      "subtitle": "{{trip}} · {{count}} rooms",
+      "close": "Close",
+      "search": {
+        "label": "Search rooms or member",
+        "placeholder": "Search rooms or member"
+      },
+      "newRoom": {
+        "label": "New room name",
+        "placeholder": "New room, e.g. Room 910"
+      },
+      "people": "{{count}} member",
+      "more": "Showing {{shown}} of {{total}}. Search to narrow the list.",
+      "error": {
+        "required": "Give the new room a name.",
+        "taken": "A room with this name already exists."
+      },
+      "cancel": "Cancel",
+      "confirm": {
+        "new": "Create room and assign",
+        "room": "Assign to {{room}}",
+        "idle": "Assign"
+      }
+    },
+    "footer": {
+      "label": "Save changes",
+      "unsaved": "You have unsaved changes",
+      "noChanges": "No changes yet",
+      "perm": {
+        "owner": "As group owner you can edit the tour and its trips.",
+        "organizer": "As organizer you can edit rooms.",
+        "both": "You can edit the tour, its trips and rooms."
+      },
+      "readOnly": "Read only. Click Edit tour to make changes.",
+      "cancel": "Cancel",
+      "save": "Save tour",
+      "edit": "Edit tour"
+    }
   }
+
 
 }

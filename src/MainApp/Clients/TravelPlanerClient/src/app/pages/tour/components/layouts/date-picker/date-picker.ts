@@ -8,9 +8,9 @@ import {
 import { ControlValueAccessor, NgControl } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 // Your localDate pipe — point this at where it lives.
-import { LocalDatePipe } from '../../pipes/local-date.pipe';
-import { DateCalendar } from './calendar';
-import { CalendarMode, DateRangeValue, emptyRange, rangeNights, toDay, toRange } from './date-range';
+import {LocalDatePipe} from "../../../../../services/date2-string";
+import {DateCalendar} from "../calendar/calendar";
+import {CalendarMode, DateRangeValue, emptyRange, rangeNights, toDay, toRange} from "../../../cldomain/contracts";
 
 let nextId = 0;
 
@@ -34,7 +34,7 @@ const PANEL_GAP = 8;
  */
 @Component({
   selector: 'tp-date-picker',
-  imports: [TranslocoDirective, LocalDatePipe, CdkConnectedOverlay, CdkTrapFocus, DateCalendar],
+    imports: [TranslocoDirective, LocalDatePipe, CdkConnectedOverlay, CdkTrapFocus, DateCalendar, LocalDatePipe],
   templateUrl: './date-picker.html',
   styleUrl: './date-picker.scss',
   encapsulation: ViewEncapsulation.None,

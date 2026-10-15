@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 using Tp.Contracts;
 using Tp.GlobalExceptionHandler;
 
-namespace Tp.AuthenGlobalHandler;
+namespace Tp.GlobalExceptionHandler;
 
 public sealed class AuthorGlobalExceptionHandler(ILogger<AuthorGlobalExceptionHandler> logger) : GlobalExceptionHandler<UnauthorizedAccessException>(logger)
 {

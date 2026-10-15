@@ -19,7 +19,7 @@ export class SidePanelDrawer {
             positionStrategy: position,
             scrollStrategy: this.overlay.scrollStrategies.noop(),
             panelClass: ['tp-drawer', `tp-drawer--${side}`],
-            backdropClass: 'tp-drawer-backdrop',
+            backdropClass: 'tp-drawer-scrim',
 
 
             restoreFocus: true,

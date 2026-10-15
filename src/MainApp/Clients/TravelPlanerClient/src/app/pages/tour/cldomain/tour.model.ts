@@ -11,9 +11,10 @@ export interface Trip {
 export interface Room {
     id: string, name: string, memberIds: Set<string>
 }
-export interface RoomMemberMap {
-    roomId: string, name: string,  members: GroupMember[]
+export interface RoomMember extends GroupMember {
+    roomName: string
 }
+
 export type MemberRoomInfo = {
     id: string, name: string, roomId: string , roomName: string
 }

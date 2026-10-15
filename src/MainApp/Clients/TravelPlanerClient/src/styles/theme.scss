@@ -37,7 +37,7 @@ html {
           text-container-shape: var(--tp-radius-md),
   ));
 
-  // Chips: soft surface container, subtle outline, 8px radius.
+  // Chips: soft surface tp-page, subtle outline, 8px radius.
   @include mat.chips-overrides((
           container-shape-radius: var(--tp-radius-sm),
           outline-color: var(--color-border),
@@ -149,7 +149,7 @@ button[matButton], a[matButton],
 }
 .mat-mdc-option .mat-pseudo-checkbox-checked { color: var(--color-accent) !important; }
 
-// Ripple color to brand
+// Ripple color to tp-brand
 .mat-mdc-menu-item .mat-ripple-element,
 .mat-mdc-option .mat-ripple-element { background: color-mix(in srgb, var(--color-primary) 20%, transparent) !important; }
 
@@ -256,40 +256,40 @@ button[matButton], a[matButton],
 }
 
 // Mode switch (DS .tabs-list): hugs its buttons instead of stretching full width — moved here
-// (global, unscoped) instead of :host ::ng-deep in auth-card.scss per Angular's ::ng-deep guidance.
-.mode-switch {
+// (global, unscoped) instead of :host ::ng-deep in tp-auth tp-glass tp-glass--strong.scss per Angular's ::ng-deep guidance.
+.tp-segment tp-auth__switch {
   display: inline-flex;
 }
-.mode-switch .mat-button-toggle {
+.tp-segment tp-auth__switch .mat-button-toggle {
   flex: 0 1 auto;
   border: none !important;
   border-radius: var(--tp-radius-pill) !important;
   overflow: hidden;
 }
-.mode-switch .mat-button-toggle-button {
+.tp-segment tp-auth__switch .mat-button-toggle-button {
   width: auto;
 }
-.mode-switch .mat-button-toggle-label-content {
+.tp-segment tp-auth__switch .mat-button-toggle-label-content {
   display: block;
   width: auto;
   padding-inline: var(--space-md);
-  text-align: center;
+  text-align: tp-center;
   line-height: 36px;
   font-weight: 500;
   font-size: var(--text-sm);
   color: var(--color-muted-foreground);
 }
-.mode-switch .mat-button-toggle-checked {
+.tp-segment tp-auth__switch .mat-button-toggle-checked {
   background: var(--color-surface);
   box-shadow: var(--shadow-sm);
 }
-.mode-switch .mat-button-toggle-checked .mat-button-toggle-label-content {
+.tp-segment tp-auth__switch .mat-button-toggle-checked .mat-button-toggle-label-content {
   color: var(--color-primary);
 }
 
 // Auth card: literal DS foreground/muted colors (no dark-mode variant is wired up yet;
 // --mat-sys-on-surface computes near-black here, diverging from the design-system navy).
-.auth-card {
+.tp-auth tp-glass tp-glass--strong {
   --color-foreground: #0c4a6e;
   --color-muted-foreground: #4a7a94;
 }
@@ -306,7 +306,7 @@ mat-progress-bar.success { --mat-progress-bar-active-indicator-color: var(--done
 // DS .btn-md padding (12px 22px) — overrides the generic matButton padding above for the auth submit CTA.
 button.submit-btn { padding: 12px 22px; width: 100%}
 
-.link-btn {
+.tp-btn tp-btn--link {
   background: none;
   border: none;
   padding: 0;
@@ -316,5 +316,5 @@ button.submit-btn { padding: 12px 22px; width: 100%}
   color: var(--color-primary);
   cursor: pointer;
 }
-.link-btn:hover { color: var(--color-primary-hover); }
+.tp-btn tp-btn--link:hover { color: var(--color-primary-hover); }
 

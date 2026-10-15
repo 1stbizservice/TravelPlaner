@@ -14,7 +14,7 @@
             <form [formGroup]="Fg">
                 <div [hidden]="currentMode().mode.value != 'login'">
                     <clapp-login [formControl]="Fg.controls.login" ></clapp-login>
-                    <button type="button" class="link-btn forgot-link" (click)="toForgotPassword()">{{ t('forgotLink') }}</button>
+                    <button type="button" class="tp-btn tp-btn--link forgot-link" (click)="toForgotPassword()">{{ t('forgotLink') }}</button>
                 </div>
                 <div [hidden]="currentMode().mode.value != 'register'">
                     <clapp-register-organizer [formControl]="Fg.controls.register" ></clapp-register-organizer>

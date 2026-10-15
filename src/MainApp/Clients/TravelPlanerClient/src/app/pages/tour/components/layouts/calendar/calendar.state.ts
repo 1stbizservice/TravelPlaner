@@ -1,6 +1,6 @@
 import { Injectable, Signal, computed, linkedSignal, signal } from '@angular/core';
 import moment, { Moment } from 'moment';
-import { DateRangeValue, emptyRange } from './date-range';
+import {DateRangeValue, emptyRange} from "../../../cldomain/contracts";
 
 export interface CalendarDay {
   /** 'YYYY-MM-DD' — @for track key */
@@ -28,15 +28,13 @@ interface View {
   focused: Moment;
 }
 
-/** Fixed row count: the panel never changes height, so a flipped (above-trigger) popover doesn't move its nav buttons. */
-const WEEKS = 6;
 const KEY = 'YYYY-MM-DD';
 const startOfDay = (d: Date | null): Moment | null => (d ? moment(d).startOf('day') : null);
 
 /**
  * Month engine for one tp-calendar (provided per component instance).
  * Owns which month is shown, which day has keyboard focus, and the
- * Monday-first 6×7 grid for that month. Moment stays inside this class;
+ * Monday-first grid for that month (only the weeks it touches). Moment stays inside this class;
  * everything it exposes to templates is a plain Date.
  *
  * The component hands its inputs over once with connect().
@@ -69,8 +67,10 @@ export class CalendarState {
     const month = this.shownMonth();
     const min = this.min(), max = this.max();
     const today = moment().startOf('day');
+    // Exactly the ISO weeks the month touches: 4–6 rows.
     const cursor = month.clone().startOf('isoWeek');
-    return Array.from({ length: WEEKS }, () => Array.from({ length: 7 }, () => {
+    const weekCount = month.clone().endOf('month').endOf('isoWeek').diff(cursor, 'weeks') + 1;
+    return Array.from({ length: weekCount }, () => Array.from({ length: 7 }, () => {
       const d = cursor.clone();
       cursor.add(1, 'day');
       return {
