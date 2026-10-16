@@ -19,6 +19,4 @@ public sealed class GroupAuthorBehavior<TRequest, TResponse>(IRequestGroupContex
         return await next(cancellationToken);
     }
 }
-/*
-*/
 
