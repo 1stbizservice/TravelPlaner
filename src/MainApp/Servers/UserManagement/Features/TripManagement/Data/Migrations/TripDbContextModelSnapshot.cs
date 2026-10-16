@@ -39,7 +39,7 @@ namespace UserManagement.Features.TripManagement.Data.Migrations
 
                     b.HasKey("RoomId", "GroupMemberId");
 
-                    b.HasAlternateKey("GroupId", "GroupMemberId");
+                    b.HasAlternateKey("GroupId", "GroupMemberId", "RoomId");
 
                     b.HasIndex("TripId");
 
