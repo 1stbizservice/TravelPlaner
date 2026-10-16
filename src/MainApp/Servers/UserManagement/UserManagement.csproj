@@ -32,8 +32,8 @@
     <ProjectReference Include="..\Shared\Tp.EF.AuditingConfig\Tp.EF.AuditingConfig.csproj" />
     <ProjectReference Include="..\Shared\Tp.EF.DatetimeConfig\Tp.EF.DatetimeConfig.csproj" />
     <ProjectReference Include="..\Shared\Tp.EF.OrderExtension\Tp.EF.OrderExtension.csproj" />
-
     <ProjectReference Include="..\Shared\Tp.Cqrs.Common\Tp.Cqrs.Common.csproj" />
+
 
   </ItemGroup>
 
