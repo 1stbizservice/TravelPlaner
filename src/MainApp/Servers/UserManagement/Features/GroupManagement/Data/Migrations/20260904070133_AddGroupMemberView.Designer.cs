@@ -18,28 +18,13 @@ namespace UserManagement.Features.GroupManagement.Data.Migrations
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
-#pragma warning disable 612, 618
+            #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("appgroup")
                 .HasAnnotation("ProductVersion", "9.0.17")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
-
-            modelBuilder.Entity("AppGroupAppGroupMember", b =>
-                {
-                    b.Property<Guid>("GroupsId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("MembersId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("GroupsId", "MembersId");
-
-                    b.HasIndex("MembersId");
-
-                    b.ToTable("AppGroupsMembers", "appgroup");
-                });
 
             modelBuilder.Entity("Tp.GroupManagement.Models.Group.AppGroup", b =>
                 {
@@ -73,9 +58,6 @@ namespace UserManagement.Features.GroupManagement.Data.Migrations
                     b.Property<int>("Tier")
                         .HasColumnType("integer");
 
-                    b.Property<Guid>("TourId")
-                        .HasColumnType("uuid");
-
                     b.HasKey("Id");
 
                     b.ToTable("Groups", "appgroup");
@@ -87,10 +69,17 @@ namespace UserManagement.Features.GroupManagement.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid");
+
                     b.Property<int>("GroupRole")
                         .HasColumnType("integer");
 
                     b.Property<string>("InvitedEmail")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -99,24 +88,28 @@ namespace UserManagement.Features.GroupManagement.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("GroupId");
+
                     b.ToTable("Members", "appgroup");
                 });
 
-            modelBuilder.Entity("AppGroupAppGroupMember", b =>
+            modelBuilder.Entity("Tp.GroupManagement.Models.Group.AppGroupMember", b =>
                 {
-                    b.HasOne("Tp.GroupManagement.Models.Group.AppGroup", null)
-                        .WithMany()
-                        .HasForeignKey("GroupsId")
+                    b.HasOne("Tp.GroupManagement.Models.Group.AppGroup", "Group")
+                        .WithMany("Members")
+                        .HasForeignKey("GroupId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Tp.GroupManagement.Models.Group.AppGroupMember", null)
-                        .WithMany()
-                        .HasForeignKey("MembersId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Navigation("Group");
+                });
+
+            modelBuilder.Entity("Tp.GroupManagement.Models.Group.AppGroup", b =>
+                {
+                    b.Navigation("Members");
                 });
 #pragma warning restore 612, 618
         }
+
     }
 }
