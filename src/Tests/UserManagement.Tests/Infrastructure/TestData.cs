@@ -1,10 +1,10 @@
-// [Claude.Agent] TP-47 template. Signatures are the contract the tests use; Minh writes the bodies.
+using Tp.GroupManagement.Models.Group;
+using Tp.UserManagement.Models.App;
 namespace Tp.UserManagement.Tests.Infrastructure;
 
 /// <param name="Id">Group id.</param>
 /// <param name="OwnerMemberId">The owner's row in appgroup."Members" — pass it to DbScope.AsMember.</param>
 /// <param name="MemberIdByUserId">UserId → member id, for every member incl. the owner.</param>
-public sealed record TestGroup(Guid Id, Guid OwnerMemberId, IReadOnlyDictionary<int, Guid> MemberIdByUserId);
 
 /// <summary>
 /// Builds the data a test needs, in as few lines as possible. Every helper writes to the real database.
@@ -13,21 +13,31 @@ public sealed record TestGroup(Guid Id, Guid OwnerMemberId, IReadOnlyDictionary<
 public static class TestData
 {
     /// <summary>A group owned by <paramref name="owner"/> (as PRIMARY member) with the given PARTICIPANT members.</summary>
-    public static async Task<TestGroup> CreateGroupAsync(this TpApiFactory app, TestUser owner, params TestUser[] participants)
+    public static async Task<AppGroup> CreateGroupAsync(this TpApiFactory app, AppUser owner, int memebersLength, params AppUser[] participants)
     {
-        // TODO(TP-47):
-        // await using var db = app.NewDbScope();
-        // var group = new AppGroup { OwnerId = owner.Id, Name = "Test group", Description = "", Members =
-        // [
-        //     new AppGroupMember { UserId = owner.Id, Name = owner.Email, GroupRole = AppMemberRole.PRIMARY },
-        //     ..participants.Select(p => new AppGroupMember { UserId = p.Id, Name = p.Email, GroupRole = AppMemberRole.PARTICIPANT }),
-        // ]};
-        // db.GroupDb.Groups.Add(group); await db.GroupDb.SaveChangesAsync();
-        //
-        // ⚠ While PR #6 (TP-24, HasDefaultValue + PRIMARY = 0) is open, the owner may be saved as PARTICIPANT.
-        //   Read the row back once and assert — a nice first proof that the harness catches real bugs.
-        await Task.CompletedTask;
-        throw new NotImplementedException("TP-47: TestData.CreateGroupAsync");
+       var group = new AppGroup()
+       {
+           Id = Guid.NewGuid(), Name = "Test new group", Description = "New group description", OwnerId = owner.Id
+
+       };
+       group.Members = [.. Enumerable.Range(0, memebersLength).Select(i => {
+
+        int? index =  participants.Length > i ? i : null;
+           return  new AppGroupMember() { Id = Guid.NewGuid(), GroupId = group.Id
+           , GroupRole =  Contracts.Group.AppMemberRole.PARTICIPANT
+           , Name = index is not null ? participants[i].DisplayName : $"Account_not_created_member[${i}]"
+           , UserId = index is not null ? participants[i].Id : null
+           };
+       })];
+       group.Members.Add(new AppGroupMember()
+       {
+          Id = Guid.NewGuid(), GroupId = group.Id, GroupRole = Contracts.Group.AppMemberRole.PRIMARY, Name = owner.DisplayName, UserId = owner.Id
+       });
+        var scope = app.NewDbScope();
+        scope.GroupDb.Groups.Add(group);
+        scope.GroupDb.Members.AddRange(group.Members);
+        await scope.GroupDb.SaveChangesAsync();
+       return group;
     }
 
     public static async Task<Guid> CreateTourAsync(this TpApiFactory app, Guid groupId, int ownerId, string name = "Test tour")

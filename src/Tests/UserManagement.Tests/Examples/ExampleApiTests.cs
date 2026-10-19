@@ -15,7 +15,7 @@ public class ExampleApiTests(TpApiFactory app) : DbTestBase(app)
     {
         // Arrange — only the data this test is about
         var alice = await App.CreateUserAsync("alice@test.local");
-        var group = await App.CreateGroupAsync(owner: alice);
+        var group = await App.CreateGroupAsync(owner: alice, 1);
         var client = await App.ClientForAsync(alice);
 
         // Act — one HTTP call, exactly like the Angular client makes it

@@ -1,4 +1,3 @@
-// [Claude.Agent] TP-47 template. The plumbing in this file is complete; TODOs mark the decisions left to Minh.
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Npgsql;
@@ -14,14 +13,14 @@ namespace Tp.UserManagement.Tests.Infrastructure;
 /// </summary>
 public sealed class TpApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder()
-        .WithImage("postgres:17-alpine") // TODO(TP-47): same major version as the postgres image in compose.yaml
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18")
         .WithDatabase("travelplaner_test")
         .Build();
 
     private Respawner _respawner = null!;
 
     public string ConnectionString => _postgres.GetConnectionString();
+
 
     public async Task InitializeAsync()
     {
@@ -52,6 +51,7 @@ public sealed class TpApiFactory : WebApplicationFactory<Program>, IAsyncLifetim
             [
                 new Table("appuser", "__EFMigrationsHistory"), // used by UserDbContext AND GroupDbContext
                 new Table("apptour", "__EFMigrationsHistory"),
+                 new Table("appgroup", "__EFMigrationsHistory"),
                 new Table("appuser", "AspNetRoles"),           // seeded once at startup; login needs a role
             ],
         });

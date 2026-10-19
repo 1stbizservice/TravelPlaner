@@ -8,6 +8,11 @@ namespace Tp.UserManagement.Tests.Examples;
 public class ExampleDbContextTests(TpApiFactory app) : DbTestBase(app)
 {
     private const string Pending = "TODO(TP-47): un-skip once TestAuth + TestData helpers are implemented";
+    [Fact]
+    public async Task Create_new_group_without_error()
+    {
+
+    }
 
     [Fact(Skip = Pending)]
     public async Task Saved_value_is_read_back_from_the_database_not_the_change_tracker()

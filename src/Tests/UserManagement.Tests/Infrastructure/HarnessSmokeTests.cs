@@ -12,8 +12,9 @@ public class HarnessSmokeTests(TpApiFactory app) : DbTestBase(app)
     {
         await using var db = App.NewDbScope();
 
-        Assert.Empty(await db.UserDb.Database.GetPendingMigrationsAsync());
-        Assert.Empty(await db.GroupDb.Database.GetPendingMigrationsAsync());
+
+        Assert.Empty(await db.UserDb .Database.GetPendingMigrationsAsync());
+        Assert.Empty(await db.GroupDb .Database.GetPendingMigrationsAsync());
         Assert.Empty(await db.TripDb.Database.GetPendingMigrationsAsync());
 
         // Proves we're NOT on your dev database.

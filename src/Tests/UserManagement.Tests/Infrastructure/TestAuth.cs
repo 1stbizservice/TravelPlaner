@@ -1,7 +1,8 @@
 // [Claude.Agent] TP-47 template. Signatures are the contract the tests use; Minh writes the bodies.
+using Tp.UserManagement.Models.App;
+
 namespace Tp.UserManagement.Tests.Infrastructure;
 
-public sealed record TestUser(int Id, string Email, string Password);
 
 /// <summary>Users and logged-in HTTP clients — no Postman, no copied JWTs.</summary>
 public static class TestAuth
@@ -9,7 +10,7 @@ public static class TestAuth
     public const string DefaultPassword = "Test@12345678";
 
     /// <summary>Creates an ACTIVE, email-confirmed user straight through UserManager (no HTTP, no email flow).</summary>
-    public static async Task<TestUser> CreateUserAsync(this TpApiFactory app, string email, string password = DefaultPassword)
+    public static async Task<AppUser> CreateUserAsync(this TpApiFactory app, string email, string password = DefaultPassword)
     {
         // TODO(TP-47):
         // 1. await using var db = app.NewDbScope();
@@ -30,7 +31,7 @@ public static class TestAuth
     /// An HttpClient logged in as <paramref name="user"/>. Logs in through the real endpoint, so the
     /// refresh-token row that the STRICT policy (ActiveUserHandler) looks for exists too.
     /// </summary>
-    public static async Task<HttpClient> ClientForAsync(this TpApiFactory app, TestUser user)
+    public static async Task<HttpClient> ClientForAsync(this TpApiFactory app, AppUser user)
     {
         // TODO(TP-47):
         // 1. var client = app.CreateClient();
