@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace UserManagement.Features.GroupManagement.Data.Migrations
 {
     [DbContext(typeof(GroupDbContext))]
-    [Migration("AddGroupMemberView")]
+    [Migration("20260904070133_AddGroupMemberView")]
     partial class AddGroupMemberView
     {
         /// <inheritdoc />
