@@ -1,8 +1,8 @@
 ## 📝 Description
 
 <!-- Clear and concise overview of the changes introduced in this PR. Include motivation and context. -->
-
-Fixes # <!-- Link the issue number here (e.g., #142) -->
+<!--Add task key here--->
+Jira: TP-xx
 
 ## 🚀 Type of Change
 
@@ -19,7 +19,9 @@ Fixes # <!-- Link the issue number here (e.g., #142) -->
 
 <!-- Describe the tests that you ran to verify your changes. Provide instructions so we can reproduce. -->
 
-- [ ] **Unit Tests:** `npm test` (or equivalent test runner command)
+- [ ] **Unit Tests For Server:** `dotnet test src/TravelPlaner.sln` (or equivalent test runner command)
+- [ ] **Unit Tests For Clinet:** `ng test --watch=false` (or equivalent test runner command)
+
 - [ ] **Manual Testing:** Describe steps taken to manually verify the behavior.
 
 ## 📸 Screenshots / Screen Recordings (if applicable)
