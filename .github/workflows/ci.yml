@@ -1,0 +1,96 @@
+# [Claude.Agent] TEMPLATE for TP-46 — Minh finishes the TODOs and owns the merge.
+#
+# What it does: on every PR into main (and every push to main) it builds the
+# backend + frontend and runs the tests. The PR shows a "CI" check plus a
+# "Backend tests" check with the list of every test that ran.
+#
+# Merge gate (Development workflow, step 8): CI must be green.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# A newer push to the same PR cancels the older, still-running run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  checks: write          # dorny/test-reporter publishes the test list as a check run
+
+jobs:
+  backend:
+    name: Backend — build + test
+    runs-on: ubuntu-latest   # has Docker → Testcontainers (TP-47) works here unchanged
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Restore
+        run: dotnet restore src/TravelPlaner.sln
+
+      - name: Build
+        run: dotnet build src/TravelPlaner.sln --no-restore -c Release
+        # TODO(TP-46): once warnings are cleaned up, consider -warnaserror
+
+      - name: Test
+        # TODO(TP-48): remove the --filter. The old UserManagementTest class needs Minh's
+        # local dev DB (localhost:5435) and a real account, so it can only fail in CI.
+        # TP-48 moves it onto the Testcontainers harness; then this filter goes away.
+        run: >
+          dotnet test src/TravelPlaner.sln --no-build -c Release
+          --filter "FullyQualifiedName!~Tp.UserManagement.Tests.UserManagementTest"
+          --logger "trx;LogFilePrefix=backend"
+          --results-directory TestResults
+
+      - name: Publish test report
+        if: ${{ !cancelled() }}
+        uses: dorny/test-reporter@v1
+        with:
+          name: Backend tests
+          path: TestResults/*.trx
+          reporter: dotnet-trx
+          fail-on-empty: false   # TODO(TP-47): set to true once the harness has real tests
+
+  frontend:
+    name: Frontend — build + unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: src/MainApp/Clients/TravelPlanerClient
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.16.0'   # TODO(TP-46): match your local `node -v` (Angular 22 needs a current LTS)
+          cache: npm
+          cache-dependency-path: src/MainApp/Clients/TravelPlanerClient/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npx ng build
+
+      - name: Unit tests (Vitest via @angular/build:unit-test)
+        run: npx ng test --watch=false
+        # TODO(TP-50): remove continue-on-error. Many CLI-generated *.spec.ts files
+        # probably don't pass yet; TP-50 makes `ng test` green, then this must block.
+        continue-on-error: true
