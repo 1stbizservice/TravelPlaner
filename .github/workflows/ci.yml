@@ -79,7 +79,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'   # TODO(TP-46): match your local `node -v` (Angular 22 needs a current LTS)
+          node-version: '24.16.0'   # TODO(TP-46): match your local `node -v` (Angular 22 needs a current LTS)
           cache: npm
           cache-dependency-path: src/MainApp/Clients/TravelPlanerClient/package-lock.json
 
