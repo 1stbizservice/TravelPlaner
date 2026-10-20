@@ -1,3 +1,6 @@
+using Dapper;
+using Microsoft.Data.SqlClient;
+using Npgsql;
 using Tp.GroupManagement.Models.Group;
 using Tp.UserManagement.Models.App;
 namespace Tp.UserManagement.Tests.Infrastructure;
@@ -48,25 +51,64 @@ public static class TestData
         //   VALUES (@Id, @GroupId, @OwnerId, @Name, 'Planning', '', now(), @OwnerId, now(), @OwnerId)
         //   (Status is stored as a string.) Use new NpgsqlConnection(app.ConnectionString).
         // When TP-42 adds Tour.Create(...), switch to DbScope.AsMember(...).TripDb so the interceptor runs too.
-        await Task.CompletedTask;
-        throw new NotImplementedException("TP-47: TestData.CreateTourAsync");
+        var sql = $"""
+            INSERT INTO apptour."Tours" ("Id","GroupId","OwnerId","Name","Status","ImageUrl", "CreatedAt","CreatedBy","ModifiedAt","ModifiedBy")
+            VALUES (@Id, @GroupId, @OwnerId, @Name, 'Planning', '', now(), @OwnerId, now(), @OwnerId)
+        """;
+        using var conn = new NpgsqlConnection(app.ConnectionString);
+        var result = await conn.ExecuteAsync(sql, new
+        {
+            Id = Guid.NewGuid(), GroupId = groupId, OwnerId = ownerId, Name = name
+        });
+
+        sql = """
+            select "Id" from apptour."Tours" limit 1;
+        """;
+        var tourId = await conn.ExecuteScalarAsync<Guid>(sql);
+        return tourId;
     }
 
     public static async Task<Guid> CreateTripAsync(this TpApiFactory app, Guid groupId, Guid tourId,
-        DateOnly dateFrom, DateOnly dateTo, string location = "Hanoi")
+        DateTime dateFrom, DateTime dateTo, string location = "Hanoi")
     {
         // TODO(TP-47): same approach as CreateTourAsync → apptour."Trips"
         //   ("Id","GroupId","TourId","Location","DateFrom","DateTo","CreatedAt","CreatedBy","ModifiedAt","ModifiedBy")
         //   Check constraint: DateTo >= DateFrom.
-        await Task.CompletedTask;
-        throw new NotImplementedException("TP-47: TestData.CreateTripAsync");
+        var sql = """
+            insert into apptour."Trips"  ("Id","GroupId","TourId","Location","DateFrom","DateTo", "CreatedAt","ModifiedAt", "CreatedBy", "ModifiedBy")
+            values (@Id, @GroupId, @TourId, @Location, @DateFrom, @DateTo, @CreatedAt, @ModifiedAt, 1, 1)
+        """;
+         using var conn = new NpgsqlConnection(app.ConnectionString);
+        var result = await conn.ExecuteAsync(sql, new
+        {
+            Id = Guid.NewGuid(), GroupId = groupId, TourId = tourId, Location = location, DateFrom = dateFrom, DateTo = dateTo,
+            CreatedAt = DateTime.UtcNow, ModifiedAt = DateTime.UtcNow
+        });
+         sql = """
+            select "Id" from apptour."Trips" limit 1;
+        """;
+        var tripId = await conn.ExecuteScalarAsync<Guid>(sql);
+        return tripId;
+
     }
 
     public static async Task<Guid> CreateRoomAsync(this TpApiFactory app, Guid groupId, Guid tripId, string name, int capacity = 2)
     {
         // TODO(TP-47): apptour."Rooms" ("Id","GroupId","TripId","Name","Capacity"); unique (TripId, Name).
-        await Task.CompletedTask;
-        throw new NotImplementedException("TP-47: TestData.CreateRoomAsync");
+         var sql = """
+            insert into apptour."Rooms" ("Id","GroupId","TripId","Name","Capacity")
+            values (@Id, @GroupId, @TripId, @Name, @Capacity);
+        """;
+         using var conn = new NpgsqlConnection(app.ConnectionString);
+        var result = await conn.ExecuteAsync(sql, new
+        {
+            Id = Guid.NewGuid(), GroupId = groupId, TripId = tripId, Name = name, Capacity = capacity,
+        });
+         sql = """
+            select "Id" from apptour."Rooms" limit 1;
+        """;
+        var roomId = await conn.ExecuteScalarAsync<Guid>(sql);
+        return roomId;
     }
 
     /// <summary>Puts a member into a room. Used by the TP-22 tests (one room per member per trip).</summary>
@@ -74,7 +116,16 @@ public static class TestData
     {
         // TODO(TP-47): apptour."MemberRoom" ("RoomId","GroupMemberId","GroupId") — plus "TripId" if TP-22 adds it.
         // Let a unique-violation bubble up: the TP-22 tests assert on it (PostgresException.SqlState == "23505").
-        await Task.CompletedTask;
-        throw new NotImplementedException("TP-47: TestData.AssignMemberToRoomAsync");
+        var sql = """
+            insert into apptour."MemberRoom" ("RoomId","GroupMemberId","GroupId")
+            values (@RoomId, @GroupMemberId, @GroupId);
+        """;
+         using var conn = new NpgsqlConnection(app.ConnectionString);
+        var result = await conn.ExecuteAsync(sql, new
+        {
+            GroupMemberId = memberId, GroupId = groupId, RoomId = roomId
+        });
+
+
     }
 }

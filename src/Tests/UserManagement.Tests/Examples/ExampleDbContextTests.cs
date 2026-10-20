@@ -1,5 +1,8 @@
 // [Claude.Agent] TP-47 template — PATTERN for DbContext-level tests (keys, defaults, interceptors).
 // Copy this shape for TP-21 (TP-49) / TP-22 / TP-24 tests on their own branches, then delete this file.
+using Newtonsoft.Json;
+using Npgsql;
+using Tp.UserManagement.Models.App;
 using Tp.UserManagement.Tests.Infrastructure;
 
 namespace Tp.UserManagement.Tests.Examples;
@@ -11,8 +14,78 @@ public class ExampleDbContextTests(TpApiFactory app) : DbTestBase(app)
     [Fact]
     public async Task Create_new_group_without_error()
     {
+        var result = await App.CreateGroupAsync(new AppUser() {Id = 1}, 2);
+        var ownerIsPrimary = result.Members.Any(m=> m.GroupRole == Contracts.Group.AppMemberRole.PRIMARY && m.UserId == 1);
+        var notOwnerIsParticipant =  result.Members.Any(m=> m.GroupRole == Contracts.Group.AppMemberRole.PARTICIPANT && m.UserId != 1);
+        Assert.True(ownerIsPrimary);
+        Assert.True(notOwnerIsParticipant);
+
 
     }
+    [Fact]
+    public async Task Create_new_tour_without_error()
+    {
+        var groupId = Guid.NewGuid();
+        var tourId = await App.CreateTourAsync(groupId, 1);
+        Assert.True(tourId != Guid.Empty);
+
+    }
+     [Fact]
+    public async Task Create_new_trip_without_error()
+    {
+        var groupId = Guid.NewGuid();
+        var tourId =  await App.CreateTourAsync(groupId, 1);
+        var tripId = await App.CreateTripAsync(groupId, tourId, new DateTime(2026, 10, 20), new DateTime(2026, 10, 22));
+                Assert.True(tripId != Guid.Empty);
+
+    }
+      [Fact]
+    public async Task Create_new_room_without_error()
+    {
+        var groupId = Guid.NewGuid();
+                var tourId =  await App.CreateTourAsync(groupId, 1);
+         var tripId = await App.CreateTripAsync(groupId, tourId, new DateTime(2026, 10, 20), new DateTime(2026, 10, 22));
+                Assert.True(tripId != Guid.Empty);
+        var roomId =  await App.CreateRoomAsync(groupId, tripId, "Test trip");
+                Assert.True(roomId != Guid.Empty);
+    }
+    [Fact]
+    public async Task Assign_member_to_room_without_error()
+    {
+        var groupId = Guid.NewGuid();
+        var memberId = Guid.NewGuid();
+                var tourId =  await App.CreateTourAsync(groupId, 1);
+         var tripId = await App.CreateTripAsync(groupId, tourId, new DateTime(2026, 10, 20), new DateTime(2026, 10, 22));
+                Assert.True(tripId != Guid.Empty);
+        var roomId =  await App.CreateRoomAsync(groupId, tripId, "Test trip");
+                Assert.True(roomId != Guid.Empty);
+        await App.AssignMemberToRoomAsync(groupId, roomId, memberId);
+    }
+     [Fact]
+    public async Task Assign_member_to_2_room_cause_constraint_violation()
+    {
+        var groupId = Guid.NewGuid();
+        var memberId = Guid.NewGuid();
+                var tourId =  await App.CreateTourAsync(groupId, 1);
+         var tripId = await App.CreateTripAsync(groupId, tourId, new DateTime(2026, 10, 20), new DateTime(2026, 10, 22));
+                Assert.True(tripId != Guid.Empty);
+        var roomId =  await App.CreateRoomAsync(groupId, tripId, "Room 1");
+                Assert.True(roomId != Guid.Empty);
+        await App.AssignMemberToRoomAsync(groupId, roomId, memberId);
+        roomId = await App.CreateRoomAsync(groupId, tripId, "Room 2");
+                Assert.True(roomId != Guid.Empty);
+        var e = await Assert.ThrowsAnyAsync<PostgresException>(async () =>
+        {
+            await App.AssignMemberToRoomAsync(groupId, roomId, memberId);
+
+        });
+        Console.WriteLine(e.Detail);
+        Console.WriteLine(e.GetType());
+    }
+
+
+
+
 
     [Fact(Skip = Pending)]
     public async Task Saved_value_is_read_back_from_the_database_not_the_change_tracker()

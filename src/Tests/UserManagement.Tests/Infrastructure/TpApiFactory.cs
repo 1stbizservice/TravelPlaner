@@ -36,6 +36,7 @@ public sealed class TpApiFactory : WebApplicationFactory<Program>, IAsyncLifetim
         // which a clean machine or CI doesn't have.
         Environment.SetEnvironmentVariable("SAdmin__Email", "admin@test.local");
         Environment.SetEnvironmentVariable("SAdmin__Password", "Admin@12345678");
+        Environment.SetEnvironmentVariable("Migrate", "true");
 
         // Touching Server boots Program.cs: in Development it runs Migrate() for UserDbContext,
         // GroupDbContext and TripDbContext, then seeds roles + the admin.
