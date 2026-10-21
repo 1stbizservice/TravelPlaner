@@ -10,7 +10,14 @@ public class ExampleApiTests(TpApiFactory app) : DbTestBase(app)
 {
     private const string Pending = "TODO(TP-47): un-skip once TestAuth + TestData helpers are implemented";
 
-    [Fact(Skip = Pending)]
+    // [Fact]
+    // public async Task Create_member_and_can_login()
+    // {
+    //     // Arrange — only the data this test is about
+    //     var alice = await App.CreateUserAsync("alice@test.local");
+    //     var client = await App.ClientForAsync(alice);
+    // }
+    [Fact]
     public async Task Member_can_read_own_group_tour_stats()
     {
         // Arrange — only the data this test is about
@@ -18,10 +25,14 @@ public class ExampleApiTests(TpApiFactory app) : DbTestBase(app)
         var group = await App.CreateGroupAsync(owner: alice, 1);
         var client = await App.ClientForAsync(alice);
 
+        Assert.Equal(group.OwnerId, alice.Id);
+        var groupHaveMemberAlice = group.Members.Any(m=> m.UserId == alice.Id && m.GroupRole == Contracts.Group.AppMemberRole.PRIMARY);
+        Assert.True(groupHaveMemberAlice);
+
         // Act — one HTTP call, exactly like the Angular client makes it
         var res = await client.GetAsync($"/api/Tour/{group.Id}/Stat");
 
-        // Assert — status first; then the body if it matters
+        // // Assert — status first; then the body if it matters
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
     }
 
