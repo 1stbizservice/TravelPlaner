@@ -36,7 +36,7 @@ public static class TestData
        {
           Id = Guid.NewGuid(), GroupId = group.Id, GroupRole = Contracts.Group.AppMemberRole.PRIMARY, Name = owner.DisplayName, UserId = owner.Id
        });
-        var scope = app.NewDbScope();
+        await using var scope = app.NewDbScope();
         scope.GroupDb.Groups.Add(group);
         scope.GroupDb.Members.AddRange(group.Members);
         await scope.GroupDb.SaveChangesAsync();
@@ -56,15 +56,13 @@ public static class TestData
             VALUES (@Id, @GroupId, @OwnerId, @Name, 'Planning', '', now(), @OwnerId, now(), @OwnerId)
         """;
         using var conn = new NpgsqlConnection(app.ConnectionString);
+        var tourId = Guid.NewGuid();
         var result = await conn.ExecuteAsync(sql, new
         {
-            Id = Guid.NewGuid(), GroupId = groupId, OwnerId = ownerId, Name = name
+            Id = tourId, GroupId = groupId, OwnerId = ownerId, Name = name
         });
 
-        sql = """
-            select "Id" from apptour."Tours" limit 1;
-        """;
-        var tourId = await conn.ExecuteScalarAsync<Guid>(sql);
+
         return tourId;
     }
 
@@ -79,15 +77,14 @@ public static class TestData
             values (@Id, @GroupId, @TourId, @Location, @DateFrom, @DateTo, @CreatedAt, @ModifiedAt, 1, 1)
         """;
          using var conn = new NpgsqlConnection(app.ConnectionString);
+         var tripId =  Guid.NewGuid();
         var result = await conn.ExecuteAsync(sql, new
         {
-            Id = Guid.NewGuid(), GroupId = groupId, TourId = tourId, Location = location, DateFrom = dateFrom, DateTo = dateTo,
+            Id = tripId, GroupId = groupId, TourId = tourId, Location = location, DateFrom = dateFrom, DateTo = dateTo,
             CreatedAt = DateTime.UtcNow, ModifiedAt = DateTime.UtcNow
         });
-         sql = """
-            select "Id" from apptour."Trips" limit 1;
-        """;
-        var tripId = await conn.ExecuteScalarAsync<Guid>(sql);
+
+
         return tripId;
 
     }
@@ -100,14 +97,12 @@ public static class TestData
             values (@Id, @GroupId, @TripId, @Name, @Capacity);
         """;
          using var conn = new NpgsqlConnection(app.ConnectionString);
+         var roomId = Guid.NewGuid();
         var result = await conn.ExecuteAsync(sql, new
         {
-            Id = Guid.NewGuid(), GroupId = groupId, TripId = tripId, Name = name, Capacity = capacity,
+            Id = roomId, GroupId = groupId, TripId = tripId, Name = name, Capacity = capacity,
         });
-         sql = """
-            select "Id" from apptour."Rooms" limit 1;
-        """;
-        var roomId = await conn.ExecuteScalarAsync<Guid>(sql);
+
         return roomId;
     }
 

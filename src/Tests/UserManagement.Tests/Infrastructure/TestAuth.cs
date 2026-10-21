@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using Docker.DotNet.Handler.Abstractions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Mvc.Testing.Handlers;
+using Tp.Contracts.Group;
 using Tp.UserManagement.Models.App;
 
 namespace Tp.UserManagement.Tests.Infrastructure;
@@ -15,7 +16,7 @@ public static class TestAuth
     public const string DefaultPassword = "Test@12345678";
 
     /// <summary>Creates an ACTIVE, email-confirmed user straight through UserManager (no HTTP, no email flow).</summary>
-    public static async Task<AppUser> CreateUserAsync(this TpApiFactory app, string email, string password = DefaultPassword, bool active = true)
+    public static async Task<AppUser> CreateUserAsync(this TpApiFactory app, string email, string password = DefaultPassword, bool active = true, AppMemberRole role = AppMemberRole.PARTICIPANT)
     {
         // TODO(TP-47):
         // 1. await using var db = app.NewDbScope();
@@ -28,11 +29,12 @@ public static class TestAuth
         //    SignInUserPasswordHandler calls roles.First(), so a user with no role can't log in.
         //    Which role to use is your call (see the TP-24 review: CreateUserHandler gives everyone "PRIMARY").
         // 5. return new TestUser(user.Id, email, password);
-        var db = app.NewDbScope();
-        var  user = new AppUser() {Id = 1, EmailConfirmed = true, DisplayName = "Test user", UserName=email, Tier = Contracts.UserTier.BASIC, Email = email, Status = active ? Contracts.AppUserStatus.ACTIVE : Contracts.AppUserStatus.PENDING};
+        await using var db = app.NewDbScope();
+        var  user = new AppUser() { EmailConfirmed = true, DisplayName = "Test user", UserName=email, Tier = Contracts.UserTier.BASIC, Email = email, Status = active ? Contracts.AppUserStatus.ACTIVE : Contracts.AppUserStatus.PENDING};
         var userResult = await db.UserManager.CreateAsync(user, password);
         if (!userResult.Succeeded) throw new InvalidOperationException(string.Join(", ", userResult.Errors.Select(e => e.Description)));
-        await db.UserManager.AddToRoleAsync(user, "Admin");
+        userResult =  await db.UserManager.AddToRoleAsync(user, role.ToString());
+        if (!userResult.Succeeded) throw new InvalidOperationException(string.Join(", ", userResult.Errors.Select(e => e.Description)));
         return user;
 
     }
@@ -53,11 +55,13 @@ public static class TestAuth
         // Note: JwtSettings:ExpiryMinutes is 2 in appsettings.Development.json — create the client inside each test.
 
 
-        var client = app.CreateClient(new WebApplicationFactoryClientOptions()
-        {
-            BaseAddress = new Uri("https://localhost"),
-            HandleCookies = true,
-        });
+        var client = app.CreateClient(
+        //     new WebApplicationFactoryClientOptions()
+        // {
+        //     BaseAddress = new Uri("https://localhost"),
+        //     HandleCookies = true,
+        // }
+        );
 
         var res = await client.PostAsJsonAsync("/api/user/login", new { email = user.Email, password =  password});
         res.EnsureSuccessStatusCode();
