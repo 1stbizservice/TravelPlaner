@@ -74,7 +74,7 @@ public class ExampleDbContextTests(TpApiFactory app) : DbTestBase(app)
         await App.AssignMemberToRoomAsync(groupId, room1Id, memberId);
         var room2Id = await App.CreateRoomAsync(groupId, tripId, "Room 2");
                 Assert.True(room2Id != Guid.Empty);
-        Assert.Equal(room1Id, room2Id);
+        Assert.NotEqual(room1Id, room2Id);
         var e = await Assert.ThrowsAnyAsync<PostgresException>(async () =>
         {
             await App.AssignMemberToRoomAsync(groupId, room2Id, memberId);
