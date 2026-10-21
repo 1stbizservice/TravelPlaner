@@ -69,14 +69,15 @@ public class ExampleDbContextTests(TpApiFactory app) : DbTestBase(app)
                 var tourId =  await App.CreateTourAsync(groupId, 1);
          var tripId = await App.CreateTripAsync(groupId, tourId, new DateTime(2026, 10, 20), new DateTime(2026, 10, 22));
                 Assert.True(tripId != Guid.Empty);
-        var roomId =  await App.CreateRoomAsync(groupId, tripId, "Room 1");
-                Assert.True(roomId != Guid.Empty);
-        await App.AssignMemberToRoomAsync(groupId, roomId, memberId);
-        roomId = await App.CreateRoomAsync(groupId, tripId, "Room 2");
-                Assert.True(roomId != Guid.Empty);
+        var room1Id =  await App.CreateRoomAsync(groupId, tripId, "Room 1");
+                Assert.True(room1Id != Guid.Empty);
+        await App.AssignMemberToRoomAsync(groupId, room1Id, memberId);
+        var room2Id = await App.CreateRoomAsync(groupId, tripId, "Room 2");
+                Assert.True(room2Id != Guid.Empty);
+        Assert.Equal(room1Id, room2Id);
         var e = await Assert.ThrowsAnyAsync<PostgresException>(async () =>
         {
-            await App.AssignMemberToRoomAsync(groupId, roomId, memberId);
+            await App.AssignMemberToRoomAsync(groupId, room2Id, memberId);
 
         });
         Console.WriteLine(e.Detail);

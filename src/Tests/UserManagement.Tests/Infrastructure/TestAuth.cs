@@ -56,11 +56,11 @@ public static class TestAuth
 
 
         var client = app.CreateClient(
-        //     new WebApplicationFactoryClientOptions()
-        // {
-        //     BaseAddress = new Uri("https://localhost"),
-        //     HandleCookies = true,
-        // }
+            new WebApplicationFactoryClientOptions()
+        {
+            BaseAddress = new Uri("https://localhost"),
+            HandleCookies = true,
+        }
         );
 
         var res = await client.PostAsJsonAsync("/api/user/login", new { email = user.Email, password =  password});

@@ -65,7 +65,7 @@ jobs:
           name: Backend tests
           path: TestResults/*.trx
           reporter: dotnet-trx
-          fail-on-empty: false   # TODO(TP-47): set to true once the harness has real tests
+          fail-on-empty: true
 
   frontend:
     name: Frontend — build + unit tests
