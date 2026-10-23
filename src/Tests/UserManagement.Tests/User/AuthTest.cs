@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Tp.Contracts;
 using Tp.UserManagement.Models.App;
 using Tp.UserManagement.Services;
 using Tp.UserManagement.Tests.Infrastructure;
@@ -17,6 +18,16 @@ public class AuthTest(TestFactory app) : DbTestBase(app)
 
     private static readonly HttpContent EmptyContent =  JsonContent.Create("");
 
+    private  async Task<AppUser> CreateNewUser()
+    {
+        return await App.CreateUserAsync(TestUserName);
+    }
+    private async Task<(AppUser, HttpClient, CookieContainer)> LoginNewUser()
+    {
+        var user = await CreateNewUser();
+        var (client, cookie) = await App.AuthenticatedClientAsync(user);
+        return (user, client, cookie);
+    }
     private static async Task Logout(HttpClient client)
     {
         var res = await client.PostAsync("/api/user/logout",EmptyContent);
@@ -32,14 +43,13 @@ public class AuthTest(TestFactory app) : DbTestBase(app)
     [Fact]
     public async Task Create_new_user_without_error()
     {
-        await App.CreateUserAsync(TestUserName);
+        await CreateNewUser();
         // Assert
     }
     [Fact]
     public async Task Register_user_with_existed_email()
     {
-        await App.CreateUserAsync(TestUserName);
-
+        await CreateNewUser();
         var payload = new Dictionary<string,string>{
             ["Email"]=TestUserName,
             ["Password"]="Aa@123123123",
@@ -50,20 +60,24 @@ public class AuthTest(TestFactory app) : DbTestBase(app)
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
     [Fact]
-    public async Task Login_then_refresh_then_reuse_old_token_returns_403()
+    public async Task Active_user_can_get_info()
     {
-        var user = new AppUser() {Email = TestUserName};
-        await App.CreateUserAsync(TestUserName);
-        //Act-1: login
-        var (client, cookie) = await App.AuthenticatedClientAsync(user);
+        var (user, client, cookie) = await LoginNewUser();
         var res = await client.GetAsync("/api/user/info");
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+    }
+
+    [Fact]
+    public async Task Login_then_refresh_then_reuse_old_token_returns_403()
+    {
+       //Act-1: login;
+        var (user, client, cookie) = await LoginNewUser();
 
         var refreshToken = ApiHelper.GetRefreshToken(cookie);
         Assert.False(String.IsNullOrEmpty(refreshToken));
 
         //Act-2: rotate
-        res = await client.PostAsync(CookieConstants.REFRESH_TOKEN_PATH, EmptyContent);
+        var res = await client.PostAsync(CookieConstants.REFRESH_TOKEN_PATH, EmptyContent);
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
 
         //Act-3: wait for 10s grace, then reuse
@@ -75,7 +89,23 @@ public class AuthTest(TestFactory app) : DbTestBase(app)
         res = await client.SendAsync(req);
 
         Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
+    }
+
+    [Fact]
+    public async Task Info_with_revoked_refresh_token_returns_401()
+    {
+        var (user, client, tokens) = await LoginNewUser();
+        var status = user.Status;
+        Assert.Equal(AppUserStatus.ACTIVE, status);
+        var accessToken = ApiHelper.GetAccessToken(tokens);
+        await Logout(client);
+        var req = new HttpRequestMessage(HttpMethod.Get, "/api/user/info");
+        req.Headers.Add("Cookie", $"{CookieConstants.ACCESS_TOKEN_KEY}={accessToken}");
+        var res = await client.SendAsync(req);
+
+        Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
 
     }
+
 
 }

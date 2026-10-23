@@ -49,6 +49,10 @@ public class AuthCookieService(IHttpContextAccessor http)
     {
         return GetStringFromCookie(CookieConstants.REFRESH_TOKEN_KEY);
     }
+    public string GetAccessTokenFromCookie()
+    {
+        return GetStringFromCookie(CookieConstants.ACCESS_TOKEN_KEY);
+    }
 
 
     private string GetStringFromCookie(string key)

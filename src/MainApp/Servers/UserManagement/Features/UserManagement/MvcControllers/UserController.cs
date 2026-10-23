@@ -75,10 +75,10 @@ public class UserController(ISender sender, AuthCookieService cookieService, ICu
 
     }
     [HttpPost("Logout")]
-    [AllowAnonymous]
+    [Authorize]
     public async Task<StatusCodeHttpResult> Logout(CancellationToken ct)
     {
-        var token = _cookies.GetRefreshTokenFromCookie();
+        var token = _cookies.GetAccessTokenFromCookie();
         try
         {
             await _sender.Send(new LogoutUserCommand(token), ct);
