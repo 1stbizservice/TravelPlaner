@@ -30,7 +30,7 @@ public class AuthTest(TestFactory app) : DbTestBase(app)
     }
     private static async Task Logout(HttpClient client)
     {
-        var res = await client.PostAsync("/api/user/logout",EmptyContent);
+        var res = await client.PostAsync("/api/User/logout",EmptyContent);
         res.EnsureSuccessStatusCode();
     }
     [Fact]
@@ -77,13 +77,13 @@ public class AuthTest(TestFactory app) : DbTestBase(app)
         Assert.False(String.IsNullOrEmpty(refreshToken));
 
         //Act-2: rotate
-        var res = await client.PostAsync(CookieConstants.REFRESH_TOKEN_PATH, EmptyContent);
+        var res = await client.PostAsync("api/User/Refresh", EmptyContent);
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
 
         //Act-3: wait for 10s grace, then reuse
         await Task.Delay(TimeSpan.FromSeconds(10));
         client = App.AnonymousClient();
-        var req = new HttpRequestMessage(HttpMethod.Post, CookieConstants.REFRESH_TOKEN_PATH);
+        var req = new HttpRequestMessage(HttpMethod.Post, "api/User/Refresh");
 
         req.Headers.Add("Cookie", $"{CookieConstants.REFRESH_TOKEN_KEY}={refreshToken}");
         res = await client.SendAsync(req);
@@ -92,7 +92,7 @@ public class AuthTest(TestFactory app) : DbTestBase(app)
     }
 
     [Fact]
-    public async Task Info_with_revoked_refresh_token_returns_401()
+    public async Task Info_with_revoked_refresh_token_returns_403()
     {
         var (user, client, tokens) = await LoginNewUser();
         var status = user.Status;

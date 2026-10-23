@@ -75,14 +75,12 @@ public class UserController(ISender sender, AuthCookieService cookieService, ICu
 
     }
     [HttpPost("Logout")]
-    [Authorize]
+    [AllowAnonymous]
     public async Task<StatusCodeHttpResult> Logout(CancellationToken ct)
     {
-        var token = _cookies.GetAccessTokenFromCookie();
-        try
-        {
-            await _sender.Send(new LogoutUserCommand(token), ct);
-        } catch (Exception) {};
+        var token = _cookies.GetRefreshTokenFromCookie();
+        await _sender.Send(new LogoutUserCommand(token), ct);
+
         _cookies.ClearAllCookies(DateTime.UtcNow);
         return TypedResults.StatusCode(StatusCodes.Status204NoContent);
     }

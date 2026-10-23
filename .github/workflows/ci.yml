@@ -54,7 +54,6 @@ jobs:
         # TP-48 moves it onto the Testcontainers harness; then this filter goes away.
         run: >
           dotnet test src/TravelPlaner.sln --no-build -c Release
-          --filter "FullyQualifiedName!~Tp.UserManagement.Tests.UserManagementTest"
           --logger "trx;LogFilePrefix=backend"
           --results-directory TestResults
 
