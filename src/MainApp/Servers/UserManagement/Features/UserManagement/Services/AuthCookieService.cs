@@ -21,9 +21,9 @@ public class AuthCookieService(IHttpContextAccessor http)
 
     public void ClearAllCookies(DateTime? expiredTime)
     {
-        var refreshCookieOptions = CookieConstants.RefreshCookieOptions;
-        refreshCookieOptions.Expires = expiredTime;
-        Ctx.Response.Cookies.Delete(CookieConstants.ACCESS_TOKEN_KEY, CookieConstants.AccessCookieOptions);
+        var refreshCookieOptions = new CookieOptions(CookieConstants.RefreshCookieOptions) { Expires = expiredTime };
+        var accessCookieOptions =  new CookieOptions(CookieConstants.AccessCookieOptions);
+        Ctx.Response.Cookies.Delete(CookieConstants.ACCESS_TOKEN_KEY, accessCookieOptions);
         Ctx.Response.Cookies.Delete(CookieConstants.REFRESH_TOKEN_KEY, refreshCookieOptions);    }
     public void SetTokenPair(string Access,string Refresh, string DeviceID, DateTime? PersistentTime)
     {
@@ -33,15 +33,15 @@ public class AuthCookieService(IHttpContextAccessor http)
 
     private void SetRefreshTokenCookie(string token, string deviceId, DateTime? expiredTime)
     {
-        var cookieOptions = CookieConstants.RefreshCookieOptions;
-        cookieOptions.Expires = expiredTime;
+        var refreshCookieOptions = new CookieOptions(CookieConstants.RefreshCookieOptions) { Expires = expiredTime };
         Console.WriteLine($"debug {expiredTime}");
 
-        Ctx.Response.Cookies.Append(CookieConstants.REFRESH_TOKEN_KEY, token, cookieOptions);
+        Ctx.Response.Cookies.Append(CookieConstants.REFRESH_TOKEN_KEY, token, refreshCookieOptions);
     }
     private void SetAccessTokenCookie(string token)
     {
-        Ctx.Response.Cookies.Append(CookieConstants.ACCESS_TOKEN_KEY, token, CookieConstants.AccessCookieOptions);
+        var accessCookieOptions =  new CookieOptions(CookieConstants.AccessCookieOptions);
+        Ctx.Response.Cookies.Append(CookieConstants.ACCESS_TOKEN_KEY, token, accessCookieOptions);
     }
 
 
