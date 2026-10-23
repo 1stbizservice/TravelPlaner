@@ -16,11 +16,16 @@ public abstract class  StrictUserHandler() : AuthorizationHandler<StrictUserRequ
         var deviceId = context.User.FindFirstValue(JwtRegisteredClaimNames.Sid);
 
 
-        if (email is null || deviceId is null) throw new UnauthorizedAccessException();
+        if (email is null || deviceId is null)
+        {
+            context.Fail();
+            return;
+        }
         if (!await this.ValidateUser(email, deviceId))
         {
             throw new ForbiddenException();
         }
+
         context.Succeed(requirement);
     }
 }
