@@ -1,0 +1,24 @@
+using System.Collections.Frozen;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using Tp.Contracts;
+using Tp.GlobalExceptionHandler;
+
+namespace Tp.GlobalExceptionHandler;
+
+public sealed class ForbiddenGlobalExceptionHandler(ILogger<ForbiddenGlobalExceptionHandler> logger) : GlobalExceptionHandler<ForbiddenException>(logger)
+{
+    protected override IEnumerable<AppError> GetAppErrors(ForbiddenException exception)
+    {
+        return [new AppError("Forbidden", "")];
+    }
+    protected override ErrorCodeStatus GetErrorCodeStatus()
+    {
+        return new ErrorCodeStatus("Forbidden", 403);
+    }
+}
+
+

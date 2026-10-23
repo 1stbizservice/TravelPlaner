@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Tp.UserManagement.Tests.Infrastructure;
 
 [Collection(ApiCollection.Name)]
-public class HarnessSmokeTests(TpApiFactory app) : DbTestBase(app)
+public class HarnessSmokeTests(TestFactory app) : DbTestBase(app)
 {
     [Fact]
     public async Task App_boots_against_the_container_and_all_three_dbcontexts_are_migrated()

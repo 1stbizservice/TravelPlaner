@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http;
+using Tp.Contracts;
 using Tp.GroupManagement.Service;
 
 namespace Tp.GroupManagement.Service;
@@ -20,7 +21,7 @@ public sealed class GroupScopedMiddleware(RequestDelegate next)
                 groupId == Guid.Empty)
             {
 
-                throw new InvalidOperationException("Cannot parse groupId of route value");
+                throw new ForbiddenException();
             }
             groupScope.Set(groupId);
 

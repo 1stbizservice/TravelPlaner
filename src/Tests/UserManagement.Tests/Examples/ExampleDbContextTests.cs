@@ -6,7 +6,7 @@ using Tp.UserManagement.Tests.Infrastructure;
 namespace Tp.UserManagement.Tests.Examples;
 
 [Collection(ApiCollection.Name)]
-public class ExampleDbContextTests(TpApiFactory app) : DbTestBase(app)
+public class ExampleDbContextTests(TestFactory app) : DbTestBase(app)
 {
     private const string Pending = "TODO(TP-47): un-skip once TestAuth + TestData helpers are implemented";
     [Fact]
