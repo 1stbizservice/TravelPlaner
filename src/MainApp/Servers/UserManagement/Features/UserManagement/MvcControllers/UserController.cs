@@ -62,17 +62,9 @@ public class UserController(ISender sender, AuthCookieService cookieService, ICu
     public async Task<StatusCodeHttpResult> RefreshToken(CancellationToken ct)
     {
         var token = _cookies.GetRefreshTokenFromCookie();
-        try
-        {
-                var raTokens = await _sender.Send(new RotateUserCommand(token), ct);
-            _cookies.SetTokenPair(raTokens.Access, raTokens.Refresh, raTokens.DeviceId, raTokens.PersistentTime);
-            return TypedResults.StatusCode(StatusCodes.Status200OK);
-        } catch(UnauthorizedAccessException exp)
-        {
-            _cookies.ClearAllCookies(DateTime.UtcNow);
-            throw;
-        }
-
+        var raTokens = await _sender.Send(new RotateUserCommand(token), ct);
+        _cookies.SetTokenPair(raTokens.Access, raTokens.Refresh, raTokens.DeviceId, raTokens.PersistentTime);
+        return TypedResults.StatusCode(StatusCodes.Status200OK);
     }
     [HttpPost("Logout")]
     [AllowAnonymous]
