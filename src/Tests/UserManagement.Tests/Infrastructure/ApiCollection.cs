@@ -1,4 +1,3 @@
-// [Claude.Agent] TP-47 template.
 namespace Tp.UserManagement.Tests.Infrastructure;
 
 /// <summary>
@@ -7,7 +6,7 @@ namespace Tp.UserManagement.Tests.Infrastructure;
 /// (they share one database, so they must not run in parallel).
 /// </summary>
 [CollectionDefinition(Name)]
-public sealed class ApiCollection : ICollectionFixture<TpApiFactory>
+public sealed class ApiCollection : ICollectionFixture<TestFactory>
 {
     public const string Name = "api";
 }
@@ -20,9 +19,9 @@ public sealed class ApiCollection : ICollectionFixture<TpApiFactory>
 /// public class MyTests(TpApiFactory app) : DbTestBase(app) { ... }
 /// </code>
 /// </summary>
-public abstract class DbTestBase(TpApiFactory app) : IAsyncLifetime
+public abstract class DbTestBase(TestFactory app) : IAsyncLifetime
 {
-    protected TpApiFactory App { get; } = app;
+    protected TestFactory App { get; } = app;
 
     public virtual Task InitializeAsync() => App.ResetDbAsync();
 

@@ -13,10 +13,10 @@ namespace Tp.UserManagement.Tests.Infrastructure;
 /// Builds the data a test needs, in as few lines as possible. Every helper writes to the real database.
 /// Keep helpers dumb: no business rules here — those are what the tests check.
 /// </summary>
-public static class TestData
+public static class EntitiesHelper
 {
     /// <summary>A group owned by <paramref name="owner"/> (as PRIMARY member) with the given PARTICIPANT members.</summary>
-    public static async Task<AppGroup> CreateGroupAsync(this TpApiFactory app, AppUser owner, int memebersLength, params AppUser[] participants)
+    public static async Task<AppGroup> CreateGroupAsync(this TestFactory app, AppUser owner, int memebersLength, params AppUser[] participants)
     {
        var group = new AppGroup()
        {
@@ -43,7 +43,7 @@ public static class TestData
        return group;
     }
 
-    public static async Task<Guid> CreateTourAsync(this TpApiFactory app, Guid groupId, int ownerId, string name = "Test tour")
+    public static async Task<Guid> CreateTourAsync(this TestFactory app, Guid groupId, int ownerId, string name = "Test tour")
     {
         // TODO(TP-47): Tour has private setters and no factory method yet → insert with SQL (Dapper is available):
         //   INSERT INTO apptour."Tours" ("Id","GroupId","OwnerId","Name","Status","ImageUrl",
@@ -66,7 +66,7 @@ public static class TestData
         return tourId;
     }
 
-    public static async Task<Guid> CreateTripAsync(this TpApiFactory app, Guid groupId, Guid tourId,
+    public static async Task<Guid> CreateTripAsync(this TestFactory app, Guid groupId, Guid tourId,
         DateTime dateFrom, DateTime dateTo, string location = "Hanoi")
     {
         // TODO(TP-47): same approach as CreateTourAsync → apptour."Trips"
@@ -89,7 +89,7 @@ public static class TestData
 
     }
 
-    public static async Task<Guid> CreateRoomAsync(this TpApiFactory app, Guid groupId, Guid tripId, string name, int capacity = 2)
+    public static async Task<Guid> CreateRoomAsync(this TestFactory app, Guid groupId, Guid tripId, string name, int capacity = 2)
     {
         // TODO(TP-47): apptour."Rooms" ("Id","GroupId","TripId","Name","Capacity"); unique (TripId, Name).
          var sql = """
@@ -107,7 +107,7 @@ public static class TestData
     }
 
     /// <summary>Puts a member into a room. Used by the TP-22 tests (one room per member per trip).</summary>
-    public static async Task AssignMemberToRoomAsync(this TpApiFactory app, Guid groupId, Guid roomId, Guid memberId)
+    public static async Task AssignMemberToRoomAsync(this TestFactory app, Guid groupId, Guid roomId, Guid memberId)
     {
         // TODO(TP-47): apptour."MemberRoom" ("RoomId","GroupMemberId","GroupId") — plus "TripId" if TP-22 adds it.
         // Let a unique-violation bubble up: the TP-22 tests assert on it (PostgresException.SqlState == "23505").

@@ -11,7 +11,7 @@ namespace Tp.UserManagement.Tests.Infrastructure;
 /// One throwaway PostgreSQL (Docker) + the real app (Program.cs) for the whole test run.
 /// Shared by every test class in the <see cref="ApiCollection"/> — never create it yourself.
 /// </summary>
-public sealed class TpApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
+public sealed class TestFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18")
         .WithDatabase("travelplaner_test")

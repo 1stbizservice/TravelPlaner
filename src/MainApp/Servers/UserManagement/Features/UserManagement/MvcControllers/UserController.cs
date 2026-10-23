@@ -70,7 +70,7 @@ public class UserController(ISender sender, AuthCookieService cookieService, ICu
         } catch(UnauthorizedAccessException exp)
         {
             _cookies.ClearAllCookies(DateTime.UtcNow);
-            return TypedResults.StatusCode(StatusCodes.Status401Unauthorized);
+            throw;
         }
 
     }
