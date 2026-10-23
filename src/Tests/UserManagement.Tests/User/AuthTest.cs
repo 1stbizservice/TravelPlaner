@@ -106,6 +106,37 @@ public class AuthTest(TestFactory app) : DbTestBase(app)
         Assert.Equal(HttpStatusCode.Unauthorized, res.StatusCode);
 
     }
+    [Fact]
+    public async Task Inactive_user_gets_403_on_strict_endpoint()
+    {
+        var user = await  App.CreateUserAsync(TestUserName, active: false);
+        var (client, _) = await App.AuthenticatedClientAsync(user);
+        var req = new HttpRequestMessage(HttpMethod.Get, "/api/user/info");
+        var res = await client.SendAsync(req);
+        Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
+
+    }
+
+    [Fact]
+    public async Task Logout_revokes_session_then_refresh_returns_401()
+    {
+        var (user, client, cookies) = await LoginNewUser();
+        var refreshToken = ApiHelper.GetRefreshToken(cookies);
+        Assert.False(String.IsNullOrEmpty(refreshToken));
+
+         await Logout(client);
+
+         var req = new HttpRequestMessage(HttpMethod.Post, "/api/User/Refresh");
+        req.Headers.Add("Cookie", $"{CookieConstants.REFRESH_TOKEN_KEY}={refreshToken}");
+
+        var res = await client.SendAsync(req);
+        Assert.Equal(HttpStatusCode.Unauthorized, res.StatusCode);
+
+
+
+
+
+    }
 
 
 }

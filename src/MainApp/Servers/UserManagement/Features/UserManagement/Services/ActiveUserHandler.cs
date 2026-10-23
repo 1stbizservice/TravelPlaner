@@ -16,11 +16,10 @@ public class ActiveUserHandler(UserDbContext dbContext) : StrictUserHandler
 {
     protected override async Task<bool> ValidateUser(string email, string deviceId)
     {
-        var existing = await dbContext.RefreshTokens.Include(rt => rt.User)
-            .Select(x=> new {UserStatus = x.User.Status, UserEmail = x.User.Email, DeviceId = x.DeviceId, RevokedAt = x.RevokedAt})
-             .FirstOrDefaultAsync(x => x.UserEmail == email && x.DeviceId == deviceId && x.RevokedAt == null)
+        var existing = await dbContext.RefreshTokens
+            .Select(x=> new {UserStatus = x.User.Status, UserEmail = x.User.Email, DeviceId = x.DeviceId, RevokedAt = x.RevokedAt, ExpiresAt = x.ExpiresAt})
+             .FirstOrDefaultAsync(x => x.UserEmail == email && x.DeviceId == deviceId && x.RevokedAt == null &&  x.ExpiresAt > DateTime.UtcNow)
              ?? throw new UnauthorizedAccessException();
-        var userbug = JsonSerializer.Serialize(existing);
         return existing.UserStatus == AppUserStatus.ACTIVE;
 
     }

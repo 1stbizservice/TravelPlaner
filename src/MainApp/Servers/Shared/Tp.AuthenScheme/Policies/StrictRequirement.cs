@@ -18,8 +18,7 @@ public abstract class  StrictUserHandler() : AuthorizationHandler<StrictUserRequ
 
         if (email is null || deviceId is null)
         {
-            context.Fail();
-            return;
+            throw new UnauthorizedAccessException();
         }
         if (!await this.ValidateUser(email, deviceId))
         {
