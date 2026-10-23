@@ -68,7 +68,7 @@ public class AuthTest(TestFactory app) : DbTestBase(app)
     }
 
     [Fact]
-    public async Task Login_then_refresh_then_reuse_old_token_returns_403()
+    public async Task Login_then_refresh_then_reuse_old_token_returns_401()
     {
        //Act-1: login;
         var (user, client, cookie) = await LoginNewUser();
@@ -88,11 +88,11 @@ public class AuthTest(TestFactory app) : DbTestBase(app)
         req.Headers.Add("Cookie", $"{CookieConstants.REFRESH_TOKEN_KEY}={refreshToken}");
         res = await client.SendAsync(req);
 
-        Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, res.StatusCode);
     }
 
     [Fact]
-    public async Task Info_with_revoked_refresh_token_returns_403()
+    public async Task Info_with_revoked_refresh_token_returns_401()
     {
         var (user, client, tokens) = await LoginNewUser();
         var status = user.Status;
@@ -103,7 +103,7 @@ public class AuthTest(TestFactory app) : DbTestBase(app)
         req.Headers.Add("Cookie", $"{CookieConstants.ACCESS_TOKEN_KEY}={accessToken}");
         var res = await client.SendAsync(req);
 
-        Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, res.StatusCode);
 
     }
 

@@ -11,12 +11,9 @@ public class LogoutUserHandler(UserDbContext dbContext) : IRequestHandler<Logout
 {
     public async Task Handle(LogoutUserCommand request, CancellationToken cancellationToken)
     {
-        var existing = dbContext.RefreshTokens.FirstOrDefault(x=>x.Token == request.Refresh);
-        if (existing is null)
-        {
-            Console.WriteLine("bug: no existing refresh token found");
-            return;
-        }
+        var existing = await dbContext.RefreshTokens.FirstOrDefaultAsync(x =>x.Token == request.Refresh, cancellationToken: cancellationToken);
+        if (existing is null) return;
+
         await dbContext.RefreshTokens.Where(x=>x.UserId == existing.UserId && x.DeviceId == existing.DeviceId).ExecuteUpdateAsync(s => s
                     .SetProperty(x => x.RevokedAt, DateTime.UtcNow)
                     .SetProperty(x => x.RevokedReason, RevokedReason.LOGOUT),
