@@ -12,12 +12,12 @@ public enum TourStatus
     Archived = 3
 }
 
-public class Tour : IAuditable, IGroupScopedEntity
+public class Tour(string name) : IAuditable, IGroupScopedEntity
 {
     public Guid Id { get; private set; } = Guid.CreateVersion7();
     public Guid GroupId {get;private set;}
     public int OwnerId { get; private set; }          // user Id
-    public string Name { get; private set; } = null!;
+    public string Name { get;  set; } = name;
     public TourStatus Status { get; private set; } = TourStatus.Planning;
     private readonly List<Trip> _trips = [];
     public IReadOnlyCollection<Trip> Trips => _trips;

@@ -3,14 +3,14 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Tp.Contracts.Group;
 using Tp.GroupManagement.Entity;
 namespace Tp.TripManagement.Models;
-public class Room: IGroupScopedEntity
+public class Room(string name, Guid tripId, int capacity = 2): IGroupScopedEntity
 {
     public Guid GroupId {get; private set;}
 
     public Guid Id { get; private set; } = Guid.CreateVersion7();
-    public Guid TripId { get; private set; }
-    public string Name { get; private set; } = null!;
-    public int Capacity { get; private set; }
+    public Guid TripId { get; private set; } = tripId;
+    public string Name { get;  set; } = name;
+    public int Capacity { get; private set; } = capacity;
 
     public Trip Trip { get; private set; } = null!;
 
