@@ -9,7 +9,7 @@ public class Room(string name, Guid tripId, int capacity = 2): IGroupScopedEntit
 
     public Guid Id { get; private set; } = Guid.CreateVersion7();
     public Guid TripId { get; private set; } = tripId;
-    public string Name { get;  set; } = name;
+    public string Name { get; private set; } = name;
     public int Capacity { get; private set; } = capacity;
 
     public Trip Trip { get; private set; } = null!;

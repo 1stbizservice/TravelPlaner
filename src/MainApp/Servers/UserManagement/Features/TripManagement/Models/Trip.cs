@@ -8,9 +8,9 @@ public class Trip(string location, DateOnly dateFrom, DateOnly dateTo, Guid tour
 {
     public Guid Id { get; private set; } = Guid.CreateVersion7();
     public Guid TourId { get; private set; } = tourId;
-    public string Location { get;  set; } = location;
-    public DateOnly DateFrom { get;  set; } = dateFrom;
-    public DateOnly DateTo { get;  set; } = dateTo;
+    public string Location { get; private set; } = location;
+    public DateOnly DateFrom { get; private set; } = dateFrom;
+    public DateOnly DateTo { get; private set; } = dateTo;
 
     public Tour Tour { get; private set; } = null!;
 
