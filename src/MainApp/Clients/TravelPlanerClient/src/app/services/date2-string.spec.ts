@@ -1,13 +1,13 @@
 import { TestBed } from "@angular/core/testing";
+import {LocalDateService} from "./date2-string";
 
-import { Date2String } from "./date2-string";
 
 describe("Date2String", () => {
-  let service: Date2String;
+  let service: LocalDateService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(Date2String);
+    service = TestBed.inject(LocalDateService);
   });
 
   it("should be created", () => {

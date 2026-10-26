@@ -3,8 +3,8 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { ListingPage } from "./listing-page";
 
 describe("ListingPage", () => {
-  let component: ListingPage;
-  let fixture: ComponentFixture<ListingPage>;
+  let component: ListingPage<any>;
+  let fixture: ComponentFixture<ListingPage<any>>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({

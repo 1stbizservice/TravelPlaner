@@ -1,13 +1,13 @@
 import { TestBed } from "@angular/core/testing";
 
-import { DraftSlice } from "./draft-slice";
+import {DraftSlice, DraftSliceService} from "./draft-slice";
 
 describe("DraftSlice", () => {
-  let service: DraftSlice;
+  let service: DraftSliceService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(DraftSlice);
+    service = TestBed.inject(DraftSliceService);
   });
 
   it("should be created", () => {

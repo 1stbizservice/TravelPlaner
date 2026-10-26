@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import {DateCalendar} from "./calendar";
 
-import { Calendar } from "./calendar";
 
 describe("Calendar", () => {
-  let component: Calendar;
-  let fixture: ComponentFixture<Calendar>;
+  let component: DateCalendar;
+  let fixture: ComponentFixture<DateCalendar>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Calendar],
+      imports: [DateCalendar],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(Calendar);
+    fixture = TestBed.createComponent(DateCalendar);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

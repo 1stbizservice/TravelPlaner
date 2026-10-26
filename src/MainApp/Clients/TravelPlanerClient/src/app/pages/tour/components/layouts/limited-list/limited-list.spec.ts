@@ -3,8 +3,8 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { LimitedList } from "./limited-list";
 
 describe("LimitedList", () => {
-  let component: LimitedList;
-  let fixture: ComponentFixture<LimitedList>;
+  let component: LimitedList<{id: string}>;
+  let fixture: ComponentFixture<LimitedList<{id: string}>>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({

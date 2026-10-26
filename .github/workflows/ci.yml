@@ -1,4 +1,3 @@
-# [Claude.Agent] TEMPLATE for TP-46 — Minh finishes the TODOs and owns the merge.
 #
 # What it does: on every PR into main (and every push to main) it builds the
 # backend + frontend and runs the tests. The PR shows a "CI" check plus a
@@ -25,7 +24,7 @@ permissions:
 jobs:
   backend:
     name: Backend — build + test
-    runs-on: ubuntu-latest   # has Docker → Testcontainers (TP-47) works here unchanged
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -49,9 +48,6 @@ jobs:
         # TODO(TP-46): once warnings are cleaned up, consider -warnaserror
 
       - name: Test
-        # TODO(TP-48): remove the --filter. The old UserManagementTest class needs Minh's
-        # local dev DB (localhost:5435) and a real account, so it can only fail in CI.
-        # TP-48 moves it onto the Testcontainers harness; then this filter goes away.
         run: >
           dotnet test src/TravelPlaner.sln --no-build -c Release
           --logger "trx;LogFilePrefix=backend"
@@ -78,7 +74,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '24.16.0'   # TODO(TP-46): match your local `node -v` (Angular 22 needs a current LTS)
+          node-version: '24.16.0'
           cache: npm
           cache-dependency-path: src/MainApp/Clients/TravelPlanerClient/package-lock.json
 
@@ -90,6 +86,4 @@ jobs:
 
       - name: Unit tests (Vitest via @angular/build:unit-test)
         run: npx ng test --watch=false
-        # TODO(TP-50): remove continue-on-error. Many CLI-generated *.spec.ts files
-        # probably don't pass yet; TP-50 makes `ng test` green, then this must block.
-        continue-on-error: true
+
