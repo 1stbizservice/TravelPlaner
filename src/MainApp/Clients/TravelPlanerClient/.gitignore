@@ -64,3 +64,8 @@ baseline.json
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+# Playwright
+/test-results/
+/playwright-report/
+/playwright/.cache/

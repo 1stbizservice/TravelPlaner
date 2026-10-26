@@ -20,7 +20,6 @@ services:
       timeout: 3s
       retries: 5
 
-
   api:
     container_name: tp-user
     build:
@@ -72,14 +71,7 @@ services:
     networks:
       [tpdevnet]
 
-  mail:
-    container_name: tp-mail
-    image: axllent/mailpit:edge
-    ports:
-      - "8025:8025"
-      - "1025:1025"
-    networks:
-      [tpdevnet]
+
 
 
 networks:
