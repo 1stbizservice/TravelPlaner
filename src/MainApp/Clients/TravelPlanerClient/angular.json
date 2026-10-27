@@ -74,7 +74,9 @@
             },
             "development": {
               "buildTarget": "travelplanerclient:build:development"
-            }
+            },
+            "e2e": { "buildTarget": "travelplanerclient:build:development",
+              "ssl": false, "port": 4300, "proxyConfig": "proxy.e2e.json" }
           },
           "defaultConfiguration": "development"
         },
