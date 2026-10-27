@@ -13,11 +13,12 @@ public static class GlobalExceptionHandler {
     {
         services.AddProblemDetails();
         services.AddExceptionHandler<AuthorGlobalExceptionHandler>();
+         services.AddExceptionHandler<ForbiddenGlobalExceptionHandler>();
         services.AddExceptionHandler<IdentityGlobalExceptionHandler>();
         services.AddExceptionHandler<PayloadGlobalExceptionHandler>();
         services.AddExceptionHandler<ValidatorGlobaExceptionlHandler>();
-        services.AddExceptionHandler<GeneralGlobalExceptionHandler>();
         services.AddExceptionHandler<NotFoundGlobalExceptionHandler>();
+        services.AddExceptionHandler<GeneralGlobalExceptionHandler>();
         return services;
     }
 }

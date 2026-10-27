@@ -2,6 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
+using Tp.Contracts;
 
 namespace Tp.AuthenScheme.Policies;
 public class  StrictUserRequirement : IAuthorizationRequirement;
@@ -15,11 +16,15 @@ public abstract class  StrictUserHandler() : AuthorizationHandler<StrictUserRequ
         var deviceId = context.User.FindFirstValue(JwtRegisteredClaimNames.Sid);
 
 
-        if (email is null || deviceId is null) return;
-        if (!await this.ValidateUser(email, deviceId))
+        if (email is null || deviceId is null)
         {
             throw new UnauthorizedAccessException();
         }
+        if (!await this.ValidateUser(email, deviceId))
+        {
+            throw new ForbiddenException();
+        }
+
         context.Succeed(requirement);
     }
 }
