@@ -125,7 +125,7 @@ jobs:
       - run: dotnet build ../../Servers/UserManagement -c Release
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with:
           name: playwright-report
