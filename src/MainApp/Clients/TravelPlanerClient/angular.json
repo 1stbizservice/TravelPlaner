@@ -3,7 +3,7 @@
   "version": 1,
   "cli": {
     "packageManager": "npm",
-    "schematicCollections": ["@schematics/angular", "playwright-ng-schematics"]
+    "schematicCollections": ["@schematics/angular"]
   },
   "newProjectRoot": "projects",
   "schematics": {
@@ -84,20 +84,6 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "include": ["../tests/unit/**/*.spec.ts"]
-          }
-        },
-        "e2e": {
-          "builder": "playwright-ng-schematics:playwright",
-          "options": {
-            "devServerTarget": "travelplanerclient:serve",
-            "ssl": false,
-            "proxyConfig": "proxy.e2e.json"
-          },
-          "configurations": {
-            "production": {
-              "devServerTarget": "travelplanerclient:serve:production",
-              "include": ["src/tests/**/*.spec.ts"]
-            }
           }
         }
       }

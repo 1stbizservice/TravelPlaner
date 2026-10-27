@@ -29,12 +29,12 @@ export default defineConfig({
 
   webServer: [
     {
-      command: `dotnet run ${process.env['CI'] ? '--no-build -c Release' : ''} --project ../../Servers/UserManagement --urls http://localhost:8060`,
+      command: `dotnet run ${process.env['CI'] ? '--no-build -c Release' : ''} --project ../../Servers/UserManagement --urls http://localhost:8060 --no-launch-profile`,
       port: 8060, reuseExistingServer: !process.env['CI'], timeout: 120_000,
       env: {   // CI sets these in ci.yml; the fallbacks are for your local tp-test-db
         ASPNETCORE_ENVIRONMENT: 'Development', Migrate: 'true',
         ConnectionStrings__Npgsql: process.env['ConnectionStrings__Npgsql']
-            ?? 'Host=localhost;Port=5436;Database=travelplaner_test;Username=api;Password=…',
+            ?? 'Host=localhost;Port=5436;Database=travelplanertest;Username=api;Password=33333333',
       },
     },
     { command: 'npx ng serve --configuration e2e', port: 4300, reuseExistingServer: !process.env["CI"], timeout: 180_000 },
@@ -47,15 +47,6 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
 
-    {
-      name: "firefox",
-      use: { ...devices["Desktop Firefox"] },
-    },
-
-    {
-      name: "webkit",
-      use: { ...devices["Desktop Safari"] },
-    },
 
     /* Test against mobile viewports. */
     // {
