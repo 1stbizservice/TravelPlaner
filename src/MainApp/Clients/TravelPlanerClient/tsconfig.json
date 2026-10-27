@@ -13,8 +13,7 @@
     "importHelpers": true,
     "target": "ES2022",
     "lib": ["ESNext", "dom"],
-    "module": "preserve",
-    "types": ["node"]
+    "module": "preserve"
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,
