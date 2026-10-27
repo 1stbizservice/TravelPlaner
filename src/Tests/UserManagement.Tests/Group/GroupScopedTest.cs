@@ -11,6 +11,9 @@ using Tp.GroupManagement.Models.Group;
 using Microsoft.AspNetCore.Http;
 using Tp.UserManagement.Services;
 using System.Net;
+using System.Net.Http.Json;
+using Tp.Cqrs.Common.Queries;
+using Tp.GroupManagement.Dto;
 
 namespace Tp.UserManagement.Tests.Group;
 
@@ -202,9 +205,13 @@ public class GroupScopedTest(TestFactory app) : DbTestBase(app)
     }
 #endregion
 
-#region
-    [Fact]
-    public async Task Replicate_access_token_not_granted_access_to_scoped_groupId()
+    [Theory]
+    [InlineData("")]
+    [InlineData("/Members")]
+    [InlineData("/Member")]
+    [InlineData("", "Tour")]
+    [InlineData("/Stat", "Tour")]
+    public async Task Fetch_group_scoped_resources_from_not_belonging_user_throws_404(string endpoint, string controller = "Group")
     {
         await using var db = App.NewDbScope();
         //Act-1, Create userA and login
@@ -224,17 +231,33 @@ public class GroupScopedTest(TestFactory app) : DbTestBase(app)
         var userB = new AppUser() {Email = "UserB@mail.com"};
         await App.CreateUserAsync(userB.Email);
         (client, _) = await App.AuthenticatedClientAsync(userB);
-        //Act-4, Try
-        var req = new HttpRequestMessage(HttpMethod.Get, $"/api/Group/{groupId}/Members?PageNumber=1&PageSize=10");
+        //Act-4, Try get group members of group 1 while logged as userB (not belong to group 1), expect return 404
+        var req = new HttpRequestMessage(HttpMethod.Get, $"/api/{controller}/{groupId}{endpoint}?PageNumber=1&PageSize=10");
 
         var res = await client.SendAsync(req);
-
+        var msg = await res.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
+    }
 
+    [Fact]
+    public async Task Fetch_groups_for_user_not_have_a_group_return_emtpy_page()
+    {
+        await using var db = App.NewDbScope();
+        var userA = new AppUser() {Email = "userA@mail.com"};
+        await App.CreateUserAsync(userA.Email);
+        var (client, _) = await App.AuthenticatedClientAsync(userA);
+
+        var req = new HttpRequestMessage(HttpMethod.Get, $"/api/Group?PageNumber=1&PageSize=10");
+        var res = await client.SendAsync(req);
+        var page = await res.Content.ReadFromJsonAsync<PageResultDto<GroupDto>>();
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Equal(0, page?.Total);
 
     }
 
-#endregion
+
+
 
 }
