@@ -215,33 +215,38 @@ public class GroupScopedTest(TestFactory app) : DbTestBase(app)
     {
         await using var db = App.NewDbScope();
         //Act-1, Create userA and login
-        var userA = new AppUser() {Email = "UserA@mail.com"};
-        await App.CreateUserAsync(userA.Email);
+        var userA =  await App.CreateUserAsync("UserA@mail.com");
         var (client, _) = await App.AuthenticatedClientAsync(userA);
         //Act-2, Set new Group scope, add Group, GroupMember for UserA
         var groupId = SetNewGroupScope(db);
         var group1 = new AppGroup() {Id = groupId, Name = "Group 1 of UserA"};
-        var member1 = new AppGroupMember() {Id= Guid.NewGuid(), GroupId = groupId, GroupRole = Contracts.Group.AppMemberRole.PRIMARY, UserId = userA.Id};
+        var member1 = new AppGroupMember() {Id= Guid.NewGuid(),
+         GroupId = groupId, GroupRole = Contracts.Group.AppMemberRole.PRIMARY,
+         UserId = userA.Id};
 
         db.GroupDb.Groups.Add(group1);
         db.GroupDb.Members.Add(member1);
 
         await db.GroupDb.SaveChangesAsync();
-        //Act-3, Create userB and login
-        var userB = new AppUser() {Email = "UserB@mail.com"};
-        await App.CreateUserAsync(userB.Email);
-        (client, _) = await App.AuthenticatedClientAsync(userB);
-        //Act-4, Try get group members of group 1 while logged as userB (not belong to group 1), expect return 404
-        var req = new HttpRequestMessage(HttpMethod.Get, $"/api/{controller}/{groupId}{endpoint}?PageNumber=1&PageSize=10");
+        //Act-3, Try get group resources of group 1 with user A, expect return 200
+        var  url = $"/api/{controller}/{groupId}{endpoint}?PageNumber=1&PageSize=10";
+        var res = await client.SendAsync(new HttpRequestMessage(HttpMethod.Get,url ));
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
 
-        var res = await client.SendAsync(req);
-        var msg = await res.Content.ReadAsStringAsync();
+
+        //Act-4, Create userB and login
+        var userB = await App.CreateUserAsync("UserB@mail.com");
+        (client, _) = await App.AuthenticatedClientAsync(userB);
+        //Act-5, Try get group resources of group 1 while logged as userB (not belong to group 1), expect return 404
+        res = await client.SendAsync(new HttpRequestMessage(HttpMethod.Get, url));
 
         Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
+
+
     }
 
     [Fact]
-    public async Task Fetch_groups_for_user_not_have_a_group_return_emtpy_page()
+    public async Task Fetch_groups_for_user_not_have_a_group_return_empty_page()
     {
         await using var db = App.NewDbScope();
         var userA = new AppUser() {Email = "userA@mail.com"};

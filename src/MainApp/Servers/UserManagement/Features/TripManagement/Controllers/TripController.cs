@@ -24,7 +24,6 @@ public class TourController(ICurrentUser currentUser, ISender sender) : Controll
     //api/Tour/{GroupId}
     [HttpGet("", Name = "TourMany")]
     [Authorize(Policy = Policies.SOFT)]
-    [GroupScoped]
     public async Task<ActionResult<PageResultDto<TourDto>>> BrowseTour(Guid GroupId, [FromQuery] int pageSize,[FromQuery]  int pageNumber, [FromQuery] List<SortTerm>?  sort, [FromQuery] GetToursFilter filter, CancellationToken ct )
     {
         return await sender.Send(new GetToursQuery(currentUser.Id, GroupId, pageNumber, pageSize, filter, sort ?? []  ), ct);

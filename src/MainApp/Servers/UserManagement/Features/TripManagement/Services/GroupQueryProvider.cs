@@ -1,5 +1,4 @@
 using Dapper;
-using Microsoft.Data.SqlClient;
 using Npgsql;
 using Tp.GroupManagement.Service;
 
@@ -24,9 +23,10 @@ public class SqlViewGroupQueryProvider(string connectionString, string schema, s
     private async Task<IEnumerable<DTO>> GetCmd<DTO>(string fields, CancellationToken ct, int UserId, Dictionary<string, Guid>? keyIds=null)
     {
         using var conn = new NpgsqlConnection(connectionString);
-        var sql = $"SELECT {fields} FROM {schema}.\"{viewName}\" where \"UserId\" = {UserId} ";
+        var sql = $"SELECT {fields} FROM {schema}.\"{viewName}\" where \"UserId\" = @UserId ";
 
         var parameters = new DynamicParameters();
+        parameters.Add("UserId", UserId);
 
         if (keyIds is not null)
         {
@@ -36,8 +36,6 @@ public class SqlViewGroupQueryProvider(string connectionString, string schema, s
             parameters.Add(key, keyIds[key]);
         }
         }
-        Console.WriteLine(sql);
-
 
         var cmd =  new CommandDefinition(sql, parameters: parameters, cancellationToken: ct);
 
