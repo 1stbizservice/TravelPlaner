@@ -29,6 +29,7 @@ public class GroupController(ISender sender) : ControllerBase
     }
     [HttpGet("{GroupId}", Name = "Single")]
     [Authorize(Policy = Policies.SOFT)]
+    [GroupScoped]
     public async Task<ActionResult<GroupDto>> GetGroupWithId(int PageNumber, int PageSize, [FromQuery] IReadOnlyList<SortTerm>? Sorts,CancellationToken ct)
     {
         var result =  await sender.Send(new GetGroupQuery(PageNumber, PageSize, Sorts ?? [], new GetGroupQueryFilter(null, null, null) ), ct);

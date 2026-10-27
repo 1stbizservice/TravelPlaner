@@ -15,7 +15,7 @@ public sealed class GroupScopedMiddleware(RequestDelegate next)
         if (endpoint?.Metadata.GetMetadata<GroupScopedAttribute>() is not null )
         {
             context.Request.RouteValues.TryGetValue("GroupId", out var routeValue);
-            Console.WriteLine($"Debug2 {routeValue} at {endpoint}");
+            Console.WriteLine($"Debug group scoped {routeValue} at {endpoint}");
             if (routeValue is null ||
                 !Guid.TryParse(routeValue?.ToString(), out var groupId ) ||
                 groupId == Guid.Empty)
