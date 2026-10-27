@@ -69,6 +69,7 @@ public static class ApiHelper
             Remember = false
             });
             //DeviceType DeviceType, string Email, string Password, bool Remember
+
         res.EnsureSuccessStatusCode();
 
         return (client, cookiesContainer);

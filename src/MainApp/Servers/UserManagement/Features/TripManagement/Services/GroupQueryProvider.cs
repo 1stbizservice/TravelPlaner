@@ -21,10 +21,15 @@ public class SqlViewGroupQueryProvider(string connectionString, string schema, s
         return await GetCmd<AppGroupDto>("\"GroupId\" , \"OwnerId\", \"GroupName\", \"GroupDescription\"",ct, UserId, default   );
     }
 
-    private async Task<IEnumerable<DTO>> GetCmd<DTO>(string fields, CancellationToken ct, int UserId, Dictionary<string, Guid>? keyIds=null)
+    private async Task<IEnumerable<DTO>> GetCmd<DTO>(string fields, CancellationToken ct, int? UserId, Dictionary<string, Guid>? keyIds=null)
     {
         using var conn = new NpgsqlConnection(connectionString);
-        var sql = $"SELECT {fields} FROM {schema}.\"{viewName}\" where \"UserId\" = {UserId} ";
+        var sql = $"SELECT {fields} FROM {schema}.\"{viewName}\" where 1=1 ";
+
+        // if (UserId is not null)
+        // {
+        //     sql += $" and \"UserId\" = {UserId} ";
+        // }
 
         var parameters = new DynamicParameters();
 
