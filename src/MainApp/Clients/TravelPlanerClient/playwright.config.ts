@@ -23,7 +23,9 @@ export default defineConfig({
 
 
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: "html",
+  reporter: process.env['CI']
+      ? [['github'], ['list'], ['html', { open: 'never' }]]
+      : [['list'], ['html', { open: 'on-failure' }]],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: { baseURL: 'http://localhost:4300', trace: 'retain-on-failure' },
 

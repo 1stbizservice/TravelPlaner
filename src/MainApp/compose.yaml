@@ -30,6 +30,10 @@ services:
       POSTGRES_DB: travelplanertest
     tmpfs:
       - /var/lib/postgresql
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U api -d travelplanertest" ]
+      interval: 1s
+      retries: 30
 
   api:
     container_name: tp-user
