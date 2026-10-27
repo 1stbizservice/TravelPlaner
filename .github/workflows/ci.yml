@@ -106,6 +106,8 @@ jobs:
     env:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Npgsql: Host=localhost;Port=5436;Database=travelplanertest;Username=api;Password=33333333
+      SAdmin__Email: ${{ secrets.SAdmin.Email}}
+      SAdmin__Password: ${{ secrets.SAdmin.Password}}
       Migrate: "true"
     defaults:
       run:
