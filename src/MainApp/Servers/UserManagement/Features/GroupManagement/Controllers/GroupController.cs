@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Tp.AuthenScheme.Policies;
 using Tp.Cqrs.Common.Queries;
+using Tp.GlobalExceptionHandler;
 using Tp.GroupManagement.Cqrs.Queries;
 using Tp.GroupManagement.Dto;
 using Tp.GroupManagement.Service;
@@ -28,10 +29,13 @@ public class GroupController(ISender sender) : ControllerBase
     }
     [HttpGet("{GroupId}", Name = "Single")]
     [Authorize(Policy = Policies.SOFT)]
+    [GroupScoped]
     public async Task<ActionResult<GroupDto>> GetGroupWithId(int PageNumber, int PageSize, [FromQuery] IReadOnlyList<SortTerm>? Sorts,CancellationToken ct)
     {
         var result =  await sender.Send(new GetGroupQuery(PageNumber, PageSize, Sorts ?? [], new GetGroupQueryFilter(null, null, null) ), ct);
-        return result.Payload.First();
+        if (result.Payload.Count > 0)
+            return result.Payload.First();
+        throw new NotFoundException("groupId is invalid ");
     }
 
     [HttpGet("{GroupId}/Members")]
