@@ -1,4 +1,3 @@
-# [Claude.Agent] TEMPLATE for TP-46 — Minh finishes the TODOs and owns the merge.
 #
 # What it does: on every PR into main (and every push to main) it builds the
 # backend + frontend and runs the tests. The PR shows a "CI" check plus a
@@ -25,17 +24,17 @@ permissions:
 jobs:
   backend:
     name: Backend — build + test
-    runs-on: ubuntu-latest   # has Docker → Testcontainers (TP-47) works here unchanged
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '9.0.x'
 
       - name: Cache NuGet packages
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
@@ -49,9 +48,6 @@ jobs:
         # TODO(TP-46): once warnings are cleaned up, consider -warnaserror
 
       - name: Test
-        # TODO(TP-48): remove the --filter. The old UserManagementTest class needs Minh's
-        # local dev DB (localhost:5435) and a real account, so it can only fail in CI.
-        # TP-48 moves it onto the Testcontainers harness; then this filter goes away.
         run: >
           dotnet test src/TravelPlaner.sln --no-build -c Release
           --logger "trx;LogFilePrefix=backend"
@@ -59,7 +55,7 @@ jobs:
 
       - name: Publish test report
         if: ${{ !cancelled() }}
-        uses: dorny/test-reporter@v1
+        uses: dorny/test-reporter@v3
         with:
           name: Backend tests
           path: TestResults/*.trx
@@ -74,11 +70,11 @@ jobs:
       run:
         working-directory: src/MainApp/Clients/TravelPlanerClient
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: '24.16.0'   # TODO(TP-46): match your local `node -v` (Angular 22 needs a current LTS)
+          node-version: '24.16.0'
           cache: npm
           cache-dependency-path: src/MainApp/Clients/TravelPlanerClient/package-lock.json
 
@@ -90,6 +86,51 @@ jobs:
 
       - name: Unit tests (Vitest via @angular/build:unit-test)
         run: npx ng test --watch=false
-        # TODO(TP-50): remove continue-on-error. Many CLI-generated *.spec.ts files
-        # probably don't pass yet; TP-50 makes `ng test` green, then this must block.
-        continue-on-error: true
+
+  e2e:
+    name: Playwright
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: [ backend, frontend ]
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: api
+          POSTGRES_PASSWORD: 33333333
+          POSTGRES_DB: travelplanertest
+        ports: ['5436:5432']
+        options: >-
+          --health-cmd "pg_isready -U api -d travelplanertest"
+          --health-interval 2s --health-retries 15
+    env:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Npgsql: Host=localhost;Port=5436;Database=travelplanertest;Username=api;Password=33333333
+      SAdmin__Email: ${{ secrets.SADMIN_EMAIL}}
+      SAdmin__Password: ${{ secrets.SADMIN_PASSWORD}}
+      Migrate: "true"
+    defaults:
+      run:
+        working-directory: src/MainApp/Clients/TravelPlanerClient
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with: { dotnet-version: '9.0.x' }
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24.16.0'
+          cache: npm
+          cache-dependency-path: src/MainApp/Clients/TravelPlanerClient/package-lock.json
+      - run: npm ci
+      - run: dotnet build ../../Servers/UserManagement -c Release
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: src/MainApp/Clients/TravelPlanerClient/playwright-report
+          retention-days: 7
+
+
+

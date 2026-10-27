@@ -2,12 +2,10 @@ import {Component, computed, input, model, output, signal} from "@angular/core";
 import {GroupMember} from "../../../../../cldomain/group.model";
 import {normStr} from "../../../../../../../utils/helpers/strings";
 import {TranslocoDirective} from "@jsverse/transloco";
-import {CdkTrapFocus} from "@angular/cdk/a11y";
 import {Room, RoomMember, Trip} from "../../../../../cldomain/tour.model";
 import {FormsModule} from "@angular/forms";
 import {MarqueSelect} from "../../../../layouts/directives/marque-select/marque-select.directive";
 import {MarqueItem} from "../../../../layouts/directives/marque-select/marque-item";
-import {sign} from "node:crypto";
 
 @Component({
   selector: "app-trip-room-assign-room",
