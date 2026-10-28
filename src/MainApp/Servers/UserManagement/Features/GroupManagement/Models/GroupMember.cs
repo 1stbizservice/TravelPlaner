@@ -14,7 +14,7 @@ public class AppGroupMember
     public string Name {get;set;} = string.Empty;
     public string InvitedEmail {get;set;} = string.Empty;
     public bool IsConfirmed {get => this.UserId is not null;}
-    public AppMemberRole GroupRole {get;set;} = AppMemberRole.PARTICIPANT;
+    public AppMemberRole GroupRole {get;set;}
     public AppGroup Group {get;set;}
     public Guid GroupId {get;set;}
 
