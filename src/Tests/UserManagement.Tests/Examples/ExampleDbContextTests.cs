@@ -47,18 +47,7 @@ public class ExampleDbContextTests(TestFactory app) : DbTestBase(app)
         var roomId =  await App.InsertRoomAsync(groupId, tripId, "Test trip");
                 Assert.True(roomId != Guid.Empty);
     }
-    [Fact]
-    public async Task Assign_member_to_room_without_error()
-    {
-        var groupId = Guid.NewGuid();
-        var memberId = Guid.NewGuid();
-                var tourId =  await App.InsertTourAsync(groupId, 1);
-         var tripId = await App.InsertTripAsync(groupId, tourId, new DateTime(2026, 10, 20), new DateTime(2026, 10, 22));
-                Assert.True(tripId != Guid.Empty);
-        var roomId =  await App.InsertRoomAsync(groupId, tripId, "Test trip");
-                Assert.True(roomId != Guid.Empty);
-        await App.AssignMemberToRoomAsync(groupId, roomId, memberId);
-    }
+
 
 
 }

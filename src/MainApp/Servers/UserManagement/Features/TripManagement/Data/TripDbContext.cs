@@ -62,8 +62,8 @@ public class TripDbContext(DbContextOptions<TripDbContext> options, ICurrentUser
         modelBuilder.Entity<Room>()
             .HasMany(rm=>rm.Members)
             .WithOne(mb=>mb.Room)
-            .HasForeignKey(mb=>new {mb.GroupId, mb.RoomId})
-            .HasPrincipalKey(rm=> new {rm.GroupId, rm.Id, rm.Members})
+            .HasForeignKey(mb=>new {mb.GroupId, mb.RoomId, mb.TripId})
+            .HasPrincipalKey(rm=> new {rm.GroupId, rm.Id, rm.TripId})
              .OnDelete(DeleteBehavior.Cascade);
          modelBuilder.Entity<Room>()
                     .HasIndex(tr=> new {tr.GroupId, tr.Id}).IsUnique();

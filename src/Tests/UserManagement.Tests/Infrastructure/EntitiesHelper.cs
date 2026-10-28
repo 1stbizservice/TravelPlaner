@@ -2,6 +2,7 @@ using Dapper;
 using Microsoft.Data.SqlClient;
 using Npgsql;
 using Tp.GroupManagement.Models.Group;
+using Tp.TripManagement.Models;
 using Tp.UserManagement.Models.App;
 namespace Tp.UserManagement.Tests.Infrastructure;
 
@@ -107,18 +108,18 @@ public static class EntitiesHelper
     }
 
     /// <summary>Puts a member into a room. Used by the TP-22 tests (one room per member per trip).</summary>
-    public static async Task<int> AssignMemberToRoomAsync(this TestFactory app, Guid groupId, Guid roomId, Guid memberId)
+    public static async Task<int> AssignMemberToRoomAsync(this TestFactory app, Guid groupId, Room room, Guid memberId)
     {
         // TODO(TP-47): apptour."MemberRoom" ("RoomId","GroupMemberId","GroupId") — plus "TripId" if TP-22 adds it.
         // Let a unique-violation bubble up: the TP-22 tests assert on it (PostgresException.SqlState == "23505").
         var sql = """
-            insert into apptour."MemberRoom" ("RoomId","GroupMemberId","GroupId")
-            values (@RoomId, @GroupMemberId, @GroupId);
+            insert into apptour."MemberRoom" ("RoomId","GroupMemberId","GroupId", "TripId")
+            values (@RoomId, @GroupMemberId, @GroupId, @TripId);
         """;
          using var conn = new NpgsqlConnection(app.ConnectionString);
         return await conn.ExecuteAsync(sql, new
         {
-            GroupMemberId = memberId, GroupId = groupId, RoomId = roomId
+            GroupMemberId = memberId, GroupId = groupId, RoomId = room.Id, TripId = room.TripId
         });
 
 

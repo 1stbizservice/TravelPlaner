@@ -25,28 +25,26 @@ namespace UserManagement.Features.TripManagement.Data.Migrations
 
             modelBuilder.Entity("Tp.TripManagement.Models.MemberRoom", b =>
                 {
-                    b.Property<Guid>("RoomId")
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TripId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("GroupMemberId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("GroupId")
+                    b.Property<Guid>("RoomId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("TripId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("RoomId", "GroupMemberId");
-
-                    b.HasAlternateKey("GroupId", "GroupMemberId", "RoomId");
-
-                    b.HasIndex("TripId");
-
-                    b.HasIndex("RoomId", "GroupMemberId");
+                    b.HasKey("GroupId", "TripId", "GroupMemberId");
 
                     b.HasIndex("GroupId", "RoomId", "GroupMemberId")
                         .IsUnique();
+
+                    b.HasIndex("GroupId", "RoomId", "TripId");
+
+                    b.HasIndex("TripId", "GroupMemberId", "GroupId");
 
                     b.ToTable("MemberRoom", "apptour");
                 });
@@ -74,6 +72,8 @@ namespace UserManagement.Features.TripManagement.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasAlternateKey("GroupId", "Id");
 
                     b.HasIndex("GroupId", "Id")
                         .IsUnique();
@@ -192,12 +192,14 @@ namespace UserManagement.Features.TripManagement.Data.Migrations
                 {
                     b.HasOne("Tp.TripManagement.Models.Trip", null)
                         .WithMany("Allocations")
-                        .HasForeignKey("TripId");
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("Tp.TripManagement.Models.Room", "Room")
                         .WithMany("Members")
-                        .HasForeignKey("GroupId", "RoomId")
-                        .HasPrincipalKey("GroupId", "Id")
+                        .HasForeignKey("GroupId", "RoomId", "TripId")
+                        .HasPrincipalKey("GroupId", "Id", "TripId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
