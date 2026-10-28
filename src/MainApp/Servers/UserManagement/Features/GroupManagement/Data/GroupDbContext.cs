@@ -24,7 +24,7 @@ public class GroupDbContext(DbContextOptions<GroupDbContext> options, ICurrentUs
         base.OnConfiguring(optionsBuilder);
         optionsBuilder.UseNpgsql(options =>
         {
-            options.MigrationsHistoryTable("__EFMigrationsHistory", "appuser");
+            options.MigrationsHistoryTable("__EFMigrationsHistory", "appgroup");
         });
         optionsBuilder.AddInterceptors([
             new DateTimeInterceptor(),

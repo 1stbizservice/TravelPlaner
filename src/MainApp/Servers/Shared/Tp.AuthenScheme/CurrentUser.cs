@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Tp.Contracts;
+using System.IdentityModel.Tokens.Jwt;
 
 namespace Tp.AuthenScheme;
 public sealed class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
@@ -13,7 +14,10 @@ public sealed class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
             ? id
             : 0; // or throw for endpoints that require auth
 
-    public string? Email => Principal?.FindFirstValue("email");
+    public string? Email => Principal?.FindFirstValue(JwtRegisteredClaimNames.Email);
     public UserTier Tier => Enum.TryParse<UserTier>(Principal?.FindFirstValue("tier"),out UserTier  tier) ? tier : UserTier.BASIC;
     public bool IsAuthenticated => Principal?.Identity?.IsAuthenticated ?? false;
+
+    public string? DeviceId => Principal?.FindFirstValue(JwtRegisteredClaimNames.Sid);
+
 }

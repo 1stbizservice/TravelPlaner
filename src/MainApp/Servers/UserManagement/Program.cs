@@ -110,13 +110,22 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    using var scope = app.Services.CreateScope();
-    var userDb = scope.ServiceProvider.GetRequiredService<UserDbContext>();
-    userDb.Database.Migrate();
-    var groupDb = scope.ServiceProvider.GetRequiredService<GroupDbContext>();
-    groupDb.Database.Migrate();
-    var tripDb = scope.ServiceProvider.GetRequiredService<TripDbContext>();
-    tripDb.Database.Migrate();
+    var shouldMigrate = app.Configuration.GetValue<bool>("Migrate");
+    Console.WriteLine("Migrating");
+
+
+    if (shouldMigrate)
+    {
+        using var scope = app.Services.CreateScope();
+        var userDb = scope.ServiceProvider.GetRequiredService<UserDbContext>();
+        var groupDb = scope.ServiceProvider.GetRequiredService<GroupDbContext>();
+        var tripDb = scope.ServiceProvider.GetRequiredService<TripDbContext>();
+        userDb.Database.Migrate();
+        groupDb.Database.Migrate();
+        tripDb.Database.Migrate();
+    }
+
+
     // var groupProvider = scope.ServiceProvider.GetRequiredService<GroupViewProvider>();
     // await groupProvider.CreateOrReplaceView();
     app.MapOpenApi();

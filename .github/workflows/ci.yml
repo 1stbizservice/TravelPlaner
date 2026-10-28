@@ -1,0 +1,158 @@
+#
+# What it does: on every PR into main (and every push to main) it builds the
+# backend + frontend and runs the tests. The PR shows a "CI" check plus a
+# "Backend tests" check with the list of every test that ran.
+#
+# Merge gate (Development workflow, step 8): CI must be green.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# A newer push to the same PR cancels the older, still-running run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  checks: write          # dorny/test-reporter publishes the test list as a check run
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+
+    outputs:
+      client: ${{ steps.f.outputs.client }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dorny/paths-filter@v3
+        id: f
+        with:
+          filters: |
+            client:
+              - 'src/MainApp/Clients/**'
+              - '.github/workflows/**'
+
+
+  backend:
+    name: Backend — build + test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v5
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Restore
+        run: dotnet restore src/TravelPlaner.sln
+
+      - name: Build
+        run: dotnet build src/TravelPlaner.sln --no-restore -c Release
+        # TODO(TP-46): once warnings are cleaned up, consider -warnaserror
+
+      - name: Test
+        run: >
+          dotnet test src/TravelPlaner.sln --no-build -c Release
+          --logger "trx;LogFilePrefix=backend"
+          --results-directory TestResults
+
+      - name: Publish test report
+        if: ${{ !cancelled() }}
+        uses: dorny/test-reporter@v3
+        with:
+          name: Backend tests
+          path: TestResults/*.trx
+          reporter: dotnet-trx
+          fail-on-empty: true
+
+  frontend:
+    needs: changes
+    if: needs.changes.outputs.client == 'true' || github.event_name == 'push'
+    name: Frontend — build + unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: src/MainApp/Clients/TravelPlanerClient
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24.16.0'
+          cache: npm
+          cache-dependency-path: src/MainApp/Clients/TravelPlanerClient/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npx ng build
+
+      - name: Unit tests (Vitest via @angular/build:unit-test)
+        run: npx ng test --watch=false
+
+  e2e:
+    needs: [changes, backend, frontend]
+    if: needs.changes.outputs.client == 'true' || github.event_name == 'push'
+    name: Playwright
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: api
+          POSTGRES_PASSWORD: 33333333
+          POSTGRES_DB: travelplanertest
+        ports: ['5436:5432']
+        options: >-
+          --health-cmd "pg_isready -U api -d travelplanertest"
+          --health-interval 2s --health-retries 15
+    env:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Npgsql: Host=localhost;Port=5436;Database=travelplanertest;Username=api;Password=33333333
+      SAdmin__Email: ${{ secrets.SADMIN_EMAIL}}
+      SAdmin__Password: ${{ secrets.SADMIN_PASSWORD}}
+      Migrate: "true"
+    defaults:
+      run:
+        working-directory: src/MainApp/Clients/TravelPlanerClient
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with: { dotnet-version: '9.0.x' }
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24.16.0'
+          cache: npm
+          cache-dependency-path: src/MainApp/Clients/TravelPlanerClient/package-lock.json
+      - run: npm ci
+      - run: dotnet build ../../Servers/UserManagement -c Release
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: src/MainApp/Clients/TravelPlanerClient/playwright-report
+          retention-days: 7
+
+
+

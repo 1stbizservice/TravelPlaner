@@ -18,6 +18,6 @@ public sealed class AuthorGlobalExceptionHandler(ILogger<AuthorGlobalExceptionHa
     }
     protected override ErrorCodeStatus GetErrorCodeStatus()
     {
-        return new ErrorCodeStatus("Forbidden", 403);
+        return new ErrorCodeStatus("Unathorized", 401);
     }
 }
