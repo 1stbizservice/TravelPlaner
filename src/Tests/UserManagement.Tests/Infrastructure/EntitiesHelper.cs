@@ -27,7 +27,7 @@ public static class EntitiesHelper
        group.Members = [.. Enumerable.Range(0, memebersLength).Select(i => {
 
         int? index =  participants.Length > i ? i : null;
-           return  new AppGroupMember() { Id = Guid.NewGuid(), GroupId = group.Id
+           return  new AppGroupMember() { Id = Guid.NewGuid()
            , GroupRole =  Contracts.Group.AppMemberRole.PARTICIPANT
            , Name = index is not null ? participants[i].DisplayName : $"Account_not_created_member[${i}]"
            , UserId = index is not null ? participants[i].Id : null
@@ -35,7 +35,7 @@ public static class EntitiesHelper
        })];
        group.Members.Add(new AppGroupMember()
        {
-          Id = Guid.NewGuid(), GroupId = group.Id, GroupRole = Contracts.Group.AppMemberRole.PRIMARY, Name = owner.DisplayName, UserId = owner.Id
+          Id = Guid.NewGuid(), GroupRole = Contracts.Group.AppMemberRole.PRIMARY, Name = owner.DisplayName, UserId = owner.Id
        });
         await using var scope = app.NewDbScope();
         scope.GroupDb.Groups.Add(group);

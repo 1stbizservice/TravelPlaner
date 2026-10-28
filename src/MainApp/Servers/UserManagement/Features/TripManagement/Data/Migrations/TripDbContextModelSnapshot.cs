@@ -39,12 +39,9 @@ namespace UserManagement.Features.TripManagement.Data.Migrations
 
                     b.HasKey("GroupId", "TripId", "GroupMemberId");
 
-                    b.HasIndex("GroupId", "RoomId", "GroupMemberId")
-                        .IsUnique();
+                    b.HasIndex("TripId");
 
                     b.HasIndex("GroupId", "RoomId", "TripId");
-
-                    b.HasIndex("TripId", "GroupMemberId", "GroupId");
 
                     b.ToTable("MemberRoom", "apptour");
                 });
