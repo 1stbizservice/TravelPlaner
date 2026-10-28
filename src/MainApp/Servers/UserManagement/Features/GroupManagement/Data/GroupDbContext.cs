@@ -4,10 +4,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Diagnostics.Internal;
 using Tp.Contracts;
+using Tp.Contracts.Group;
 using Tp.EF.AuditingConfig;
 using Tp.EF.DatetimeConfig;
 using Tp.GroupManagement.Models.Group;
 using Tp.GroupManagement.Service;
+using Tp.UserManagement.Models.App;
 
 namespace GroupManagement.Data;
 public class GroupDbContext(DbContextOptions<GroupDbContext> options, ICurrentUser currentUser, IGroupScopeContext groupScopeContext) : IGroupDbContext(groupScopeContext, options)
@@ -37,6 +39,7 @@ public class GroupDbContext(DbContextOptions<GroupDbContext> options, ICurrentUs
         modelBuilder.HasDefaultSchema("appgroup");
         modelBuilder.Entity<AppGroup>().Property(g=>g.Id).ValueGeneratedOnAdd();
         modelBuilder.Entity<AppGroupMember>().Property(g=>g.Id).ValueGeneratedOnAdd();
+        modelBuilder.Entity<AppGroupMember>().Property(g=>g.GroupRole).HasDefaultValue(AppMemberRole.PARTICIPANT);
 
         modelBuilder.Entity<AppGroup>().HasMany(g=>g.Members).WithOne(m=>m.Group).HasForeignKey(m=>m.GroupId);
     }

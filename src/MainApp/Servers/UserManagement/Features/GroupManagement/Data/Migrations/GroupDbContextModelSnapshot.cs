@@ -70,7 +70,9 @@ namespace UserManagement.Features.GroupManagement.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<int>("GroupRole")
-                        .HasColumnType("integer");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
 
                     b.Property<string>("InvitedEmail")
                         .IsRequired()
