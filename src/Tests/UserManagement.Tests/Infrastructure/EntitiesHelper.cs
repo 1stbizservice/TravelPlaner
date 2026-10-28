@@ -28,15 +28,16 @@ public static class EntitiesHelper
 
         int? index =  participants.Length > i ? i : null;
            return  new AppGroupMember() { Id = Guid.NewGuid()
-           , GroupRole =  Contracts.Group.AppMemberRole.PARTICIPANT
            , Name = index is not null ? participants[i].DisplayName : $"Account_not_created_member[${i}]"
            , UserId = index is not null ? participants[i].Id : null
            };
        })];
-       group.Members.Add(new AppGroupMember()
+
+        var userMember = new AppGroupMember()
        {
           Id = Guid.NewGuid(), GroupRole = Contracts.Group.AppMemberRole.PRIMARY, Name = owner.DisplayName, UserId = owner.Id
-       });
+       };
+        group.Members.Add(userMember);
         await using var scope = app.NewDbScope();
         scope.GroupDb.Groups.Add(group);
         scope.GroupDb.Members.AddRange(group.Members);
