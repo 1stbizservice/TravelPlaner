@@ -1,0 +1,109 @@
+using Dapper;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using Tp.GroupManagement.Models.Group;
+using Tp.TripManagement.Models;
+using Tp.UserManagement.Tests.GroupManagement;
+using Tp.UserManagement.Tests.Infrastructure;
+using static Tp.UserManagement.Tests.TourManagement.TourHelper;
+
+namespace Tp.UserManagement.Tests.TourManagement;
+
+
+[Collection(ApiCollection.Name)]
+[Trait("Category", "TourTest")]
+public class TourTest(TestFactory app): DbTestBase(app)
+{
+    [Fact]
+    public async Task Assign_member_to_room_in_diffirent_trips_not_throw()
+    {
+        await using var db = App.NewDbScope();
+        //Arrange, Create 2 trips, each has 1 room, same group;
+        var groupId = Guid.NewGuid();
+
+        var user = await App.CreateUserAsync("user1@mail.com");
+        var group = new AppGroup() {Id = groupId, Name = "Test group", OwnerId = user.Id};
+        var owner = new AppGroupMember() {GroupId = groupId, UserId = user.Id, Name = user.UserName?? "Group owner", GroupRole = Contracts.Group.AppMemberRole.PRIMARY};
+        var participant = new AppGroupMember() {GroupId = groupId, Name = user.UserName?? "Participant 1", GroupRole = Contracts.Group.AppMemberRole.PARTICIPANT};
+        db.AsMember(groupId, owner.Id);
+        db.GroupDb.Groups.Add(group);
+        db.GroupDb.Members.AddRange(owner, participant);
+        await db.GroupDb.SaveChangesAsync();
+
+        var (tour, tripA, roomA1) = InitTourEntities();
+        var tripB = new Trip("Location trip 2", new DateOnly(), new DateOnly(), tour.Id);
+        var roomB1 = new Room("Room 2", tripB.Id);
+
+
+        db.TripDb.Tours.Add(tour);
+        db.TripDb.Trips.AddRange(tripA, tripB);
+        db.TripDb.Rooms.AddRange(roomA1, roomB1);
+        await db.TripDb.SaveChangesAsync();
+
+
+        //Act-1, Assign participant to room 1 trip A
+        var rows = await  App.AssignMemberToRoomAsync(groupId, roomA1, participant.Id);
+        Assert.Equal(1, rows);
+        //Act-2, Assign  participant to room 1 trip B
+        rows = await App.AssignMemberToRoomAsync(groupId, roomB1, participant.Id);
+        Assert.Equal(1, rows);
+
+        // await using var dbCheck = App.NewDbScope();
+        // dbCheck.AsMember(groupId, owner.Id);
+        // var roomMembers = await dbCheck.TripDb.MemberRooms.Where(r=> r.GroupMemberId == participant.Id).ToListAsync();
+        // Assert.Equal(2, roomMembers.Count);
+    }
+
+    [Fact]
+    public async Task Assign_member_to_rooms_same_trips_throw_duplicate_key_violation()
+    {
+         await using var db = App.NewDbScope();
+        //Arrange, Create 2 trips, each has 1 room, same group;
+        var groupId = Guid.NewGuid();
+
+        var user = await App.CreateUserAsync("user1@mail.com");
+        var group = new AppGroup() {Id = groupId, Name = "Test group", OwnerId = user.Id};
+        var owner = new AppGroupMember() {GroupId = groupId, UserId = user.Id, Name = user.UserName?? "Group owner", GroupRole = Contracts.Group.AppMemberRole.PRIMARY};
+        var participant = new AppGroupMember() {GroupId = groupId, Name = user.UserName?? "Participant 1", GroupRole = Contracts.Group.AppMemberRole.PARTICIPANT};
+        db.AsMember(groupId, owner.Id);
+
+        var (tour, tripA, roomA1) = InitTourEntities();
+        var roomB1 = new Room("Room 2", tripA.Id);
+         var roomA2 = new Room("Room 3", tripA.Id);
+        db.GroupDb.Groups.Add(group);
+        db.GroupDb.Members.AddRange(owner, participant);
+        await db.GroupDb.SaveChangesAsync();
+        db.TripDb.Tours.Add(tour);
+        db.TripDb.Trips.AddRange(tripA);
+        db.TripDb.Rooms.AddRange(roomA1, roomA2, roomB1);
+
+
+        //Act-1, Assign member to roomA1 trip A
+        var roomMember = new MemberRoom(roomA1, participant.Id);
+        db.TripDb.MemberRooms.Add(roomMember);
+        await db.TripDb.SaveChangesAsync();
+
+        Assert.Equal(groupId, roomMember.GroupId);
+
+
+        //Act-2, Assign member to roomB1 trip A, expect throws
+         Exception ex = await Assert.ThrowsAsync<PostgresException>(async ()=>
+        {
+            await App.AssignMemberToRoomAsync(groupId, roomB1, participant.Id);
+        });
+
+        Assert.Contains("duplicate key value violates", ex.Message);
+
+        //Act-3, move member from roomA1 to roomA2;
+        roomMember.MoveTo(roomA2);
+        await db.TripDb.SaveChangesAsync();
+
+        await using var checkDb = App.NewDbScope();
+        checkDb.AsMember(groupId, owner.Id);
+        roomMember =  await checkDb.TripDb.MemberRooms.AsNoTracking().Where(m=> m.GroupMemberId == participant.Id).SingleAsync();
+        Assert.Equal(roomMember.RoomId, roomA2.Id);
+
+
+
+    }
+}

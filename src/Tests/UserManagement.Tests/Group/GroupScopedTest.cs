@@ -14,21 +14,22 @@ using System.Net;
 using System.Net.Http.Json;
 using Tp.Cqrs.Common.Queries;
 using Tp.GroupManagement.Dto;
+using static Tp.UserManagement.Tests.TourManagement.TourHelper;
 
-namespace Tp.UserManagement.Tests.Group;
+namespace Tp.UserManagement.Tests.GroupManagement;
 
 [Collection(ApiCollection.Name)]
 [Trait("Category", "GroupScopedTest")]
 public class GroupScopedTest(TestFactory app) : DbTestBase(app)
 {
 
-    private static Guid SetNewGroupScope(DbScope db)
+    public static Guid SetNewGroupScope(DbScope db)
     {
         var groupId = Guid.NewGuid();
         db.AsMember(groupId, Guid.NewGuid());
         return groupId;
     }
-    private static async Task<bool> AssertGroupScopedEntitiesExists(TripDbContext dbContext, Tour tour, Trip trip, Room room)
+    public static async Task<bool> AssertGroupScopedEntitiesExists(TripDbContext dbContext, Tour tour, Trip trip, Room room)
     {
         var hasRowTour = await dbContext.Tours.Where(t => t.Id == tour.Id).AnyAsync();
         var hasRowTrip = await dbContext.Trips.Where(t => t.Id == trip.Id).AnyAsync();
@@ -45,34 +46,15 @@ public class GroupScopedTest(TestFactory app) : DbTestBase(app)
         return existedTour && existedTrip && existedRoom;
 
     }
-    private static (Tour,Trip,Room) InitEntities()
-    {
-        var tour = new Tour("Group 1");
-        var trip = new Trip("Location trip", new DateOnly(), new DateOnly(), tour.Id);
-        var room = new Room("Room 1", trip.Id);
-        return (tour, trip, room);
-    }
-    private static void ModifyEntities(TripDbContext dbContext, Tour tour, Trip trip, Room room)
-    {
-        dbContext.Entry(tour).Property(t=> t.Name).CurrentValue = "New tour name";
-        dbContext.Entry(trip).Property(t=> t.Location).CurrentValue = "New trip location";
-        dbContext.Entry(room).Property(t=> t.Name).CurrentValue = "New room name";
-    }
-    private static void AddEntities(TripDbContext dbContext, Tour tour, Trip trip, Room room)
-    {
-        dbContext.Tours.Add(tour); dbContext.Trips.Add(trip); dbContext.Rooms.Add(room);
-    }
-    private static void DeleteEntities(TripDbContext dbContext, Tour tour, Trip trip, Room room)
-    {
-        dbContext.Tours.Remove(tour); dbContext.Trips.Remove(trip); dbContext.Rooms.Remove(room);
-    }
+
+
     private static async Task<( TripDbContext, Tour, Trip, Room)> ArrangeScopedEntities(DbScope db, bool isAsync = false, bool setScope = true)
     {
         var dbContext = db.TripDb;
-        var (tour, trip, room)  = InitEntities();
+        var (tour, trip, room)  = InitTourEntities();
 
         //Act-1, add Tour, Trip, Room without GroupId;
-        AddEntities(dbContext, tour, trip, room);
+        AddTourEntities(dbContext, tour, trip, room);
         //Act-2, set group scope and save;
         if (setScope)
         {
@@ -97,7 +79,7 @@ public class GroupScopedTest(TestFactory app) : DbTestBase(app)
         //Act-3, set groupScopedId to groupId2, modify Tour, Trip, Room (scoped to groupId1), expect to throw
         var groupId2 = SetNewGroupScope(db);
         var initTourName = tour.Name; var initTripLocation = trip.Location; var initRoomName = room.Name;
-        ModifyEntities(dbContext, tour, trip, room);
+        ModifyTourEntities(dbContext, tour, trip, room);
 
         var ex = Assert.Throws<InvalidOperationException>( () =>
         {
@@ -122,7 +104,7 @@ public class GroupScopedTest(TestFactory app) : DbTestBase(app)
         var groupId2 = SetNewGroupScope(db);
         var initTourName = tour.Name; var initTripLocation = trip.Location; var initRoomName = room.Name;
 
-        ModifyEntities(dbContext, tour, trip, room);
+        ModifyTourEntities(dbContext, tour, trip, room);
         var ex =  await Assert.ThrowsAsync<InvalidOperationException>(async () =>
         {
             await dbContext.SaveChangesAsync();
@@ -145,7 +127,7 @@ public class GroupScopedTest(TestFactory app) : DbTestBase(app)
 
         //Act-3, set groupScopedId to groupId2, delete Tour, Trip, Room (scoped to groupId1), expect to throw
         var groupId2 = SetNewGroupScope(db);
-        DeleteEntities(dbContext, tour, trip, room);
+        DeleteTourEntities(dbContext, tour, trip, room);
 
         var ex =  Assert.Throws<InvalidOperationException>( () =>
         {
@@ -167,7 +149,7 @@ public class GroupScopedTest(TestFactory app) : DbTestBase(app)
 
         //Act-3, set groupScopedId to groupId2, delete Tour, Trip, Room (scoped to groupId1), expect to throw
         var groupId2 = SetNewGroupScope(db);
-        DeleteEntities(dbContext, tour, trip, room);
+        DeleteTourEntities(dbContext, tour, trip, room);
 
          var ex =  await Assert.ThrowsAsync<InvalidOperationException>(async () =>
         {
