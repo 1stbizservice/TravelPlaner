@@ -68,9 +68,7 @@ public class TripDbContext(DbContextOptions<TripDbContext> options, ICurrentUser
          modelBuilder.Entity<Room>()
                     .HasIndex(tr=> new {tr.GroupId, tr.Id}).IsUnique();
 
-         modelBuilder.Entity<MemberRoom>()
 
-                    .HasIndex(tr=> new {tr.GroupId,tr.RoomId, tr.GroupMemberId}).IsUnique()
 
                     ;
     }

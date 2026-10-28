@@ -19,12 +19,12 @@ public class TourTest(TestFactory app): DbTestBase(app)
     {
         await using var db = App.NewDbScope();
         //Arrange, Create 2 trips, each has 1 room, same group;
-        var groupId = GroupScopedTest.SetNewGroupScope(db);
+        var groupId = Guid.NewGuid();
         var user = await App.CreateUserAsync("user1@mail.com");
-        var group = new AppGroup() {Name = "Test group", OwnerId = user.Id};
+        var group = new AppGroup() {Id = groupId, Name = "Test group", OwnerId = user.Id};
         var owner = new AppGroupMember() {UserId = user.Id, Name = user.UserName?? "Group owner", GroupRole = Contracts.Group.AppMemberRole.PRIMARY};
         var participant = new AppGroupMember() { Name = user.UserName?? "Participant 1", GroupRole = Contracts.Group.AppMemberRole.PARTICIPANT};
-
+        db.AsMember(groupId, owner.Id);
 
         var (tour, tripA, roomA1) = InitTourEntities();
         var tripB = new Trip("Location trip 2", new DateOnly(), new DateOnly(), tour.Id);
@@ -35,6 +35,7 @@ public class TourTest(TestFactory app): DbTestBase(app)
         db.TripDb.Trips.AddRange(tripA, tripB);
         db.TripDb.Rooms.AddRange(roomA1, roomB1);
         await db.TripDb.SaveChangesAsync();
+        await db.GroupDb.SaveChangesAsync();
 
         //Act-1, Assign participant to room 1 trip A
         var rows = await  App.AssignMemberToRoomAsync(groupId, roomA1, participant.Id);
@@ -92,6 +93,9 @@ public class TourTest(TestFactory app): DbTestBase(app)
         roomMember.MoveTo(roomA2);
         await db.TripDb.SaveChangesAsync();
 
+        await using var checkDb = App.NewDbScope();
+        roomMember =  await checkDb.TripDb.MemberRooms.AsNoTracking().Where(m=> m.GroupMemberId == participant.Id).SingleAsync();
+        Assert.Equal(roomMember.RoomId, roomA2.Id);
 
 
 

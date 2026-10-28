@@ -21,7 +21,7 @@ public class MemberRoom : IGroupScopedEntity
 
     public Guid TripId {get; private set;}
 
-    public  Room Room { get; private set; }
+    public  Room Room { get; private set; }= null!;
 
     public void MoveTo(Room target)
     {
@@ -39,6 +39,5 @@ public class MemberRoomConfiguration : IEntityTypeConfiguration<MemberRoom>
         b.HasKey(x => new { x.GroupId, x.TripId, x.GroupMemberId });
         b.Property(x=>x.GroupId).ValueGeneratedNever();
 
-        b.HasIndex(x => new { x.TripId, x.GroupMemberId, x.GroupId });
     }
 }
