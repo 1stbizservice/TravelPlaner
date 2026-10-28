@@ -19,7 +19,7 @@ public class MemberRoomConfiguration : IEntityTypeConfiguration<MemberRoom>
     public void Configure(EntityTypeBuilder<MemberRoom> b)
     {
         b.ToTable("MemberRoom",TripModel.SCHEMA_NAME);
-        b.HasAlternateKey(x => new { x.GroupId,  x.GroupMemberId });
+        b.HasAlternateKey(x => new { x.GroupId,  x.GroupMemberId, x.RoomId });
         b.Property(x=>x.GroupId).ValueGeneratedNever();
 
         b.HasKey(x => new { x.RoomId, x.GroupMemberId });
