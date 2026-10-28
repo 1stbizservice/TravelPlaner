@@ -24,7 +24,10 @@ permissions:
 jobs:
   changes:
     runs-on: ubuntu-latest
-    permissions: { pull-requests: read }
+    permissions:
+      contents: read
+      pull-requests: read
+
     outputs:
       client: ${{ steps.f.outputs.client }}
     steps:
