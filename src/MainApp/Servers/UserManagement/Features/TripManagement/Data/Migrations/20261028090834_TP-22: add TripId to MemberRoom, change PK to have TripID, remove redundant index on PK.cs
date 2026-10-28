@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace UserManagement.Features.TripManagement.Data.Migrations
 {
     /// <inheritdoc />
-    public partial class ChangeFKofRoomMemberRoomaddkeyTripIdaddTripIdtoMemberRoom : Migration
+    public partial class TP22addTripIdtoMemberRoomchangePKtohaveTripIDremoveredundantindexonPK : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -22,7 +22,7 @@ namespace UserManagement.Features.TripManagement.Data.Migrations
                 table: "MemberRoom");
 
             migrationBuilder.DropUniqueConstraint(
-                name: "AK_MemberRoom_GroupId_GroupMemberId_RoomId",
+                name: "AK_MemberRoom_GroupId_GroupMemberId",
                 schema: "apptour",
                 table: "MemberRoom");
 
@@ -32,12 +32,12 @@ namespace UserManagement.Features.TripManagement.Data.Migrations
                 table: "MemberRoom");
 
             migrationBuilder.DropIndex(
-                name: "IX_MemberRoom_RoomId_GroupMemberId",
+                name: "IX_MemberRoom_GroupId_RoomId_GroupMemberId",
                 schema: "apptour",
                 table: "MemberRoom");
 
             migrationBuilder.DropIndex(
-                name: "IX_MemberRoom_TripId",
+                name: "IX_MemberRoom_RoomId_GroupMemberId",
                 schema: "apptour",
                 table: "MemberRoom");
 
@@ -69,12 +69,6 @@ namespace UserManagement.Features.TripManagement.Data.Migrations
                 schema: "apptour",
                 table: "MemberRoom",
                 columns: new[] { "GroupId", "RoomId", "TripId" });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_MemberRoom_TripId_GroupMemberId_GroupId",
-                schema: "apptour",
-                table: "MemberRoom",
-                columns: new[] { "TripId", "GroupMemberId", "GroupId" });
 
             migrationBuilder.AddForeignKey(
                 name: "FK_MemberRoom_Rooms_GroupId_RoomId_TripId",
@@ -125,11 +119,6 @@ namespace UserManagement.Features.TripManagement.Data.Migrations
                 schema: "apptour",
                 table: "MemberRoom");
 
-            migrationBuilder.DropIndex(
-                name: "IX_MemberRoom_TripId_GroupMemberId_GroupId",
-                schema: "apptour",
-                table: "MemberRoom");
-
             migrationBuilder.AlterColumn<Guid>(
                 name: "TripId",
                 schema: "apptour",
@@ -140,10 +129,10 @@ namespace UserManagement.Features.TripManagement.Data.Migrations
                 oldType: "uuid");
 
             migrationBuilder.AddUniqueConstraint(
-                name: "AK_MemberRoom_GroupId_GroupMemberId_RoomId",
+                name: "AK_MemberRoom_GroupId_GroupMemberId",
                 schema: "apptour",
                 table: "MemberRoom",
-                columns: new[] { "GroupId", "GroupMemberId", "RoomId" });
+                columns: new[] { "GroupId", "GroupMemberId" });
 
             migrationBuilder.AddPrimaryKey(
                 name: "PK_MemberRoom",
@@ -152,16 +141,17 @@ namespace UserManagement.Features.TripManagement.Data.Migrations
                 columns: new[] { "RoomId", "GroupMemberId" });
 
             migrationBuilder.CreateIndex(
+                name: "IX_MemberRoom_GroupId_RoomId_GroupMemberId",
+                schema: "apptour",
+                table: "MemberRoom",
+                columns: new[] { "GroupId", "RoomId", "GroupMemberId" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_MemberRoom_RoomId_GroupMemberId",
                 schema: "apptour",
                 table: "MemberRoom",
                 columns: new[] { "RoomId", "GroupMemberId" });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_MemberRoom_TripId",
-                schema: "apptour",
-                table: "MemberRoom",
-                column: "TripId");
 
             migrationBuilder.AddForeignKey(
                 name: "FK_MemberRoom_Rooms_GroupId_RoomId",

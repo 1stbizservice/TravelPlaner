@@ -12,8 +12,8 @@ using Tp.TripManagement.Data;
 namespace UserManagement.Features.TripManagement.Data.Migrations
 {
     [DbContext(typeof(TripDbContext))]
-    [Migration("20261028052234_Change FK of Room-MemberRoom: add key TripId, add TripId to MemberRoom")]
-    partial class ChangeFKofRoomMemberRoomaddkeyTripIdaddTripIdtoMemberRoom
+    [Migration("20261028090834_TP-22: add TripId to MemberRoom, change PK to have TripID, remove redundant index on PK")]
+    partial class TP22addTripIdtoMemberRoomchangePKtohaveTripIDremoveredundantindexonPK
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -42,12 +42,9 @@ namespace UserManagement.Features.TripManagement.Data.Migrations
 
                     b.HasKey("GroupId", "TripId", "GroupMemberId");
 
-                    b.HasIndex("GroupId", "RoomId", "GroupMemberId")
-                        .IsUnique();
+                    b.HasIndex("TripId");
 
                     b.HasIndex("GroupId", "RoomId", "TripId");
-
-                    b.HasIndex("TripId", "GroupMemberId", "GroupId");
 
                     b.ToTable("MemberRoom", "apptour");
                 });
