@@ -22,6 +22,22 @@ permissions:
   checks: write          # dorny/test-reporter publishes the test list as a check run
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions: { pull-requests: read }
+    outputs:
+      client: ${{ steps.f.outputs.client }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dorny/paths-filter@v3
+        id: f
+        with:
+          filters: |
+            client:
+              - 'src/MainApp/Clients/**'
+              - '.github/workflows/**'
+
+
   backend:
     name: Backend — build + test
     runs-on: ubuntu-latest
@@ -63,6 +79,8 @@ jobs:
           fail-on-empty: true
 
   frontend:
+    needs: changes
+    if: needs.changes.outputs.client == 'true' || github.event_name == 'push'
     name: Frontend — build + unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -88,10 +106,11 @@ jobs:
         run: npx ng test --watch=false
 
   e2e:
+    needs: [changes, backend, frontend]
+    if: needs.changes.outputs.client == 'true' || github.event_name == 'push'
     name: Playwright
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    needs: [ backend, frontend ]
     services:
       postgres:
         image: postgres:18
