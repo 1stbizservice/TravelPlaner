@@ -107,7 +107,7 @@ public static class EntitiesHelper
     }
 
     /// <summary>Puts a member into a room. Used by the TP-22 tests (one room per member per trip).</summary>
-    public static async Task AssignMemberToRoomAsync(this TestFactory app, Guid groupId, Guid roomId, Guid memberId)
+    public static async Task<int> AssignMemberToRoomAsync(this TestFactory app, Guid groupId, Guid roomId, Guid memberId)
     {
         // TODO(TP-47): apptour."MemberRoom" ("RoomId","GroupMemberId","GroupId") — plus "TripId" if TP-22 adds it.
         // Let a unique-violation bubble up: the TP-22 tests assert on it (PostgresException.SqlState == "23505").
@@ -116,7 +116,7 @@ public static class EntitiesHelper
             values (@RoomId, @GroupMemberId, @GroupId);
         """;
          using var conn = new NpgsqlConnection(app.ConnectionString);
-        var result = await conn.ExecuteAsync(sql, new
+        return await conn.ExecuteAsync(sql, new
         {
             GroupMemberId = memberId, GroupId = groupId, RoomId = roomId
         });
