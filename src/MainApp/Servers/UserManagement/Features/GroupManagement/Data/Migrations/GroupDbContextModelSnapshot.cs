@@ -72,7 +72,7 @@ namespace UserManagement.Features.GroupManagement.Data.Migrations
                     b.Property<int>("GroupRole")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
-                        .HasDefaultValue(1);
+                        .HasDefaultValue(0);
 
                     b.Property<string>("InvitedEmail")
                         .IsRequired()
