@@ -19,7 +19,21 @@ services:
       interval: 2s
       timeout: 3s
       retries: 5
-
+  e2e-db:
+    container_name: tp-e2e-db
+    image: postgres:18
+    profiles: [e2e]                 # plain `docker compose up` ignores it
+    ports: ["5436:5432"]
+    environment:
+      POSTGRES_USER: api
+      POSTGRES_PASSWORD: 33333333
+      POSTGRES_DB: travelplanertest
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U api -d travelplanertest" ]
+      interval: 1s
+      retries: 30
 
   api:
     container_name: tp-user
@@ -72,14 +86,7 @@ services:
     networks:
       [tpdevnet]
 
-  mail:
-    container_name: tp-mail
-    image: axllent/mailpit:edge
-    ports:
-      - "8025:8025"
-      - "1025:1025"
-    networks:
-      [tpdevnet]
+
 
 
 networks:

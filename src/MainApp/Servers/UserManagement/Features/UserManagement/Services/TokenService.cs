@@ -46,6 +46,7 @@ public class TokenCreationService(JwtTokenService jwtService): ITokenCreationSer
             DeviceId = deviceId,
             DeviceType = deviceType,
             IsPersistent = isPersistent,
+            User = user
         };
     }
 

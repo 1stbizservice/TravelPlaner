@@ -9,5 +9,6 @@ public interface ICurrentUser
     string? Email { get; }
     UserTier Tier {get;}
     bool IsAuthenticated { get; }
+    string? DeviceId {get;}
 }
 

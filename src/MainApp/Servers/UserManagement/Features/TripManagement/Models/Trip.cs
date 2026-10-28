@@ -4,13 +4,13 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Tp.Contracts.Group;
 using Tp.GroupManagement.Entity;
 namespace Tp.TripManagement.Models;
-public class Trip : IAuditable, IGroupScopedEntity
+public class Trip(string location, DateOnly dateFrom, DateOnly dateTo, Guid tourId) : IAuditable, IGroupScopedEntity
 {
     public Guid Id { get; private set; } = Guid.CreateVersion7();
-    public Guid TourId { get; private set; }
-    public string Location { get; private set; } = null!;
-    public DateOnly DateFrom { get; private set; }
-    public DateOnly DateTo { get; private set; }
+    public Guid TourId { get; private set; } = tourId;
+    public string Location { get; private set; } = location;
+    public DateOnly DateFrom { get; private set; } = dateFrom;
+    public DateOnly DateTo { get; private set; } = dateTo;
 
     public Tour Tour { get; private set; } = null!;
 

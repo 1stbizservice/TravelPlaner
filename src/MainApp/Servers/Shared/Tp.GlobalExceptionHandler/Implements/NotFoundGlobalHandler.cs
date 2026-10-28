@@ -10,7 +10,7 @@ public sealed class NotFoundGlobalExceptionHandler(ILogger<NotFoundGlobalExcepti
 
     protected override ErrorCodeStatus GetErrorCodeStatus()
     {
-        return new ErrorCodeStatus("NotFound", 403);
+        return new ErrorCodeStatus("NotFound", 404);
     }
 
     protected override IEnumerable<AppError> GetAppErrors(NotFoundException exception)

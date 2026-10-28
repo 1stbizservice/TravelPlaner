@@ -1,5 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Policy;
 using Microsoft.EntityFrameworkCore;
@@ -14,10 +16,12 @@ public class ActiveUserHandler(UserDbContext dbContext) : StrictUserHandler
 {
     protected override async Task<bool> ValidateUser(string email, string deviceId)
     {
-        Console.WriteLine($"test {email} - {deviceId}");
-        return await dbContext.RefreshTokens.AnyAsync(x=> x.User.Email == email && x.DeviceId == deviceId
-                                                && x.User.Status ==  AppUserStatus.ACTIVE
-                                                && x.RevokedAt == null);
+        var existing = await dbContext.RefreshTokens
+            .Select(x=> new {UserStatus = x.User.Status, UserEmail = x.User.Email, DeviceId = x.DeviceId, RevokedAt = x.RevokedAt, ExpiresAt = x.ExpiresAt})
+             .FirstOrDefaultAsync(x => x.UserEmail == email && x.DeviceId == deviceId && x.RevokedAt == null &&  x.ExpiresAt > DateTime.UtcNow)
+             ?? throw new UnauthorizedAccessException();
+        return existing.UserStatus == AppUserStatus.ACTIVE;
+
     }
 };
 

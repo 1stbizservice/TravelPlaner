@@ -17,7 +17,7 @@ public sealed class IdentityGlobalExceptionHandler(ILogger<IdentityGlobalExcepti
     }
     protected override ErrorCodeStatus GetErrorCodeStatus()
     {
-        return new ErrorCodeStatus("InvalidUser", 401);
+        return new ErrorCodeStatus("InvalidUser", 400);
     }
 }
 sealed class SafeCodes
