@@ -7,6 +7,6 @@ namespace Tp.Contracts.Group;
 [JsonConverter(typeof(JsonStringEnumConverter<AppMemberRole>))]
 public enum AppMemberRole
 {
-    PRIMARY=0, PARTICIPANT=1
+    PRIMARY=1, PARTICIPANT=0
 }
 
