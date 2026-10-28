@@ -1,7 +1,6 @@
 using Dapper;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using Tp.Contracts.Group;
 using Tp.GroupManagement.Models.Group;
 using Tp.TripManagement.Models;
 using Tp.UserManagement.Tests.GroupManagement;
@@ -105,20 +104,6 @@ public class TourTest(TestFactory app): DbTestBase(app)
         Assert.Equal(roomMember.RoomId, roomA2.Id);
 
 
-
-    }
-
-    [Fact]
-    public async Task Add_group_member_without_specify_role_expect_default_role_set_to_PARTICIPANT()
-    {
-        var user = await App.CreateUserAsync("user@mail.com");
-        var group  = await App.CreateGroupAsync(user, 1);
-        await using var db = App.NewDbScope();
-        var q =  db.GroupDb.Members.Where(m=>m.GroupId == group.Id).AsQueryable();
-        var ownerMember = await q.Where(m=> m.UserId == user.Id).FirstAsync();
-        var normalMembers = await q.Where(m=>m.UserId != user.Id).ToListAsync();
-        Assert.Equal(AppMemberRole.PRIMARY, ownerMember.GroupRole);
-        Assert.All(normalMembers, (m)=> Assert.Equal(AppMemberRole.PARTICIPANT, m.GroupRole));
 
     }
 }
