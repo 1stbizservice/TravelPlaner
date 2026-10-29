@@ -12,7 +12,7 @@ public class ExampleDbContextTests(TestFactory app) : DbTestBase(app)
     [Fact]
     public async Task Create_new_group_without_error()
     {
-        var result = await App.CreateGroupAsync(new AppUser() {Id = 1}, 2);
+        var result = await App.CreateAndInsertGroupAsync(new AppUser() {Id = 1}, 2);
         var ownerIsPrimary = result.Members.Any(m=> m.GroupRole == Contracts.Group.AppMemberRole.PRIMARY && m.UserId == 1);
         var notOwnerIsParticipant =  result.Members.Any(m=> m.GroupRole == Contracts.Group.AppMemberRole.PARTICIPANT && m.UserId != 1);
         Assert.True(ownerIsPrimary);

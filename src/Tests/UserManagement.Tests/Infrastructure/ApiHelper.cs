@@ -17,7 +17,7 @@ public static class ApiHelper
     public const string DefaultPassword = "Test@12345678";
 
     /// <summary>Creates an ACTIVE, email-confirmed user straight through UserManager (no HTTP, no email flow).</summary>
-    public static async Task<AppUser> CreateUserAsync(this TestFactory app, string email, string password = DefaultPassword, bool active = true, AppMemberRole role = AppMemberRole.PARTICIPANT)
+    public static async Task<AppUser> CreateUserAsync(this TestFactory app, string email = "user@mail.com", string password = DefaultPassword, bool active = true, AppMemberRole role = AppMemberRole.PARTICIPANT)
     {
         // TODO(TP-47):
         // 1. await using var db = app.NewDbScope();

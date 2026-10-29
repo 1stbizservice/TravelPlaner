@@ -17,7 +17,7 @@ namespace Tp.UserManagement.Tests.Infrastructure;
 public static class EntitiesHelper
 {
     /// <summary>A group owned by <paramref name="owner"/> (as PRIMARY member) with the given PARTICIPANT members.</summary>
-    public static async Task<AppGroup> CreateGroupAsync(this TestFactory app, AppUser owner, int memebersLength, params AppUser[] participants)
+    public static async Task<AppGroup> CreateAndInsertGroupAsync(this TestFactory app, AppUser owner, int memebersLength, params AppUser[] participants)
     {
        var group = new AppGroup()
        {
