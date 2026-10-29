@@ -10,7 +10,7 @@ public static class BehaviorsRegister
 {
         public static IServiceCollection AddCqrsCommonBehaviors(this IServiceCollection services, params Assembly[] handlerAssemblies)
         {
-            Console.WriteLine("registering cqrs");
+
             services.AddMediatR(cfg =>
             {
                 cfg.RegisterServicesFromAssemblies(handlerAssemblies);

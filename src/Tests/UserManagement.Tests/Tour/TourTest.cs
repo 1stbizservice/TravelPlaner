@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using Dapper;
 using Microsoft.EntityFrameworkCore;
@@ -157,6 +158,32 @@ public class TourTest(TestFactory app): DbTestBase(app)
 
         });
 
+
+    }
+    [Fact]
+    public async Task Unauthorized_user_throw_before_payload_check()
+    {
+        await using var db = App.NewDbScope();
+
+        var user = await App.CreateUserAsync();
+
+        var owner = await App.CreateUserAsync("group.owner@mail.com");
+        var group = await App.CreateAndInsertGroupAsync(owner, 0);
+        var (tour, trip, room) = TourHelper.InitTourEntities();
+        db.TripDb.Tours.Add(tour);
+        db.TripDb.Trips.Add(trip);
+        db.TripDb.Rooms.Add(room);
+        db.AsMember(group.Id, group.Members[0].Id);
+        await db.TripDb.SaveChangesAsync();
+
+        var (client, _) = await App.AuthenticatedClientAsync(user);
+        var uri = $"/api/Tour/{group.Id}/Trip/{trip.Id}?pageSize=9999&pageNumber=1";
+        var req = new HttpRequestMessage(HttpMethod.Get, uri);
+        var res = await client.SendAsync(req);
+
+        var msg = await res.Content.ReadAsStringAsync();
+        Console.WriteLine($"Bug: {msg}");
+        Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
 
     }
 }
