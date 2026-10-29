@@ -42,7 +42,7 @@ public sealed class GetRoomQueryHandler(TripDbContext dbContext) : IRequestHandl
         var query = dbContext.Rooms.AsQueryable();
         var filterRoomId = request.Filter.RoomId;
         var filterRoomName = request.Filter.RoomName;
-
+        var tripId = request.TripId;
         if (filterRoomId is not null) query = query.Where(r=>r.Id == filterRoomId);
         if (filterRoomName is not null) query = query.Where(r=>r.Name.Contains(filterRoomName));
 
