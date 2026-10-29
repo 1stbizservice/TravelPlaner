@@ -137,7 +137,6 @@ public class TourTest(TestFactory app): DbTestBase(app)
         var roomB1 = new Room("Room 1 of trip B", tripB.Id);
         var group = await App.CreateAndInsertGroupAsync(user, 0);
         db.AsMember(group.Id, group.Members[0].Id);
-        await db.GroupDb.SaveChangesAsync();
 
         db.TripDb.Tours.Add(tour);
         db.TripDb.Trips.AddRange(tripA, tripB);
@@ -150,11 +149,14 @@ public class TourTest(TestFactory app): DbTestBase(app)
         var page = await res.Content.ReadFromJsonAsync<PageResultDto<RoomDto>>();
         Assert.NotNull(page);
 
+        Assert.NotEqual(0, page.Total);
         Assert.All(page.Payload, (room)=>
         {
             var hasThisRoom =tripA.Rooms.Any(r => r.Id == room.Id);
             Assert.True(hasThisRoom, $"Room: {room.Name} not in tripA");
 
         });
+
+
     }
 }
