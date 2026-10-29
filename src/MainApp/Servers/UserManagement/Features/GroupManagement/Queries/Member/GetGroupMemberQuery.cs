@@ -8,14 +8,13 @@ using Tp.EF.OrderExtension;
 using Tp.EF.OrderExtension.Types;
 using Tp.GroupManagement.Dto;
 using Tp.GroupManagement.Models.Group;
-using Tp.GroupManagement.Request;
-using Tp.GroupManagement.Service;
+using Tp.GroupManagement.GroupScoped;
 using TP.EF.OrderExtension.Types;
 
 namespace Tp.GroupManagement.Cqrs.Queries;
 
 public record GetGroupMemberQueryFilter(string? Name, AppMemberRole? Role);
-public record GetGroupMemberQuery( int PageNumber, int PageSize, IReadOnlyList<SortTerm> Sorts, GetGroupMemberQueryFilter Filter) : IGroupScopeRequest, IQueryPage, IQuerySort<AppGroupMember>, IRequest<PageResultDto<GroupMemberDto>>
+public record GetGroupMemberQuery( int PageNumber, int PageSize, IReadOnlyList<SortTerm> Sorts, GetGroupMemberQueryFilter Filter) : IQueryPage, IQuerySort<AppGroupMember>, IRequest<PageResultDto<GroupMemberDto>>
 {
     private readonly static IReadOnlyDictionary<string, ISortSpec<AppGroupMember>> Maps = new Dictionary<string,  ISortSpec<AppGroupMember>>
     {
@@ -33,7 +32,7 @@ public class GetGroupMemberQueryValidator : AbstractValidator<GetGroupMemberQuer
         Include(new QuerySortValidator<AppGroupMember>());
     }
 }
-public class GetGroupMemberQueryHandler(GroupDbContext dbContext, IGroupScopeContext groupScope) : IRequestHandler<GetGroupMemberQuery, PageResultDto<GroupMemberDto>>
+public class GetGroupMemberQueryHandler(GroupDbContext dbContext, IGSContext groupScope) : IRequestHandler<GetGroupMemberQuery, PageResultDto<GroupMemberDto>>
 {
     public async Task<PageResultDto<GroupMemberDto>> Handle(GetGroupMemberQuery request, CancellationToken cancellationToken)
     {

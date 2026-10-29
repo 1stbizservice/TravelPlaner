@@ -1,10 +1,8 @@
 using Microsoft.EntityFrameworkCore.Diagnostics;
-using Tp.GroupManagement.Entity;
-using Tp.GroupManagement.Service;
 
-namespace Tp.GroupManagement.Interceptors;
+namespace Tp.GroupManagement.GroupScoped;
 
-public class GroupScopeInterceptor(IGroupScopeContext groupScopeContext) : SaveChangesInterceptor
+public class GSSaveChangesInterceptor(IGSContext groupScopeContext) : SaveChangesInterceptor
 {
     public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
     {

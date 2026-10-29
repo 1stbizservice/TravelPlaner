@@ -182,7 +182,7 @@ public class TourTest(TestFactory app): DbTestBase(app)
         var res = await client.SendAsync(req);
 
         var msg = await res.Content.ReadAsStringAsync();
-        Console.WriteLine($"Bug: {msg}");
+
         Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
 
     }

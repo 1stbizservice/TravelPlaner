@@ -2,7 +2,7 @@
 using GroupManagement.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
-using Tp.GroupManagement.Service;
+using Tp.GroupManagement.GroupScoped;
 using Tp.TripManagement.Data;
 using Tp.UserManagement.Data;
 using Tp.UserManagement.Models.App;
@@ -35,7 +35,7 @@ public sealed class DbScope(IServiceProvider root) : IAsyncDisposable
     /// </summary>
     public DbScope AsMember(Guid groupId, Guid memberId)
     {
-        Services.GetRequiredService<IGroupScopeContext>().Set(groupId, memberId);
+        Services.GetRequiredService<IGSContext>().Set(groupId, memberId);
         return this;
     }
 

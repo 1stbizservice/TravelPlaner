@@ -6,12 +6,12 @@ using Microsoft.EntityFrameworkCore.Diagnostics.Internal;
 using Tp.Contracts;
 using Tp.EF.AuditingConfig;
 using Tp.EF.DatetimeConfig;
-using Tp.GroupManagement.Interceptors;
-using Tp.GroupManagement.Service;
+using Tp.GroupManagement.GroupScoped;
+using Tp.GroupManagement.GroupScoped;
 using Tp.TripManagement.Models;
 
 namespace Tp.TripManagement.Data;
-public class TripDbContext(DbContextOptions<TripDbContext> options, ICurrentUser currentUser, IGroupScopeContext groupScopeContext) : IGroupDbContext(groupScopeContext, options)
+public class TripDbContext(DbContextOptions<TripDbContext> options, ICurrentUser currentUser, IGSContext groupScopeContext) : IGSDbContext(groupScopeContext, options)
 {
     public DbSet<Trip> Trips => Set<Trip>();
     public DbSet<Tour> Tours => Set<Tour>();
@@ -29,7 +29,7 @@ public class TripDbContext(DbContextOptions<TripDbContext> options, ICurrentUser
         optionsBuilder.AddInterceptors([
             new DateTimeInterceptor(),
             new AuditingInterceptor(currentUser),
-            new GroupScopeInterceptor(groupScopeContext)
+            new GSSaveChangesInterceptor(groupScopeContext)
         ]);
         optionsBuilder.EnableSensitiveDataLogging();
 

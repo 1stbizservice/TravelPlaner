@@ -4,14 +4,13 @@ using Microsoft.EntityFrameworkCore;
 using Tp.Contracts;
 using Tp.GlobalExceptionHandler;
 using Tp.GroupManagement.Dto;
-using Tp.GroupManagement.Request;
-using Tp.GroupManagement.Service;
+using Tp.GroupManagement.GroupScoped;
 
 namespace Tp.GroupManagement.Cqrs.Queries;
 
-public record GetUserGroupMemberQuery() : IRequest<UserGroupMemberDto>, IGroupScopeRequest;
+public record GetUserGroupMemberQuery() : IRequest<UserGroupMemberDto>;
 
-public class GetUserGroupMemberQueryHandler(GroupDbContext dbContext, ICurrentUser currentUser, IGroupScopeContext groupScope) : IRequestHandler<GetUserGroupMemberQuery, UserGroupMemberDto>
+public class GetUserGroupMemberQueryHandler(GroupDbContext dbContext, ICurrentUser currentUser, IGSContext groupScope) : IRequestHandler<GetUserGroupMemberQuery, UserGroupMemberDto>
 {
     public async Task<UserGroupMemberDto> Handle(GetUserGroupMemberQuery request, CancellationToken cancellationToken)
     {

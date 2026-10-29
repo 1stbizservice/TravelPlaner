@@ -7,7 +7,7 @@ using Tp.Cqrs.Common.Queries;
 using Tp.GlobalExceptionHandler;
 using Tp.GroupManagement.Cqrs.Queries;
 using Tp.GroupManagement.Dto;
-using Tp.GroupManagement.Service;
+using Tp.GroupManagement.GroupScoped;
 using TP.EF.OrderExtension.Types;
 
 namespace Tp.GroupManagement.Controllers;

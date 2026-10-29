@@ -11,10 +11,6 @@ public static class BehaviorsRegister
         public static IServiceCollection AddCqrsCommonBehaviors(this IServiceCollection services, params Assembly[] handlerAssemblies)
         {
 
-            services.AddMediatR(cfg =>
-            {
-                cfg.RegisterServicesFromAssemblies(handlerAssemblies);
-            });
             services.AddTransient(typeof(IPipelineBehavior<,>), typeof(FluentValidateRequestBehavior<,>));
             services.AddTransient(typeof(IPipelineBehavior<,>), typeof(LogRequestBehavior<,>));
             services.AddValidatorsFromAssemblies(handlerAssemblies);

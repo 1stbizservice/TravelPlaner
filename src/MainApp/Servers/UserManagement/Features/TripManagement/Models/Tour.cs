@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Tp.Contracts.Group;
 using Tp.EF.AuditingConfig;
-using Tp.GroupManagement.Entity;
+using Tp.GroupManagement.GroupScoped;
 
 namespace Tp.TripManagement.Models;
 public enum TourStatus

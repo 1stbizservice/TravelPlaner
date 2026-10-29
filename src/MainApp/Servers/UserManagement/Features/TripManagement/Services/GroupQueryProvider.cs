@@ -1,10 +1,10 @@
 using Dapper;
 using Npgsql;
-using Tp.GroupManagement.Service;
+using Tp.GroupManagement.GroupScoped;
 
 namespace Tp.TripManagement.Services;
 
-public class SqlViewGroupQueryProvider(string connectionString, string schema, string viewName) : IGroupQueryProvider
+public class SqlViewGroupQueryProvider(string connectionString, string schema, string viewName) : IGSQueryProvider
 {
     public async Task<IEnumerable<AppGroupMemberDto>> GetGroupMembers(Guid GroupId, int UserId, CancellationToken ct)
     {

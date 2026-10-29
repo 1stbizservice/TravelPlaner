@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Tp.GroupManagement.Service;
+using Tp.GroupManagement.GroupScoped;
 using Tp.TripManagement.Data;
 using Tp.TripManagement.Models;
 using Tp.TripManagement.Services;

@@ -5,8 +5,7 @@ using Tp.Contracts;
 using Tp.Cqrs.Common.Queries;
 using Tp.EF.OrderExtension;
 using Tp.EF.OrderExtension.Types;
-using Tp.GroupManagement.Request;
-using Tp.GroupManagement.Service;
+using Tp.GroupManagement.GroupScoped;
 using Tp.TripManagement.Cqrs.Dtos;
 using Tp.TripManagement.Data;
 using Tp.TripManagement.Models;
@@ -15,7 +14,7 @@ using TP.EF.OrderExtension.Types;
 namespace Tp.TripManagement.Cqrs.Queries;
 
 public record GetRoomQuery(Guid TripId, int PageNumber, int PageSize, IReadOnlyList<SortTerm> SortTerms, GetRoomFilter Filter)
-    : IGroupScopeRequest, IQueryPage, IQuerySort<Room>, IRequest<PageResultDto<RoomDto>>
+    :  IQueryPage, IQuerySort<Room>, IRequest<PageResultDto<RoomDto>>
 {
     private static readonly IReadOnlyDictionary<string, ISortSpec<Room>> Maps = new Dictionary<string, ISortSpec<Room>>
     {
