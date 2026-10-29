@@ -1,8 +1,11 @@
+using System.Net.Http.Json;
 using Dapper;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Tp.Contracts.Group;
+using Tp.Cqrs.Common.Queries;
 using Tp.GroupManagement.Models.Group;
+using Tp.TripManagement.Cqrs.Dtos;
 using Tp.TripManagement.Models;
 using Tp.UserManagement.Tests.GroupManagement;
 using Tp.UserManagement.Tests.Infrastructure;
@@ -112,13 +115,48 @@ public class TourTest(TestFactory app): DbTestBase(app)
     public async Task Add_group_member_without_specify_role_expect_default_role_set_to_PARTICIPANT()
     {
         var user = await App.CreateUserAsync("user@mail.com");
-        var group  = await App.CreateGroupAsync(user, 1);
+        var group  = await App.CreateAndInsertGroupAsync(user, 1);
         await using var db = App.NewDbScope();
         var q =  db.GroupDb.Members.Where(m=>m.GroupId == group.Id).AsQueryable();
         var ownerMember = await q.Where(m=> m.UserId == user.Id).FirstAsync();
         var normalMembers = await q.Where(m=>m.UserId != user.Id).ToListAsync();
         Assert.Equal(AppMemberRole.PRIMARY, ownerMember.GroupRole);
         Assert.All(normalMembers, (m)=> Assert.Equal(AppMemberRole.PARTICIPANT, m.GroupRole));
+
+    }
+
+    [Fact]
+    public async Task Get_rooms_of_trip_not_return_rooms_from_other_trips()
+    {
+        await using var db = App.NewDbScope();
+        var user = await App.CreateUserAsync();
+        var (client, _) = await App.AuthenticatedClientAsync(user);
+        var (tour, tripA, roomA1) = TourHelper.InitTourEntities();
+        var roomA2 = new Room("Room 2 of trip A", tripA.Id);
+        var tripB = new Trip("Location trip 2", new DateOnly(), new DateOnly(), tour.Id);
+        var roomB1 = new Room("Room 1 of trip B", tripB.Id);
+        var group = await App.CreateAndInsertGroupAsync(user, 0);
+        db.AsMember(group.Id, group.Members[0].Id);
+
+        db.TripDb.Tours.Add(tour);
+        db.TripDb.Trips.AddRange(tripA, tripB);
+        db.TripDb.Rooms.AddRange(roomA1, roomA2, roomB1);
+        await db.TripDb.SaveChangesAsync();
+
+        var uri =  $"/api/Tour/{group.Id}/Trip/{tripA.Id}?PageNumber=1&PageSize=10";
+        var req = new HttpRequestMessage(HttpMethod.Get, uri);
+        var res = await client.SendAsync(req);
+        var page = await res.Content.ReadFromJsonAsync<PageResultDto<RoomDto>>();
+        Assert.NotNull(page);
+
+        Assert.NotEqual(0, page.Total);
+        Assert.All(page.Payload, (room)=>
+        {
+            var hasThisRoom =tripA.Rooms.Any(r => r.Id == room.Id);
+            Assert.True(hasThisRoom, $"Room: {room.Name} not in tripA");
+
+        });
+
 
     }
 }

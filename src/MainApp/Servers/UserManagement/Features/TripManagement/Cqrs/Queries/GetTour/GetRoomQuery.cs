@@ -39,10 +39,10 @@ public sealed class GetRoomQueryHandler(TripDbContext dbContext) : IRequestHandl
 {
     public async Task<PageResultDto<RoomDto>> Handle(GetRoomQuery request, CancellationToken cancellationToken)
     {
-        var query = dbContext.Rooms.AsQueryable();
+        var tripId = request.TripId;
+        var query = dbContext.Rooms.Where(r=> r.TripId ==tripId);
         var filterRoomId = request.Filter.RoomId;
         var filterRoomName = request.Filter.RoomName;
-
         if (filterRoomId is not null) query = query.Where(r=>r.Id == filterRoomId);
         if (filterRoomName is not null) query = query.Where(r=>r.Name.Contains(filterRoomName));
 

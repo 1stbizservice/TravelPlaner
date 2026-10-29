@@ -12,7 +12,7 @@ public class ExampleApiTests(TestFactory app) : DbTestBase(app)
     {
         // Arrange — only the data this test is about
         var alice = await App.CreateUserAsync("alice@test.local");
-        var group = await App.CreateGroupAsync(owner: alice, 1);
+        var group = await App.CreateAndInsertGroupAsync(owner: alice, 1);
         var (client, _)= await App.AuthenticatedClientAsync(alice);
 
         Assert.Equal(group.OwnerId, alice.Id);
