@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Tp.GroupManagement.Service;
+using Tp.GroupManagement.GroupScoped;
+using Tp.Contracts;
 using Tp.TripManagement.Data;
 using Tp.TripManagement.Models;
 using Tp.TripManagement.Services;
@@ -203,7 +204,7 @@ public class GroupScopedTest(TestFactory app) : DbTestBase(app)
         var groupId = SetNewGroupScope(db);
         var group1 = new AppGroup() {Id = groupId, Name = "Group 1 of UserA"};
         var member1 = new AppGroupMember() {Id= Guid.NewGuid(),
-         GroupId = groupId, GroupRole = Contracts.Group.AppMemberRole.PRIMARY,
+         GroupId = groupId, GroupRole = AppMemberRole.PRIMARY,
          UserId = userA.Id};
 
         db.GroupDb.Groups.Add(group1);

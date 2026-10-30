@@ -5,11 +5,9 @@ using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Internal;
-using Tp.Contracts.Group;
 using Tp.Cqrs.Common.Queries;
 using Tp.EF.OrderExtension;
 using Tp.EF.OrderExtension.Types;
-using Tp.GroupManagement.Request;
 using Tp.TripManagement.Cqrs.Dtos;
 using Tp.TripManagement.Data;
 using Tp.TripManagement.Models;
@@ -19,7 +17,7 @@ namespace Tp.TripManagement.Cqrs.Queries;
 
 public record GetTripsFilter(Guid? TripId, string? Location, DateOnly? DateFrom, DateOnly? DateTo);
 public record GetTripQuery( Guid TourId, GetTripsFilter? Filter, int PageNumber, int PageSize, IReadOnlyList<SortTerm> SortTerms)
-    :  IGroupScopeRequest, IQueryPage, IQuerySort<Trip>, IRequest<PageResultDto<TripDto>>
+    :   IQueryPage, IQuerySort<Trip>, IRequest<PageResultDto<TripDto>>
 {
     private readonly IReadOnlyDictionary<string, ISortSpec<Trip>> Maps = new Dictionary<string, ISortSpec<Trip>>
     {

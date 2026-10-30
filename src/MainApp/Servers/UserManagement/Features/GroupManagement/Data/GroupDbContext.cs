@@ -4,15 +4,14 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Diagnostics.Internal;
 using Tp.Contracts;
-using Tp.Contracts.Group;
 using Tp.EF.AuditingConfig;
 using Tp.EF.DatetimeConfig;
 using Tp.GroupManagement.Models.Group;
-using Tp.GroupManagement.Service;
+using Tp.GroupManagement.GroupScoped;
 using Tp.UserManagement.Models.App;
 
 namespace GroupManagement.Data;
-public class GroupDbContext(DbContextOptions<GroupDbContext> options, ICurrentUser currentUser, IGroupScopeContext groupScopeContext) : IGroupDbContext(groupScopeContext, options)
+public class GroupDbContext(DbContextOptions<GroupDbContext> options, ICurrentUser currentUser, IGSContext groupScopeContext) : IGSDbContext(groupScopeContext, options)
 {
     private readonly ICurrentUser _currentUser = currentUser;
     public DbSet<AppGroup> Groups => Set<AppGroup>();

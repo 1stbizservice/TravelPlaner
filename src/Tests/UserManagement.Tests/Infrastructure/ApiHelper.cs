@@ -4,7 +4,7 @@ using System.Net.Http.Json;
 using Docker.DotNet.Handler.Abstractions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Mvc.Testing.Handlers;
-using Tp.Contracts.Group;
+using Tp.Contracts;
 using Tp.UserManagement.Models.App;
 using Tp.UserManagement.Services;
 

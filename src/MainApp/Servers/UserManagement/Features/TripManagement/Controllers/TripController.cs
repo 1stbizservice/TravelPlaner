@@ -10,9 +10,8 @@ using Tp.Cqrs.Common.Queries;
 using Tp.GlobalExceptionHandler;
 using Tp.TripManagement.Cqrs.Dtos;
 using Tp.TripManagement.Cqrs.Queries;
-using Tp.TripManagement.Middlewares;
 using TP.EF.OrderExtension.Types;
-using Tp.GroupManagement.Service;
+using Tp.GroupManagement.GroupScoped;
 
 namespace Tp.TripManagement.Controllers;
 
@@ -31,7 +30,6 @@ public class TourController(ICurrentUser currentUser, ISender sender) : Controll
     }
     [HttpGet("Stat", Name = "TourStat")]
     [Authorize(Policy = Policies.SOFT)]
-    [GroupScoped]
     public async Task<ActionResult<TourStatDto>> GetTourStat(CancellationToken ct)
     {
         return await sender.Send(new GetTourStatQuery(), ct);
@@ -40,7 +38,6 @@ public class TourController(ICurrentUser currentUser, ISender sender) : Controll
     //api/Tour/{GroupId}/{TourId}/
     [HttpGet("{TourId:guid}", Name = "Trips")]
     [Authorize(Policy = Policies.SOFT)]
-    [GroupScoped]
     public async Task<ActionResult<PageResultDto<TripDto>>> BrowseTrip(Guid TourId, [FromQuery] int pageSize,[FromQuery]  int pageNumber, [FromQuery] List<SortTerm>?  sort, [FromQuery] GetTripsFilter filter, CancellationToken ct)
     {
         return await sender.Send(new GetTripQuery( TourId, filter, pageNumber, pageSize, sort ?? [] ), ct);
@@ -70,10 +67,6 @@ public class TourController(ICurrentUser currentUser, ISender sender) : Controll
 
     // [HttpPost("/Trip")]
     // [Authorize(Policy = Policies.STRICT)]
-
-
-
-
 
 
     [HttpPost("AddNewGroup")]

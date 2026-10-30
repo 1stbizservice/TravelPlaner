@@ -1,13 +1,12 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Tp.GroupManagement.Request;
 using Tp.TripManagement.Cqrs.Dtos;
 using Tp.TripManagement.Data;
 using Tp.TripManagement.Models;
 
 namespace Tp.TripManagement.Cqrs.Queries;
 
-public record GetTourStatQuery() : IGroupScopeRequest, IRequest<TourStatDto>;
+public record GetTourStatQuery() :  IRequest<TourStatDto>;
 
 public class GetTourStatQueryHandler(TripDbContext dbContext) : IRequestHandler<GetTourStatQuery, TourStatDto>
 {

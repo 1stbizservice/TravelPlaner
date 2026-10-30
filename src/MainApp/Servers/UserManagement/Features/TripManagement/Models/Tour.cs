@@ -1,8 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Tp.Contracts.Group;
 using Tp.EF.AuditingConfig;
-using Tp.GroupManagement.Entity;
+using Tp.GroupManagement.GroupScoped;
 
 namespace Tp.TripManagement.Models;
 public enum TourStatus
@@ -12,7 +11,7 @@ public enum TourStatus
     Archived = 3
 }
 
-public class Tour(string name) : IAuditable, IGroupScopedEntity
+public class Tour(string name) : IAuditable, IGSEntity
 {
     public Guid Id { get; private set; } = Guid.CreateVersion7();
     public Guid GroupId {get;private set;}

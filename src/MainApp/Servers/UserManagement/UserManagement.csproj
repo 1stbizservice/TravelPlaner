@@ -27,12 +27,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../Shared/Tp.GroupScoped/Tp.GroupScoped.csproj" />
     <ProjectReference Include="..\Shared\Tp.GlobalExceptionHandler\Tp.GlobalExceptionHandler.csproj" />
     <ProjectReference Include="..\Shared\Tp.AuthenScheme\Tp.AuthenScheme.csproj" />
     <ProjectReference Include="..\Shared\Tp.EF.AuditingConfig\Tp.EF.AuditingConfig.csproj" />
     <ProjectReference Include="..\Shared\Tp.EF.DatetimeConfig\Tp.EF.DatetimeConfig.csproj" />
     <ProjectReference Include="..\Shared\Tp.EF.OrderExtension\Tp.EF.OrderExtension.csproj" />
     <ProjectReference Include="..\Shared\Tp.Cqrs.Common\Tp.Cqrs.Common.csproj" />
+
 
 
   </ItemGroup>

@@ -1,16 +1,18 @@
 using Microsoft.AspNetCore.Http;
 using Tp.Contracts;
-using Tp.GroupManagement.Service;
+using Tp.GlobalExceptionHandler;
+using Tp.GroupManagement.GroupScoped;
 
-namespace Tp.GroupManagement.Service;
+namespace Tp.GroupManagement.GroupScoped;
 
 
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, Inherited = true)]
 public class GroupScopedAttribute : Attribute;
-public sealed class GroupScopedMiddleware(RequestDelegate next)
+public sealed class GSMiddleware(RequestDelegate next)
 {
-    public async Task InvokeAsync(HttpContext context, IRequestGroupContext groupScope)
+    public async Task InvokeAsync(HttpContext context, IGSContext groupScope, ICurrentUser currentUser, IGSQueryProvider groupProvider)
     {
+        var cancellationToken = context.RequestAborted;
         var endpoint = context.GetEndpoint();
         if (endpoint?.Metadata.GetMetadata<GroupScopedAttribute>() is not null )
         {
@@ -23,7 +25,10 @@ public sealed class GroupScopedMiddleware(RequestDelegate next)
 
                 throw new ForbiddenException();
             }
-            groupScope.Set(groupId);
+            var currentGroup = (await groupProvider.GetGroupMembers(groupId, currentUser.Id, cancellationToken)).FirstOrDefault()
+                ?? throw new NotFoundException("groupId is invalid");
+
+            groupScope.Set(groupId, currentGroup.MemberId);
 
 
         }

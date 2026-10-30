@@ -1,8 +1,8 @@
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Tp.Contracts.Group;
-using Tp.GroupManagement.Entity;
+using Tp.Contracts;
+using Tp.GroupManagement.GroupScoped;
 using Tp.UserManagement.Models.App;
 
 

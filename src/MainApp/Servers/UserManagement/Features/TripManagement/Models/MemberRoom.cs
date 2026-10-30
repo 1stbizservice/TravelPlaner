@@ -1,9 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Tp.Contracts.Group;
-using Tp.GroupManagement.Entity;
+using Tp.GroupManagement.GroupScoped;
 namespace Tp.TripManagement.Models;
-public class MemberRoom : IGroupScopedEntity
+public class MemberRoom : IGSEntity
 {
     private MemberRoom() { }
     public MemberRoom(Room room, Guid groupMemberId)

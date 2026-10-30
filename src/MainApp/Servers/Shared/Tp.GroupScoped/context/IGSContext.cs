@@ -1,8 +1,13 @@
-using Tp.GroupManagement.Service;
+namespace Tp.GroupManagement.GroupScoped;
 
-namespace Tp.TripManagement.Services;
+public interface IGSContext
+{
+    public Guid GroupId {get;}
+    public Guid GroupMemberId {get;}
+    public void Set(Guid GroupId, Guid GroupMemberId);
+}
 
-public sealed class GroupScopeContext : IGroupScopeContext
+public sealed class GSDefaultContext : IGSContext
 {
     public Guid GroupId {get; private set;} = Guid.Empty;
 

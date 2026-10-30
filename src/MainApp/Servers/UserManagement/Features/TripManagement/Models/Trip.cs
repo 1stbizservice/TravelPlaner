@@ -1,10 +1,9 @@
 using Tp.EF.AuditingConfig;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Tp.Contracts.Group;
-using Tp.GroupManagement.Entity;
+using Tp.GroupManagement.GroupScoped;
 namespace Tp.TripManagement.Models;
-public class Trip(string location, DateOnly dateFrom, DateOnly dateTo, Guid tourId) : IAuditable, IGroupScopedEntity
+public class Trip(string location, DateOnly dateFrom, DateOnly dateTo, Guid tourId) : IAuditable, IGSEntity
 {
     public Guid Id { get; private set; } = Guid.CreateVersion7();
     public Guid TourId { get; private set; } = tourId;

@@ -1,6 +1,6 @@
 using Tp.Contracts;
 using Tp.EF.AuditingConfig;
-using Tp.GroupManagement.Entity;
+using Tp.GroupManagement.GroupScoped;
 
 namespace Tp.GroupManagement.Models.Group;
 public class AppGroup : IAuditable

@@ -1,10 +1,9 @@
 using Microsoft.EntityFrameworkCore.Diagnostics;
-using Tp.GroupManagement.Entity;
-using Tp.GroupManagement.Service;
 
-namespace Tp.GroupManagement.Interceptors;
+namespace Tp.GroupManagement.GroupScoped;
+public interface IGSEntity { Guid GroupId { get; } }
 
-public class GroupScopeInterceptor(IGroupScopeContext groupScopeContext) : SaveChangesInterceptor
+public class GSSaveChangesInterceptor(IGSContext groupScopeContext) : SaveChangesInterceptor
 {
     public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
     {
@@ -18,8 +17,8 @@ public class GroupScopeInterceptor(IGroupScopeContext groupScopeContext) : SaveC
     }
     private void ApplyGroupId(DbContextEventData eventData)
     {
-        var entries = eventData.Context!.ChangeTracker.Entries<IGroupScopedEntity>();
-        const string groupIdName = nameof(IGroupScopedEntity.GroupId);
+        var entries = eventData.Context!.ChangeTracker.Entries<IGSEntity>();
+        const string groupIdName = nameof(IGSEntity.GroupId);
         foreach(var entry in entries)
         {
             switch (entry.State)

@@ -3,12 +3,10 @@ using System.Linq.Expressions;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Org.BouncyCastle.Ocsp;
-using Tp.Contracts.Group;
+
 using Tp.Cqrs.Common.Queries;
 using Tp.EF.OrderExtension;
 using Tp.EF.OrderExtension.Types;
-using Tp.GroupManagement.Request;
 using Tp.TripManagement.Cqrs.Dtos;
 using Tp.TripManagement.Data;
 using Tp.TripManagement.Models;
@@ -18,7 +16,7 @@ namespace Tp.TripManagement.Cqrs.Queries;
 
 
 public record GetToursQuery(int UserId, Guid GroupId, int PageNumber, int PageSize, GetToursFilter Filter, IReadOnlyList<SortTerm> SortTerms)
-    :  IGroupScopeRequest, IQueryPage, IQuerySort<Tour>, IRequest<PageResultDto<TourDto>>
+    :   IQueryPage, IQuerySort<Tour>, IRequest<PageResultDto<TourDto>>
 {
     private static IReadOnlyDictionary<string, ISortSpec<Tour>> Maps => new Dictionary<string, ISortSpec<Tour>>
     {

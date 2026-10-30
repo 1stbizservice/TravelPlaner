@@ -4,6 +4,7 @@ using Npgsql;
 using Tp.GroupManagement.Models.Group;
 using Tp.TripManagement.Models;
 using Tp.UserManagement.Models.App;
+using Tp.Contracts;
 namespace Tp.UserManagement.Tests.Infrastructure;
 
 /// <param name="Id">Group id.</param>
@@ -17,27 +18,21 @@ namespace Tp.UserManagement.Tests.Infrastructure;
 public static class EntitiesHelper
 {
     /// <summary>A group owned by <paramref name="owner"/> (as PRIMARY member) with the given PARTICIPANT members.</summary>
-    public static async Task<AppGroup> CreateAndInsertGroupAsync(this TestFactory app, AppUser owner, int memebersLength, params AppUser[] participants)
+    public static async Task<AppGroup> CreateAndInsertGroupAsync(this TestFactory app, AppUser owner, params AppGroupMember[] participants)
     {
        var group = new AppGroup()
        {
            Id = Guid.NewGuid(), Name = "Test new group", Description = "New group description", OwnerId = owner.Id
 
        };
-       group.Members = [.. Enumerable.Range(0, memebersLength).Select(i => {
-
-        int? index =  participants.Length > i ? i : null;
-           return  new AppGroupMember() { Id = Guid.NewGuid()
-           , Name = index is not null ? participants[i].DisplayName : $"Account_not_created_member[${i}]"
-           , UserId = index is not null ? participants[i].Id : null
-           };
-       })];
-
         var userMember = new AppGroupMember()
        {
-          Id = Guid.NewGuid(), GroupRole = Contracts.Group.AppMemberRole.PRIMARY, Name = owner.DisplayName, UserId = owner.Id
+          Id = Guid.NewGuid(), GroupRole = AppMemberRole.PRIMARY, Name = owner.DisplayName, UserId = owner.Id
        };
         group.Members.Add(userMember);
+
+       group.Members.AddRange( participants);
+
         await using var scope = app.NewDbScope();
         scope.GroupDb.Groups.Add(group);
         scope.GroupDb.Members.AddRange(group.Members);

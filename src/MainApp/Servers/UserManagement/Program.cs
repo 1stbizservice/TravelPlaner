@@ -23,12 +23,9 @@ using Tp.UserManagement.Services.Handler;
 using Tp.UserManagement.Data;
 using Tp.Cqrs.Common.Behaviors;
 using TP.EF.OrderExtension.Types;
-using Tp.Contracts.Group;
-using Tp.GroupManagement.Service;
+using Tp.GroupManagement.GroupScoped;
 using Tp.TripManagement.Services;
-using Tp.TripManagement.Middlewares;
 using MediatR;
-using Tp.TripManagement.Cqrs.Behaviors;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -41,9 +38,8 @@ builder.Services.AddNpgsql<UserDbContext>(connString);
 builder.Services.AddNpgsql<GroupDbContext>(connString);
 builder.Services.AddNpgsql<TripDbContext>(connString);
 
-builder.Services.AddScoped<IGroupQueryProvider>((_)=> new SqlViewGroupQueryProvider(connString, "appgroup", "View_AppGroupMembers"));
-builder.Services.AddScoped<IGroupScopeContext, GroupScopeContext>();
-builder.Services.AddScoped<IRequestGroupContext, RequestGroupContext>();
+builder.Services.AddScoped<IGSQueryProvider>((_)=> new SqlViewGroupQueryProvider(connString, "appgroup", "View_AppGroupMembers"));
+builder.Services.AddScoped<IGSContext, GSDefaultContext>();
 
 
 builder.Services.AddAuthenSchemeWithJwt<CookieTokenProvider>(cfg => cfg.UseSoft(true).UseStrict<ActiveUserHandler>());
@@ -70,8 +66,12 @@ builder.Services.AddCors(options =>
               .AllowCredentials());
 
 });
-builder.Services.AddCqrsCommonBehaviors(typeof(UserController).Assembly)
-    .AddTransient(typeof(IPipelineBehavior<,>), typeof(GroupAuthorBehavior<,>));
+builder.Services
+    .AddMediatR(cfg => {
+        cfg.RegisterServicesFromAssemblies(typeof(UserController).Assembly);
+    })
+    .AddCqrsCommonBehaviors(typeof(UserController).Assembly)
+;
 
 builder.Services.TpAddGlobalExceptionHandlers();
 
@@ -147,8 +147,8 @@ app.UseExceptionHandler();
 app.UseCors(Policies.CORS_CLIENT_DEV);
 app.UseRouting();
 app.UseAuthentication();
-app.UseMiddleware<GroupScopedMiddleware>();
 app.UseAuthorization();
+app.UseMiddleware<GSMiddleware>();
 app.MapControllers();
 app.UseHttpsRedirection();
 app.Run();
