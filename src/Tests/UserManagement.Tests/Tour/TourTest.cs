@@ -163,15 +163,17 @@ public class TourTest(TestFactory app): DbTestBase(app)
     public async Task Unauthenticated_user_throw_401_before_payload_check()
     {
         await using var db = App.NewDbScope();
-        var (user, group, userMember, tour, trip, room, _, _) = await InitUserGroupWithScopedTourEntities(db);
+        var (user, group, userMember, tour, trip, room, authClient, _) = await InitUserGroupWithScopedTourEntities(db);
         var uri = $"/api/Tour/{group.Id}/Trip/{trip.Id}?pageSize=9999&pageNumber=1";
-        var req = new HttpRequestMessage(HttpMethod.Get, uri);
         var client = App.AnonymousClient();
-        var res = await client.SendAsync(req);
-
-        var msg = await res.Content.ReadAsStringAsync();
-
+        var res = await client.SendAsync(new HttpRequestMessage(HttpMethod.Get, uri));
         Assert.Equal(HttpStatusCode.Unauthorized, res.StatusCode);
+
+        //Min jwt expire time = 1 min
+        await Task.Delay(TimeSpan.FromMinutes(1));
+        res = await authClient.SendAsync(new HttpRequestMessage(HttpMethod.Get, uri));
+        Assert.Equal(HttpStatusCode.Unauthorized, res.StatusCode);
+
 
     }
     [Fact]
@@ -185,6 +187,16 @@ public class TourTest(TestFactory app): DbTestBase(app)
 
         var msg = await res.Content.ReadAsStringAsync();
         Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+
+    }
+    [Fact]
+    public async Task Authorized_user_not_blocked_with_unscoped_route()
+    {
+        var user = await App.CreateUserAsync();
+        var (client, _) = await App.AuthenticatedClientAsync(user);
+        var uri = $"/api/Group/stat";
+        var res = await client.GetAsync( uri);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
 
     }
 
@@ -206,4 +218,5 @@ public class TourTest(TestFactory app): DbTestBase(app)
 
         return (user, group,owerMember, tour, trip, room, client, cookie);
     }
+
 }

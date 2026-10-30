@@ -16,7 +16,7 @@ public class GetGroupStatQueryHandler(GroupDbContext dbContext, ICurrentUser cur
         var userId = currentUser.Id;
         var query = dbContext.Groups.Where(g=>g.OwnerId == userId || g.Members.Any(m=>m.UserId== userId))
             .GroupBy(g=>g.OwnerId).Select(g=> new GroupStatDto(g.Count(), g.Sum(g=>g.Members.Count), g.Max(g=>g.CreatedAt) ));
-        return await query.FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException("GroupStat");
+        return await query.FirstOrDefaultAsync(cancellationToken) ?? new GroupStatDto(0, 0, null);
 
     }
 }
