@@ -2,7 +2,10 @@ using System.Net;
 using System.Net.Http.Json;
 using Dapper;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.JsonWebTokens;
 using Npgsql;
+using Tp.AuthenScheme.Services;
 using Tp.Contracts;
 using Tp.Cqrs.Common.Queries;
 using Tp.GroupManagement.Models.Group;
@@ -11,6 +14,7 @@ using Tp.TripManagement.Models;
 using Tp.UserManagement.Models.App;
 using Tp.UserManagement.Tests.GroupManagement;
 using Tp.UserManagement.Tests.Infrastructure;
+using Xunit.Abstractions;
 using static Tp.UserManagement.Tests.TourManagement.TourHelper;
 
 namespace Tp.UserManagement.Tests.TourManagement;
@@ -18,8 +22,11 @@ namespace Tp.UserManagement.Tests.TourManagement;
 
 [Collection(ApiCollection.Name)]
 [Trait("Category", "TourTest")]
-public class TourTest(TestFactory app): DbTestBase(app)
+public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app)
 {
+    private readonly ITestOutputHelper _output = output;
+
+
     [Fact]
     public async Task Assign_member_to_room_in_diffirent_trips_not_throw()
     {
@@ -149,8 +156,12 @@ public class TourTest(TestFactory app): DbTestBase(app)
     public async Task Unauthorized_user_throw_404_before_payload_check()
     {
         await using var db = App.NewDbScope();
-        var (user, group, userMember, tour, trip, room, client, _) = await InitUserGroupWithScopedTourEntities(db);
-        var uri = $"/api/Tour/{Guid.NewGuid()}/Trip/{trip.Id}?pageSize=9999&pageNumber=1";
+        var (user, group, userMember, tour, trip, room, _, _) = await InitUserGroupWithScopedTourEntities(db);
+        var anrUser = await App.CreateUserAsync();
+        var (client, _) = await App.AuthenticatedClientAsync(anrUser);
+        var anrGroup = await App.CreateAndInsertGroupAsync(anrUser);
+
+        var uri = $"/api/Tour/{group.Id}/Trip/{trip.Id}?pageSize=9999&pageNumber=1";
         var req = new HttpRequestMessage(HttpMethod.Get, uri);
         var res = await client.SendAsync(req);
 
@@ -163,17 +174,16 @@ public class TourTest(TestFactory app): DbTestBase(app)
     public async Task Unauthenticated_user_throw_401_before_payload_check()
     {
         await using var db = App.NewDbScope();
-        var (user, group, userMember, tour, trip, room, authClient, _) = await InitUserGroupWithScopedTourEntities(db);
+        var (user, group, userMember, tour, trip, room, authClient, cookie) = await InitUserGroupWithScopedTourEntities(db);
         var uri = $"/api/Tour/{group.Id}/Trip/{trip.Id}?pageSize=9999&pageNumber=1";
         var client = App.AnonymousClient();
         var res = await client.SendAsync(new HttpRequestMessage(HttpMethod.Get, uri));
         Assert.Equal(HttpStatusCode.Unauthorized, res.StatusCode);
 
-        //Min jwt expire time = 1 min
-        await Task.Delay(TimeSpan.FromMinutes(1));
+        await Task.Delay(TimeSpan.FromSeconds(6));
+
         res = await authClient.SendAsync(new HttpRequestMessage(HttpMethod.Get, uri));
         Assert.Equal(HttpStatusCode.Unauthorized, res.StatusCode);
-
 
     }
     [Fact]

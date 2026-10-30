@@ -37,7 +37,7 @@ public sealed class TestFactory : WebApplicationFactory<Program>, IAsyncLifetime
         Environment.SetEnvironmentVariable("SAdmin__Email", "admin@test.local");
         Environment.SetEnvironmentVariable("SAdmin__Password", "Admin@12345678");
         Environment.SetEnvironmentVariable("Migrate", "true");
-        Environment.SetEnvironmentVariable("JwtSettings__ExpiryMinutes", "1");
+        Environment.SetEnvironmentVariable("JwtSettings__ExpiryMinutes", "0.1");
 
         // Touching Server boots Program.cs: in Development it runs Migrate() for UserDbContext,
         // GroupDbContext and TripDbContext, then seeds roles + the admin.

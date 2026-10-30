@@ -12,10 +12,10 @@ public class JwtSettings
     public string Key { get; set; } = string.Empty;
     public string Issuer { get; set; } = string.Empty;
     public string Audience { get; set; } = string.Empty;
-    public int ExpiryMinutes { get; set; }
-    public int RefreshTokenDays {get;set;} = 7;
+    public double ExpiryMinutes { get; set; }
+    public double RefreshTokenDays {get;set;} = 7;
 
-    public int ShorRefreshTokenDays {get;set;} = 1;
+    public double ShorRefreshTokenDays {get;set;} = 1;
 }
 
 public class JwtTokenService(IOptions<JwtSettings> jwtSettings)

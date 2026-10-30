@@ -1,3 +1,5 @@
+using Xunit.Abstractions;
+
 namespace Tp.UserManagement.Tests.Infrastructure;
 
 /// <summary>

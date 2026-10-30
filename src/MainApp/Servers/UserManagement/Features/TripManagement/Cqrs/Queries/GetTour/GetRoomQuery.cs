@@ -48,7 +48,6 @@ public sealed class GetRoomQueryHandler(TripDbContext dbContext) : IRequestHandl
 
         query = query.ApplySort(request.SortTerms, request.SortMaps, (r)=> r.Name);
 
-        Console.WriteLine($"BugsSQL : {query.ToQueryString()}");
         return await query.Select(r=> new RoomDto(r.Id, r.Name, r.Members.Select(m=> m.GroupMemberId)))
             .ToPageResultAsync(request.PageNumber, request.PageSize, cancellationToken);
     }
