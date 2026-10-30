@@ -3,8 +3,7 @@ using System.Linq.Expressions;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Org.BouncyCastle.Ocsp;
-using Tp.Contracts.Group;
+
 using Tp.Cqrs.Common.Queries;
 using Tp.EF.OrderExtension;
 using Tp.EF.OrderExtension.Types;

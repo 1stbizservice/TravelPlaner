@@ -2,7 +2,6 @@ using System.Collections.Frozen;
 using FluentValidation;
 using GroupManagement.Data;
 using MediatR;
-using Tp.Contracts.Group;
 using Tp.Cqrs.Common.Queries;
 using Tp.EF.OrderExtension;
 using Tp.EF.OrderExtension.Types;
@@ -10,6 +9,7 @@ using Tp.GroupManagement.Dto;
 using Tp.GroupManagement.Models.Group;
 using Tp.GroupManagement.GroupScoped;
 using TP.EF.OrderExtension.Types;
+using Tp.Contracts;
 
 namespace Tp.GroupManagement.Cqrs.Queries;
 

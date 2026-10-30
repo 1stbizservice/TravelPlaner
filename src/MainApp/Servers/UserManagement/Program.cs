@@ -23,7 +23,6 @@ using Tp.UserManagement.Services.Handler;
 using Tp.UserManagement.Data;
 using Tp.Cqrs.Common.Behaviors;
 using TP.EF.OrderExtension.Types;
-using Tp.Contracts.Group;
 using Tp.GroupManagement.GroupScoped;
 using Tp.TripManagement.Services;
 using MediatR;
@@ -40,7 +39,7 @@ builder.Services.AddNpgsql<GroupDbContext>(connString);
 builder.Services.AddNpgsql<TripDbContext>(connString);
 
 builder.Services.AddScoped<IGSQueryProvider>((_)=> new SqlViewGroupQueryProvider(connString, "appgroup", "View_AppGroupMembers"));
-builder.Services.AddScoped<IGSContext, GroupScopeContext>();
+builder.Services.AddScoped<IGSContext, GSDefaultContext>();
 
 
 builder.Services.AddAuthenSchemeWithJwt<CookieTokenProvider>(cfg => cfg.UseSoft(true).UseStrict<ActiveUserHandler>());

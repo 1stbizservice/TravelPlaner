@@ -1,6 +1,6 @@
 using System.Net;
 using Tp.UserManagement.Tests.Infrastructure;
-
+using Tp.Contracts;
 namespace Tp.UserManagement.Tests.Examples;
 
 [Collection(ApiCollection.Name)]
@@ -16,7 +16,7 @@ public class ExampleApiTests(TestFactory app) : DbTestBase(app)
         var (client, _)= await App.AuthenticatedClientAsync(alice);
 
         Assert.Equal(group.OwnerId, alice.Id);
-        var groupHaveMemberAlice = group.Members.Any(m=> m.UserId == alice.Id && m.GroupRole == Contracts.Group.AppMemberRole.PRIMARY);
+        var groupHaveMemberAlice = group.Members.Any(m=> m.UserId == alice.Id && m.GroupRole == AppMemberRole.PRIMARY);
         Assert.True(groupHaveMemberAlice);
 
         // Act — one HTTP call, exactly like the Angular client makes it

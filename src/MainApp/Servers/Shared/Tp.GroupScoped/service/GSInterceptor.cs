@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Tp.GroupManagement.GroupScoped;
+public interface IGSEntity { Guid GroupId { get; } }
 
 public class GSSaveChangesInterceptor(IGSContext groupScopeContext) : SaveChangesInterceptor
 {
@@ -16,8 +17,8 @@ public class GSSaveChangesInterceptor(IGSContext groupScopeContext) : SaveChange
     }
     private void ApplyGroupId(DbContextEventData eventData)
     {
-        var entries = eventData.Context!.ChangeTracker.Entries<IGroupScopedEntity>();
-        const string groupIdName = nameof(IGroupScopedEntity.GroupId);
+        var entries = eventData.Context!.ChangeTracker.Entries<IGSEntity>();
+        const string groupIdName = nameof(IGSEntity.GroupId);
         foreach(var entry in entries)
         {
             switch (entry.State)

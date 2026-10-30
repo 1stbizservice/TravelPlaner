@@ -5,7 +5,6 @@ using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Internal;
-using Tp.Contracts.Group;
 using Tp.Cqrs.Common.Queries;
 using Tp.EF.OrderExtension;
 using Tp.EF.OrderExtension.Types;

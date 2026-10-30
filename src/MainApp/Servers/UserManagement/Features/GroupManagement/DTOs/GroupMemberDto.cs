@@ -1,4 +1,4 @@
-using Tp.Contracts.Group;
+using Tp.Contracts;
 
 namespace Tp.GroupManagement.Dto;
 

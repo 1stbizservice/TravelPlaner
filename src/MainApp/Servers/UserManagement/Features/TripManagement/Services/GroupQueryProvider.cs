@@ -6,18 +6,18 @@ namespace Tp.TripManagement.Services;
 
 public class SqlViewGroupQueryProvider(string connectionString, string schema, string viewName) : IGSQueryProvider
 {
-    public async Task<IEnumerable<AppGroupMemberDto>> GetGroupMembers(Guid GroupId, int UserId, CancellationToken ct)
+    public async Task<IEnumerable<UserGroupMember>> GetGroupMembers(Guid GroupId, int UserId, CancellationToken ct)
     {
         var prams = new Dictionary<string, Guid>() {["GroupId"]=GroupId};
-        var res = await GetCmd<AppGroupMemberDto>("\"MemberId\", \"GroupId\", \"UserId\", \"MemberName\", \"GroupRole\"  ", ct,UserId, prams);
+        var res = await GetCmd<UserGroupMember>("\"MemberId\", \"GroupId\", \"UserId\", \"MemberName\", \"GroupRole\"  ", ct,UserId, prams);
         return res;
         //public record AppGroupMemberDto(Guid MemberId, Guid GroupId, int UserId, string MemberName, AppMemberRole GroupRole );
 
     }
 
-    public async Task<IEnumerable<AppGroupDto>> GetGroups(int UserId, CancellationToken ct)
+    public async Task<IEnumerable<UserGroup>> GetGroups(int UserId, CancellationToken ct)
     {
-        return await GetCmd<AppGroupDto>("\"GroupId\" , \"OwnerId\", \"GroupName\", \"GroupDescription\"",ct, UserId, default   );
+        return await GetCmd<UserGroup>("\"GroupId\" , \"OwnerId\", \"GroupName\", \"GroupDescription\"",ct, UserId, default   );
     }
 
     private async Task<IEnumerable<DTO>> GetCmd<DTO>(string fields, CancellationToken ct, int UserId, Dictionary<string, Guid>? keyIds=null)

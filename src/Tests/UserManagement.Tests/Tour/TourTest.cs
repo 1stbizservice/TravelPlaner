@@ -3,7 +3,7 @@ using System.Net.Http.Json;
 using Dapper;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using Tp.Contracts.Group;
+using Tp.Contracts;
 using Tp.Cqrs.Common.Queries;
 using Tp.GroupManagement.Models.Group;
 using Tp.TripManagement.Cqrs.Dtos;
@@ -28,8 +28,8 @@ public class TourTest(TestFactory app): DbTestBase(app)
 
         var user = await App.CreateUserAsync("user1@mail.com");
         var group = new AppGroup() {Id = groupId, Name = "Test group", OwnerId = user.Id};
-        var owner = new AppGroupMember() {GroupId = groupId, UserId = user.Id, Name = user.UserName?? "Group owner", GroupRole = Contracts.Group.AppMemberRole.PRIMARY};
-        var participant = new AppGroupMember() {GroupId = groupId, Name = user.UserName?? "Participant 1", GroupRole = Contracts.Group.AppMemberRole.PARTICIPANT};
+        var owner = new AppGroupMember() {GroupId = groupId, UserId = user.Id, Name = user.UserName?? "Group owner", GroupRole = AppMemberRole.PRIMARY};
+        var participant = new AppGroupMember() {GroupId = groupId, Name = user.UserName?? "Participant 1", GroupRole = AppMemberRole.PARTICIPANT};
         db.AsMember(groupId, owner.Id);
         db.GroupDb.Groups.Add(group);
         db.GroupDb.Members.AddRange(owner, participant);
@@ -68,8 +68,8 @@ public class TourTest(TestFactory app): DbTestBase(app)
 
         var user = await App.CreateUserAsync("user1@mail.com");
         var group = new AppGroup() {Id = groupId, Name = "Test group", OwnerId = user.Id};
-        var owner = new AppGroupMember() {GroupId = groupId, UserId = user.Id, Name = user.UserName?? "Group owner", GroupRole = Contracts.Group.AppMemberRole.PRIMARY};
-        var participant = new AppGroupMember() {GroupId = groupId, Name = user.UserName?? "Participant 1", GroupRole = Contracts.Group.AppMemberRole.PARTICIPANT};
+        var owner = new AppGroupMember() {GroupId = groupId, UserId = user.Id, Name = user.UserName?? "Group owner", GroupRole = AppMemberRole.PRIMARY};
+        var participant = new AppGroupMember() {GroupId = groupId, Name = user.UserName?? "Participant 1", GroupRole = AppMemberRole.PARTICIPANT};
         db.AsMember(groupId, owner.Id);
 
         var (tour, tripA, roomA1) = InitTourEntities();

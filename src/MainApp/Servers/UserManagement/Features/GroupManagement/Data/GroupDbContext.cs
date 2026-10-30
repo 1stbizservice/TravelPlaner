@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Diagnostics.Internal;
 using Tp.Contracts;
-using Tp.Contracts.Group;
 using Tp.EF.AuditingConfig;
 using Tp.EF.DatetimeConfig;
 using Tp.GroupManagement.Models.Group;

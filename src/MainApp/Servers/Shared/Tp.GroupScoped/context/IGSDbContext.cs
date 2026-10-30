@@ -23,14 +23,14 @@ public abstract class IGSDbContext(IGSContext GroupContext, DbContextOptions opt
     {
         foreach(var entityType in modelBuilder.Model.GetEntityTypes())
         {
-           if (typeof(IGroupScopedEntity).IsAssignableFrom(entityType.ClrType))
+           if (typeof(IGSEntity).IsAssignableFrom(entityType.ClrType))
             {
                 ApplyFilterMethod.MakeGenericMethod(entityType.ClrType).Invoke(this, [modelBuilder]);
             }
         }
     }
     protected static readonly MethodInfo ApplyFilterMethod = typeof(IGSDbContext).GetMethod(nameof(ApplyGroupIdQueryFilter), BindingFlags.NonPublic | BindingFlags.Instance)!;
-    protected void ApplyGroupIdQueryFilter<T>(ModelBuilder modelBuilder) where T: class, IGroupScopedEntity
+    protected void ApplyGroupIdQueryFilter<T>(ModelBuilder modelBuilder) where T: class, IGSEntity
     {
         modelBuilder.Entity<T>().HasQueryFilter( e=>e.GroupId == CurrentGroupId);
     }

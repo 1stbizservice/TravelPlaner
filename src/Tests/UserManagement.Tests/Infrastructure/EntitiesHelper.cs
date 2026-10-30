@@ -4,6 +4,7 @@ using Npgsql;
 using Tp.GroupManagement.Models.Group;
 using Tp.TripManagement.Models;
 using Tp.UserManagement.Models.App;
+using Tp.Contracts;
 namespace Tp.UserManagement.Tests.Infrastructure;
 
 /// <param name="Id">Group id.</param>
@@ -35,7 +36,7 @@ public static class EntitiesHelper
 
         var userMember = new AppGroupMember()
        {
-          Id = Guid.NewGuid(), GroupRole = Contracts.Group.AppMemberRole.PRIMARY, Name = owner.DisplayName, UserId = owner.Id
+          Id = Guid.NewGuid(), GroupRole = AppMemberRole.PRIMARY, Name = owner.DisplayName, UserId = owner.Id
        };
         group.Members.Add(userMember);
         await using var scope = app.NewDbScope();
