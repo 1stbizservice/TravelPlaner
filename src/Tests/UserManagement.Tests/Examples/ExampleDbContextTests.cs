@@ -3,6 +3,7 @@ using Npgsql;
 using Tp.UserManagement.Models.App;
 using Tp.UserManagement.Tests.Infrastructure;
 using Tp.Contracts;
+using Tp.GroupManagement.Models.Group;
 
 namespace Tp.UserManagement.Tests.Examples;
 
@@ -13,7 +14,8 @@ public class ExampleDbContextTests(TestFactory app) : DbTestBase(app)
     [Fact]
     public async Task Create_new_group_without_error()
     {
-        var result = await App.CreateAndInsertGroupAsync(new AppUser() {Id = 1}, 2);
+        var participant = new AppGroupMember() {Name = "Participant", GroupRole = AppMemberRole.PARTICIPANT};
+        var result = await App.CreateAndInsertGroupAsync(new AppUser() {Id = 1}, participant);
         var ownerIsPrimary = result.Members.Any(m=> m.GroupRole == AppMemberRole.PRIMARY && m.UserId == 1);
         var notOwnerIsParticipant =  result.Members.Any(m=> m.GroupRole == AppMemberRole.PARTICIPANT && m.UserId != 1);
         Assert.True(ownerIsPrimary);
