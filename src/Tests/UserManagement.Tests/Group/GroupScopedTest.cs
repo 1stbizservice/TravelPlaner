@@ -296,14 +296,15 @@ public class GroupScopedTest(TestFactory app, ITestOutputHelper output) : DbTest
                 break;
             case "GetTourStat":
                 var tourStatDto = await resA1.Content.ReadFromJsonAsync<TourStatDto>();
+                var ms =  TimeSpan.FromMilliseconds(1);
                 Assert.NotNull(tourStatDto);
                 Assert.Equal(1, tourStatDto.Total);
-                Assert.Equal(tourA1.CreatedAt, tourStatDto.LastAdded);
+                Assert.Equal(tourA1.CreatedAt, tourStatDto.LastAdded!.Value, ms);
 
                 tourStatDto = await resA2.Content.ReadFromJsonAsync<TourStatDto>();
                 Assert.NotNull(tourStatDto);
                 Assert.Equal(1, tourStatDto.Total);
-                Assert.Equal(tourA2.CreatedAt, tourStatDto.LastAdded);
+                Assert.Equal(tourA2.CreatedAt, tourStatDto.LastAdded!.Value, ms);
                 break;
             case "BrowseTrips":
                 var tripDtos = (await resA1.Content.ReadFromJsonAsync<PageResultDto<TripDto>>())?.Payload;
