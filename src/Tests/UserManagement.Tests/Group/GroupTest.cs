@@ -22,7 +22,9 @@ public class GroupTest(TestFactory app) : DbTestBase(app)
         {
              var group = await App.CreateAndInsertGroupAsync(owner, member1, member2);
         });
-        Assert.Contains("duplicate key value ", exp.InnerException?.Message);
+        var pg = Assert.IsType<PostgresException>(exp.InnerException);
+        Assert.Equal(PostgresErrorCodes.UniqueViolation, pg.SqlState);
+        Assert.Equal("IX_Members_UserId_GroupId", pg.ConstraintName);
 
     }
 }
