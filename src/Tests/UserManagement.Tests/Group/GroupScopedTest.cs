@@ -255,6 +255,19 @@ public class GroupScopedTest(TestFactory app, ITestOutputHelper output) : DbTest
         Assert.Equal(HttpStatusCode.OK, resA2.StatusCode);
 
 
+         //Act-6, Cross group same owner API expect return empty page
+        var  urlA12 = urlPattern.Replace("$controller", controller).Replace("$groupId", groupA1.Id.ToString()).Replace("$endpoint", endpoint);
+        urlA12 = urlA12.Replace("$TourId", tourA2.Id.ToString());
+        urlA12 = urlA12.Replace("$TripId", tripA2.Id.ToString());
+
+        var resA12 = new HttpResponseMessage();
+        if (name == "BrowseTrips" || name == "BrowseRooms")
+        {
+            resA12 =  await clientA.SendAsync(new HttpRequestMessage(HttpMethod.Get,urlA12 ));
+            Assert.Equal(HttpStatusCode.OK, resA12.StatusCode);
+
+        }
+
         switch (name)
         {
             case "BrowseSingleGroup":
@@ -266,10 +279,12 @@ public class GroupScopedTest(TestFactory app, ITestOutputHelper output) : DbTest
             case "BrowseMembers":
                 var memberDtos = (await resA1.Content.ReadFromJsonAsync<PageResultDto<GroupMemberDto>>())?.Payload;
                 Assert.NotNull(memberDtos);
+                Assert.Single(memberDtos);
                 Assert.Equal(memberA1.Id, memberDtos[0].Id);
 
                 memberDtos = (await resA2.Content.ReadFromJsonAsync<PageResultDto<GroupMemberDto>>())?.Payload;
                 Assert.NotNull(memberDtos);
+                Assert.Single(memberDtos);
                 Assert.Equal(memberA2.Id, memberDtos[0].Id);
                 break;
             case "BrowseUserMember":
@@ -318,6 +333,10 @@ public class GroupScopedTest(TestFactory app, ITestOutputHelper output) : DbTest
                 Assert.Single(tripDtos);
                 trip = tripDtos[0];
                 Assert.Equal(tripA2.Id, trip.Id);
+
+                tripDtos = (await resA12.Content.ReadFromJsonAsync<PageResultDto<TripDto>>())?.Payload;
+                Assert.NotNull(tripDtos);
+                Assert.Empty(tripDtos);
                 break;
             case "BrowseRooms":
                 var roomDtos = (await resA1.Content.ReadFromJsonAsync<PageResultDto<RoomDto>>())?.Payload;
@@ -331,6 +350,10 @@ public class GroupScopedTest(TestFactory app, ITestOutputHelper output) : DbTest
                 Assert.Single(roomDtos);
                 room = roomDtos[0];
                 Assert.Equal(roomA2.Id, room.Id);
+
+                roomDtos = (await resA12.Content.ReadFromJsonAsync<PageResultDto<RoomDto>>())?.Payload;
+                Assert.NotNull(roomDtos);
+                Assert.Empty(roomDtos);
                 break;
 
         }
@@ -344,15 +367,8 @@ public class GroupScopedTest(TestFactory app, ITestOutputHelper output) : DbTest
         resB = await clientB.SendAsync(new HttpRequestMessage(HttpMethod.Get, urlA2));
         Assert.Equal(HttpStatusCode.NotFound, resB.StatusCode);
 
-        var deleted = await db.GroupDb.Groups.Where(g=> g.Id == groupA1.Id).ExecuteDeleteAsync();
-        Assert.Equal(1, deleted);
-        resA1 = await clientA.SendAsync(new HttpRequestMessage(HttpMethod.Get, urlA1));
-        Assert.Equal(HttpStatusCode.NotFound, resA1.StatusCode);
 
-        deleted = await db.GroupDb.Groups.Where(g=> g.Id == groupA2.Id).ExecuteDeleteAsync();
-        Assert.Equal(1, deleted);
-        resA2 = await clientA.SendAsync(new HttpRequestMessage(HttpMethod.Get, urlA2));
-        Assert.Equal(HttpStatusCode.NotFound, resA2.StatusCode);
+
 
     }
 

@@ -33,7 +33,7 @@ public class GroupController(ISender sender) : ControllerBase
     public async Task<ActionResult<GroupDto>> GetGroupWithId(CancellationToken ct)
     {
         var result =  await sender.Send(new GetGroupQuery(1, 10,  [], new GetGroupQueryFilter(null, null, null) ), ct);
-       return result.Payload.First() ?? throw new NotFoundException("Group is deleted or modified");
+       return result.Payload.FirstOrDefault() ?? throw new NotFoundException("Group is deleted or modified");
     }
 
     [HttpGet("{GroupId:guid}/Members")]
