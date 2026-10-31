@@ -42,10 +42,10 @@ public class GetGroupQueryHandler(GroupDbContext dbContext, ICurrentUser current
         var filterName = request.Filter.Name;
         var filterCreatedAtFrom = request.Filter.CreatedAtFrom;
         var filterCreatedAtTo = request.Filter.CreatedAtTo;
-        // if (gsContext.GroupId != Guid.Empty)
-        // {
-        //     query = query.Where(g=> g.Id == gsContext.GroupId);
-        // }
+        if (gsContext.GroupId != Guid.Empty)
+        {
+            query = query.Where(g=> g.Id == gsContext.GroupId);
+        }
         if (filterName is not null) query = query.Where(g=> g.Name.ToLower().Contains(filterName.ToLower()));
         if (filterCreatedAtFrom is not null) query = query.Where(g=> g.CreatedAt >= filterCreatedAtFrom);
         if (filterCreatedAtTo is not null) query = query.Where(g=> g.CreatedAt < filterCreatedAtTo);
