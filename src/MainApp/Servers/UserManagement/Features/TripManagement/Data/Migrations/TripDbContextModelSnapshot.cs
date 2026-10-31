@@ -83,6 +83,8 @@ namespace UserManagement.Features.TripManagement.Data.Migrations
                     b.ToTable("Rooms", "apptour", t =>
                         {
                             t.HasCheckConstraint("CK_Rooms_Capacity", " \"Capacity\" > 0 ");
+
+                            t.HasCheckConstraint("CK_Rooms_Capacity_Upper", " \"Capacity\" <= 10 ");
                         });
                 });
 

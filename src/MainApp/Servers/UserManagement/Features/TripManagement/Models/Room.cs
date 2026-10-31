@@ -39,5 +39,7 @@ public class RoomConfiguration : IEntityTypeConfiguration<Room>
 
         b.ToTable(t => t.HasCheckConstraint(
             "CK_Rooms_Capacity", """ "Capacity" > 0 """));
+        b.ToTable(t => t.HasCheckConstraint(
+            "CK_Rooms_Capacity_Upper", """ "Capacity" <= 10 """));
     }
 }

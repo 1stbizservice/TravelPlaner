@@ -49,13 +49,12 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
         db.TripDb.Rooms.Add(room);
         await db.TripDb.SaveChangesAsync();
 
-        exp = await Assert.ThrowsAsync<DbUpdateException>(async () =>
+        pg = await Assert.ThrowsAsync<PostgresException>(async () =>
         {
            await db.TripDb.Rooms.Where(r=> r.Id == room.Id) .ExecuteUpdateAsync((r)=> r.SetProperty(p=> p.Capacity, 11));
         });
-        pg = Assert.IsType<PostgresException>(exp.InnerException);
         Assert.Equal(PostgresErrorCodes.CheckViolation, pg.SqlState);
-        Assert.Equal("CK_Rooms_Capacity", pg.ConstraintName);
+        Assert.Equal("CK_Rooms_Capacity_Upper", pg.ConstraintName);
 
 
 
