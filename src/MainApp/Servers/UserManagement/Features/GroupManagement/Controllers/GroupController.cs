@@ -27,16 +27,16 @@ public class GroupController(ISender sender) : ControllerBase
     {
         return await sender.Send(new GetGroupStatQuery(), ct);;
     }
-    [HttpGet("{GroupId}", Name = "Single")]
+    [HttpGet("{GroupId:guid}", Name = "Single")]
     [Authorize(Policy = Policies.SOFT)]
     [GroupScoped]
     public async Task<ActionResult<GroupDto>> GetGroupWithId(CancellationToken ct)
     {
         var result =  await sender.Send(new GetGroupQuery(1, 10,  [], new GetGroupQueryFilter(null, null, null) ), ct);
-       return result.Payload.First();
+       return result.Payload.First() ?? throw new NotFoundException("Group is deleted or modified");
     }
 
-    [HttpGet("{GroupId}/Members")]
+    [HttpGet("{GroupId:guid}/Members")]
     [Authorize(Policy = Policies.SOFT)]
     [GroupScoped]
     public async Task<ActionResult<PageResultDto<GroupMemberDto>>> GetGroupMembers(int PageNumber, int PageSize, [FromQuery] IReadOnlyList<SortTerm>? Sorts, [FromQuery] GetGroupMemberQueryFilter Filter, CancellationToken ct)

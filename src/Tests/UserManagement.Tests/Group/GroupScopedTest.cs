@@ -194,127 +194,164 @@ public class GroupScopedTest(TestFactory app, ITestOutputHelper output) : DbTest
 #endregion
 
     [Theory]
-    [InlineData("")]
-    [InlineData("/Members")]
-    [InlineData("/Member")]
-    [InlineData("", "Tour")]
-    [InlineData("/Stat", "Tour")]
-    [InlineData("/$TourId", "Tour")]
-    [InlineData("/Trip/$TripId", "Tour")]
-    public async Task Fetch_group_scoped_resources_from_not_belonging_user_throws_404(string endpoint, string controller = "Group")
+    [InlineData("BrowseSingleGroup", "")]
+    [InlineData("BrowseMembers", "/Members")]
+    [InlineData("BrowseUserMember", "/Member")]
+    [InlineData("BrowseTours", "", "Tour")]
+    [InlineData("GetTourStat", "/Stat", "Tour")]
+    [InlineData("BrowseTrips", "/$TourId", "Tour")]
+    [InlineData("BrowseRooms" , "/Trip/$TripId", "Tour")]
+    public async Task Fetch_group_scoped_resources_from_not_belonging_user_throws_404( string name, string endpoint, string controller = "Group")
     {
         await using var db = App.NewDbScope();
-        //Act-1, Create userA and login
-        var userA =  await App.CreateUserAsync("UserA@mail.com");
-        var userB = await App.CreateUserAsync("UserB@mail.com");
-
-        var (client, _) = await App.AuthenticatedClientAsync(userA);
-        //Act-2, Set new Group scope, add Group, GroupMember for UserA
-        var group2 = await App.CreateAndInsertGroupAsync(userB);
-          var group3 = await  App.CreateAndInsertGroupAsync(userA);
-        var group1 = await App.CreateAndInsertGroupAsync(userA);
-
-
-        var (tour, trip, room) = TourHelper.InitTourEntities();
-        db.AsMember(group1.Id, group1.Members[0].Id);
-        db.TripDb.Tours.Add(tour);
-        db.TripDb.Trips.Add(trip);
-        db.TripDb.Rooms.Add(room);
-        await db.TripDb.SaveChangesAsync();
-
-
-        //Act-3, Try get group resources of group 1 with user A, expect return 200
-        var  url = $"/api/{controller}/{group1.Id}{endpoint}?PageNumber=1&PageSize=10";
-        url = url.Replace("$TourId", tour.Id.ToString());
-        url = url.Replace("$TripId", trip.Id.ToString());
-        var res = await client.SendAsync(new HttpRequestMessage(HttpMethod.Get,url ));
-         var str = await res.Content.ReadAsStringAsync();
-
-                        _output.WriteLine($"Bugs: {url}, {str}");
-        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
-
-        var jsonOpts = new JsonSerializerOptions()
+         var jsonOpts = new JsonSerializerOptions()
         {
              PropertyNameCaseInsensitive = true
         };
         jsonOpts.Converters.Add(new JsonStringEnumConverter());
+        const string urlPattern = "/api/$controller/$groupId$endpoint?PageNumber=1&PageSize=10";
+        //Arrange: Add users, groups, tours, trips, rooms
+        var userA =  await App.CreateUserAsync("UserA@mail.com");
+        var userB = await App.CreateUserAsync("UserB@mail.com");
+
+        var (clientA, _) = await App.AuthenticatedClientAsync(userA);
+        var (clientB, _) = await App.AuthenticatedClientAsync(userB);
+
+
+        var groupA2 = await App.CreateAndInsertGroupAsync(userA);
+        var groupA1 = await App.CreateAndInsertGroupAsync(userA);
+        var groupB1 = await  App.CreateAndInsertGroupAsync(userB);
+
+        var memberA1 = groupA1.Members[0];
+        var memberA2 = groupA2.Members[0];
+
+        var (tourA1, tripA1, roomA1) = TourHelper.InitTourEntities();
+        db.AsMember(groupA1.Id, memberA1.Id);
+        db.TripDb.Tours.Add(tourA1);
+        db.TripDb.Trips.Add(tripA1);
+        db.TripDb.Rooms.Add(roomA1);
+        await db.TripDb.SaveChangesAsync();
+
+        var (tourA2, tripA2, roomA2) = TourHelper.InitTourEntities();
+        db.AsMember(groupA2.Id, memberA2.Id);
+        db.TripDb.Tours.Add(tourA2);
+        db.TripDb.Trips.Add(tripA2);
+        db.TripDb.Rooms.Add(roomA2);
+        await db.TripDb.SaveChangesAsync();
 
 
 
-        switch (controller)
+        var  urlA1 =urlPattern.Replace("$controller", controller).Replace("$groupId", groupA1.Id.ToString()).Replace("$endpoint", endpoint);
+        urlA1 = urlA1.Replace("$TourId", tourA1.Id.ToString());
+        urlA1 = urlA1.Replace("$TripId", tripA1.Id.ToString());
+        var resA1 = await clientA.SendAsync(new HttpRequestMessage(HttpMethod.Get,urlA1 ));
+
+        var  urlA2 =urlPattern.Replace("$controller", controller).Replace("$groupId", groupA2.Id.ToString()).Replace("$endpoint", endpoint);
+        urlA2 = urlA2.Replace("$TourId", tourA2.Id.ToString());
+        urlA2 = urlA2.Replace("$TripId", tripA2.Id.ToString());
+        var resA2 = await clientA.SendAsync(new HttpRequestMessage(HttpMethod.Get,urlA2 ));
+
+        Assert.Equal(HttpStatusCode.OK, resA1.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, resA2.StatusCode);
+
+
+        switch (name)
         {
-            case "Group":
-                switch (endpoint)
-                {
-                    case "":
-                        //GroupDto
-                        var groupDto = await res.Content.ReadFromJsonAsync<GroupDto>();
-                        Assert.Equal(group1.Id, groupDto?.Id);
-                        break;
-                    case "/Members":
-                        var memberDtos = (await res.Content.ReadFromJsonAsync<PageResultDto<GroupMemberDto>>())?.Payload;
-                        Assert.NotNull(memberDtos);
-                        Assert.All(memberDtos, (member)=> Assert.Equal(group1.Id, member.GroupId));
-                        break;
-                    case "/Member":
-                        var userMemberDto = await res.Content.ReadFromJsonAsync<UserGroupMemberDto>();
-                        Assert.Equal(group1.Id, userMemberDto?.GroupId);
-                        Assert.Equal(group1.Members[0].Id, userMemberDto?.Id);
-                        break;
-                    case "/Stat":
-
-
-                        var groupStatDto = await res.Content.ReadFromJsonAsync<GroupStatDto>();
-
-                        Assert.Equal(2, groupStatDto?.GroupsCount);
-                        break;
-                }
+            case "BrowseSingleGroup":
+                var groupDto = await resA1.Content.ReadFromJsonAsync<GroupDto>();
+                Assert.Equal(groupA1.Id, groupDto?.Id);
+                groupDto =  await resA2.Content.ReadFromJsonAsync<GroupDto>();
+                Assert.Equal(groupA2.Id, groupDto?.Id);
                 break;
-            case "Tour":
-                switch (endpoint)
-                {
-                    case "":
-                        var tourDtos = (await res.Content.ReadFromJsonAsync<PageResultDto<TourDto>>(jsonOpts))?.Payload;
-                        Assert.NotNull(tourDtos);
-                        Assert.Single(tourDtos);
-                        break;
-                    case "/Stat":
-                        var tourStatDto = await res.Content.ReadFromJsonAsync<TourStatDto>();
-                        Assert.Equal(1, tourStatDto?.Total);
-                        break;
-                    case "/$TourId":
-                        var tripDtos = (await res.Content.ReadFromJsonAsync<PageResultDto<TripDto>>())?.Payload;
-                        Assert.NotNull(tripDtos);
-                        Assert.Single(tripDtos);
-                        break;
-                    case "/Trip/$TripId":
-                        var roomDtos = (await res.Content.ReadFromJsonAsync<PageResultDto<RoomDto>>())?.Payload;
-                        Assert.NotNull(roomDtos);
-                        Assert.Single(roomDtos);
-                        break;
-                }
+            case "BrowseMembers":
+                var memberDtos = (await resA1.Content.ReadFromJsonAsync<PageResultDto<GroupMemberDto>>())?.Payload;
+                Assert.NotNull(memberDtos);
+                Assert.Equal(memberA1.Id, memberDtos[0].Id);
+
+                memberDtos = (await resA2.Content.ReadFromJsonAsync<PageResultDto<GroupMemberDto>>())?.Payload;
+                Assert.NotNull(memberDtos);
+                Assert.Equal(memberA2.Id, memberDtos[0].Id);
                 break;
+            case "BrowseUserMember":
+                var userMemberDto = await resA1.Content.ReadFromJsonAsync<UserGroupMemberDto>();
+                Assert.Equal(groupA1.Id, userMemberDto?.GroupId);
+                Assert.Equal(memberA1.Id, userMemberDto?.Id);
+
+                userMemberDto = await resA2.Content.ReadFromJsonAsync<UserGroupMemberDto>();
+                Assert.Equal(groupA2.Id, userMemberDto?.GroupId);
+                Assert.Equal(memberA2.Id, userMemberDto?.Id);
+                break;
+            case "BrowseTours":
+                var tourDtos = (await resA1.Content.ReadFromJsonAsync<PageResultDto<TourDto>>(jsonOpts))?.Payload;
+                Assert.NotNull(tourDtos);
+                Assert.Single(tourDtos);
+                var tour = tourDtos[0];
+                Assert.Equal(tourA1.Id, tour.Id);
+
+                tourDtos = (await resA2.Content.ReadFromJsonAsync<PageResultDto<TourDto>>(jsonOpts))?.Payload;
+                Assert.NotNull(tourDtos);
+                Assert.Single(tourDtos);
+                tour = tourDtos[0];
+                Assert.Equal(tourA2.Id, tour.Id);
+                break;
+            case "GetTourStat":
+                var tourStatDto = await resA1.Content.ReadFromJsonAsync<TourStatDto>();
+                Assert.NotNull(tourStatDto);
+                Assert.Equal(1, tourStatDto.Total);
+                Assert.Equal(tourA1.CreatedAt, tourStatDto.LastAdded);
+
+                tourStatDto = await resA2.Content.ReadFromJsonAsync<TourStatDto>();
+                Assert.NotNull(tourStatDto);
+                Assert.Equal(1, tourStatDto.Total);
+                Assert.Equal(tourA2.CreatedAt, tourStatDto.LastAdded);
+                break;
+            case "BrowseTrips":
+                var tripDtos = (await resA1.Content.ReadFromJsonAsync<PageResultDto<TripDto>>())?.Payload;
+                Assert.NotNull(tripDtos);
+                Assert.Single(tripDtos);
+                var trip = tripDtos[0];
+                Assert.Equal(tripA1.Id, trip.Id);
+
+                tripDtos = (await resA2.Content.ReadFromJsonAsync<PageResultDto<TripDto>>())?.Payload;
+                Assert.NotNull(tripDtos);
+                Assert.Single(tripDtos);
+                trip = tripDtos[0];
+                Assert.Equal(tripA2.Id, trip.Id);
+                break;
+            case "BrowseRooms":
+                var roomDtos = (await resA1.Content.ReadFromJsonAsync<PageResultDto<RoomDto>>())?.Payload;
+                Assert.NotNull(roomDtos);
+                Assert.Single(roomDtos);
+                var room = roomDtos[0];
+                Assert.Equal(roomA1.Id, room.Id);
+
+                roomDtos = (await resA2.Content.ReadFromJsonAsync<PageResultDto<RoomDto>>())?.Payload;
+                Assert.NotNull(roomDtos);
+                Assert.Single(roomDtos);
+                room = roomDtos[0];
+                Assert.Equal(roomA2.Id, room.Id);
+                break;
+
         }
 
 
-        //Act-4, Create userB and login
-        (client, _) = await App.AuthenticatedClientAsync(userB);
+
+
         //Act-5, Try get group resources of group 1 while logged as userB (not belong to group 1), expect return 404
-        res = await client.SendAsync(new HttpRequestMessage(HttpMethod.Get, url));
+        var resB = await clientB.SendAsync(new HttpRequestMessage(HttpMethod.Get, urlA1));
+        Assert.Equal(HttpStatusCode.NotFound, resB.StatusCode);
+        resB = await clientB.SendAsync(new HttpRequestMessage(HttpMethod.Get, urlA2));
+        Assert.Equal(HttpStatusCode.NotFound, resB.StatusCode);
 
-        Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
+        var deleted = await db.GroupDb.Groups.Where(g=> g.Id == groupA1.Id).ExecuteDeleteAsync();
+        Assert.Equal(1, deleted);
+        resA1 = await clientA.SendAsync(new HttpRequestMessage(HttpMethod.Get, urlA1));
+        Assert.Equal(HttpStatusCode.NotFound, resA1.StatusCode);
 
-        //Act-6: Expect GSMiddleware throw 404 before Controller get first group in empty group list
-        await db.GroupDb.Groups.Where(g=> g.Id == group2.Id).ExecuteDeleteAsync();
-        res = await client.SendAsync(new HttpRequestMessage(HttpMethod.Get, url));
-        Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
-
-
-
-
-
-
-
+        deleted = await db.GroupDb.Groups.Where(g=> g.Id == groupA2.Id).ExecuteDeleteAsync();
+        Assert.Equal(1, deleted);
+        resA2 = await clientA.SendAsync(new HttpRequestMessage(HttpMethod.Get, urlA2));
+        Assert.Equal(HttpStatusCode.NotFound, resA2.StatusCode);
 
     }
 
