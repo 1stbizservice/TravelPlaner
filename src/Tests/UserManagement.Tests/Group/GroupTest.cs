@@ -1,0 +1,25 @@
+using System.Threading.Tasks;
+using Tp.GroupManagement.Models.Group;
+using Tp.UserManagement.Tests.Infrastructure;
+
+namespace Tp.UserManagement.Tests.GroupManagement;
+
+[Collection(ApiCollection.Name)]
+[Trait("Category", "GroupTest")]
+public class GroupTest(TestFactory app) : DbTestBase(app)
+{
+    [Fact]
+    public async Task Insert_2_members_same_user_of_1_group_expect_throw_constraint_err()
+    {
+        var owner = await App.CreateUserAsync("owner@mail.com");
+        var user = await App.CreateUserAsync();
+        var member1 = new AppGroupMember() { UserId = user.Id};
+        var member2 = new AppGroupMember() { UserId = user.Id};
+
+        var exp = await Assert.ThrowsAsync<Exception>(async () =>
+        {
+             var group = await App.CreateAndInsertGroupAsync(owner, member1, member2);
+        });
+
+    }
+}

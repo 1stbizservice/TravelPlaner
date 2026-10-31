@@ -40,6 +40,7 @@ public class GroupDbContext(DbContextOptions<GroupDbContext> options, ICurrentUs
         modelBuilder.Entity<AppGroupMember>().Property(g=>g.Id).ValueGeneratedOnAdd();
         modelBuilder.Entity<AppGroupMember>().Property(g=>g.GroupRole).HasDefaultValue(AppMemberRole.PARTICIPANT);
 
+        //modelBuilder.Entity<AppGroupMember>() .HasIndex(g =>new {g.UserId, g.GroupId}).HasFilter($" \"{nameof(AppGroupMember.UserId)}\" IS NOT NULL")  .IsUnique();
         modelBuilder.Entity<AppGroup>().HasMany(g=>g.Members).WithOne(m=>m.Group).HasForeignKey(m=>m.GroupId);
     }
 }
