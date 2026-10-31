@@ -304,6 +304,17 @@ public class GroupScopedTest(TestFactory app, ITestOutputHelper output) : DbTest
 
         Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
 
+        //Act-6: Expect GSMiddleware throw 404 before Controller get first group in empty group list
+        await db.GroupDb.Groups.Where(g=> g.Id == group2.Id).ExecuteDeleteAsync();
+        res = await client.SendAsync(new HttpRequestMessage(HttpMethod.Get, url));
+        Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
+
+
+
+
+
+
+
 
     }
 
