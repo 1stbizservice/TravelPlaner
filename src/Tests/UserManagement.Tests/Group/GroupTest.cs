@@ -1,4 +1,6 @@
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Tp.GroupManagement.Models.Group;
 using Tp.UserManagement.Tests.Infrastructure;
 
@@ -16,10 +18,11 @@ public class GroupTest(TestFactory app) : DbTestBase(app)
         var member1 = new AppGroupMember() { UserId = user.Id};
         var member2 = new AppGroupMember() { UserId = user.Id};
 
-        var exp = await Assert.ThrowsAsync<Exception>(async () =>
+        var exp = await Assert.ThrowsAsync<DbUpdateException>(async () =>
         {
              var group = await App.CreateAndInsertGroupAsync(owner, member1, member2);
         });
+        Assert.Contains("duplicate key value ", exp.InnerException?.Message);
 
     }
 }

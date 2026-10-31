@@ -89,6 +89,10 @@ namespace UserManagement.Features.GroupManagement.Data.Migrations
 
                     b.HasIndex("GroupId");
 
+                    b.HasIndex("UserId", "GroupId")
+                        .IsUnique()
+                        .HasFilter(" \"UserId\" IS NOT NULL");
+
                     b.ToTable("Members", "appgroup");
                 });
 
