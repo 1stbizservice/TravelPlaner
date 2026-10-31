@@ -26,6 +26,40 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
 {
     private readonly ITestOutputHelper _output = output;
 
+    [Fact]
+    public async Task Insert_update_room_capacity_outside_range_0_10_throw_constraint_exception()
+    {
+        await using var db = App.NewDbScope();
+        var user = await App.CreateUserAsync();
+        var group = await App.CreateAndInsertGroupAsync(user);
+        var (tour, trip, _) = TourHelper.InitTourEntities();
+        var room = new Room("Room 1", trip.Id, -1);
+        db.AsMember(group.Id, group.Members[0].Id);
+        var exp = await Assert.ThrowsAsync<DbUpdateException>(async () =>
+        {
+           TourHelper.AddTourEntities(db.TripDb, tour, trip, room);
+           await db.TripDb.SaveChangesAsync();
+        });
+        var pg = Assert.IsType<PostgresException>(exp.InnerException);
+        Assert.Equal(PostgresErrorCodes.CheckViolation, pg.SqlState);
+        Assert.Equal("CK_Rooms_Capacity", pg.ConstraintName);
+
+        db.TripDb.Rooms.Remove(room);
+        room = new Room("Room 1", trip.Id, 2);
+        db.TripDb.Rooms.Add(room);
+        await db.TripDb.SaveChangesAsync();
+
+        exp = await Assert.ThrowsAsync<DbUpdateException>(async () =>
+        {
+           await db.TripDb.Rooms.Where(r=> r.Id == room.Id) .ExecuteUpdateAsync((r)=> r.SetProperty(p=> p.Capacity, 11));
+        });
+        pg = Assert.IsType<PostgresException>(exp.InnerException);
+        Assert.Equal(PostgresErrorCodes.CheckViolation, pg.SqlState);
+        Assert.Equal("CK_Rooms_Capacity", pg.ConstraintName);
+
+
+
+    }
 
     [Fact]
     public async Task Assign_member_to_room_in_diffirent_trips_not_throw()
