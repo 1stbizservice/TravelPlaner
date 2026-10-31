@@ -16,14 +16,19 @@ using System.Net.Http.Json;
 using Tp.Cqrs.Common.Queries;
 using Tp.GroupManagement.Dto;
 using static Tp.UserManagement.Tests.TourManagement.TourHelper;
+using Xunit.Abstractions;
+using Tp.UserManagement.Tests.TourManagement;
+using Tp.TripManagement.Cqrs.Dtos;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Tp.UserManagement.Tests.GroupManagement;
 
 [Collection(ApiCollection.Name)]
 [Trait("Category", "GroupScopedTest")]
-public class GroupScopedTest(TestFactory app) : DbTestBase(app)
+public class GroupScopedTest(TestFactory app, ITestOutputHelper output) : DbTestBase(app)
 {
-
+    private readonly ITestOutputHelper _output = output;
     public static Guid SetNewGroupScope(DbScope db)
     {
         var groupId = Guid.NewGuid();
@@ -194,31 +199,105 @@ public class GroupScopedTest(TestFactory app) : DbTestBase(app)
     [InlineData("/Member")]
     [InlineData("", "Tour")]
     [InlineData("/Stat", "Tour")]
+    [InlineData("/$TourId", "Tour")]
+    [InlineData("/Trip/$TripId", "Tour")]
     public async Task Fetch_group_scoped_resources_from_not_belonging_user_throws_404(string endpoint, string controller = "Group")
     {
         await using var db = App.NewDbScope();
         //Act-1, Create userA and login
         var userA =  await App.CreateUserAsync("UserA@mail.com");
+        var userB = await App.CreateUserAsync("UserB@mail.com");
+
         var (client, _) = await App.AuthenticatedClientAsync(userA);
         //Act-2, Set new Group scope, add Group, GroupMember for UserA
-        var groupId = SetNewGroupScope(db);
-        var group1 = new AppGroup() {Id = groupId, Name = "Group 1 of UserA"};
-        var member1 = new AppGroupMember() {Id= Guid.NewGuid(),
-         GroupId = groupId, GroupRole = AppMemberRole.PRIMARY,
-         UserId = userA.Id};
+        var group2 = await App.CreateAndInsertGroupAsync(userB);
+          var group3 = await  App.CreateAndInsertGroupAsync(userA);
+        var group1 = await App.CreateAndInsertGroupAsync(userA);
 
-        db.GroupDb.Groups.Add(group1);
-        db.GroupDb.Members.Add(member1);
 
-        await db.GroupDb.SaveChangesAsync();
+        var (tour, trip, room) = TourHelper.InitTourEntities();
+        db.AsMember(group1.Id, group1.Members[0].Id);
+        db.TripDb.Tours.Add(tour);
+        db.TripDb.Trips.Add(trip);
+        db.TripDb.Rooms.Add(room);
+        await db.TripDb.SaveChangesAsync();
+
+
         //Act-3, Try get group resources of group 1 with user A, expect return 200
-        var  url = $"/api/{controller}/{groupId}{endpoint}?PageNumber=1&PageSize=10";
+        var  url = $"/api/{controller}/{group1.Id}{endpoint}?PageNumber=1&PageSize=10";
+        url = url.Replace("$TourId", tour.Id.ToString());
+        url = url.Replace("$TripId", trip.Id.ToString());
         var res = await client.SendAsync(new HttpRequestMessage(HttpMethod.Get,url ));
+         var str = await res.Content.ReadAsStringAsync();
+
+                        _output.WriteLine($"Bugs: {url}, {str}");
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+
+        var jsonOpts = new JsonSerializerOptions()
+        {
+             PropertyNameCaseInsensitive = true
+        };
+        jsonOpts.Converters.Add(new JsonStringEnumConverter());
+
+
+
+        switch (controller)
+        {
+            case "Group":
+                switch (endpoint)
+                {
+                    case "":
+                        //GroupDto
+                        var groupDto = await res.Content.ReadFromJsonAsync<GroupDto>();
+                        Assert.Equal(group1.Id, groupDto?.Id);
+                        break;
+                    case "/Members":
+                        var memberDtos = (await res.Content.ReadFromJsonAsync<PageResultDto<GroupMemberDto>>())?.Payload;
+                        Assert.NotNull(memberDtos);
+                        Assert.All(memberDtos, (member)=> Assert.Equal(group1.Id, member.GroupId));
+                        break;
+                    case "/Member":
+                        var userMemberDto = await res.Content.ReadFromJsonAsync<UserGroupMemberDto>();
+                        Assert.Equal(group1.Id, userMemberDto?.GroupId);
+                        Assert.Equal(group1.Members[0].Id, userMemberDto?.Id);
+                        break;
+                    case "/Stat":
+
+
+                        var groupStatDto = await res.Content.ReadFromJsonAsync<GroupStatDto>();
+
+                        Assert.Equal(2, groupStatDto?.GroupsCount);
+                        break;
+                }
+                break;
+            case "Tour":
+                switch (endpoint)
+                {
+                    case "":
+                        var tourDtos = (await res.Content.ReadFromJsonAsync<PageResultDto<TourDto>>(jsonOpts))?.Payload;
+                        Assert.NotNull(tourDtos);
+                        Assert.Single(tourDtos);
+                        break;
+                    case "/Stat":
+                        var tourStatDto = await res.Content.ReadFromJsonAsync<TourStatDto>();
+                        Assert.Equal(1, tourStatDto?.Total);
+                        break;
+                    case "/$TourId":
+                        var tripDtos = (await res.Content.ReadFromJsonAsync<PageResultDto<TripDto>>())?.Payload;
+                        Assert.NotNull(tripDtos);
+                        Assert.Single(tripDtos);
+                        break;
+                    case "/Trip/$TripId":
+                        var roomDtos = (await res.Content.ReadFromJsonAsync<PageResultDto<RoomDto>>())?.Payload;
+                        Assert.NotNull(roomDtos);
+                        Assert.Single(roomDtos);
+                        break;
+                }
+                break;
+        }
 
 
         //Act-4, Create userB and login
-        var userB = await App.CreateUserAsync("UserB@mail.com");
         (client, _) = await App.AuthenticatedClientAsync(userB);
         //Act-5, Try get group resources of group 1 while logged as userB (not belong to group 1), expect return 404
         res = await client.SendAsync(new HttpRequestMessage(HttpMethod.Get, url));

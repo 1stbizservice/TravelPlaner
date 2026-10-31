@@ -9,6 +9,7 @@ using Tp.Cqrs.Common.Queries;
 using Tp.EF.OrderExtension;
 using Tp.EF.OrderExtension.Types;
 using Tp.GroupManagement.Dto;
+using Tp.GroupManagement.GroupScoped;
 using Tp.GroupManagement.Models.Group;
 using TP.EF.OrderExtension.Types;
 
@@ -33,7 +34,7 @@ public class GetGroupQueryValidator : AbstractValidator<GetGroupQuery>
         Include(new QuerySortValidator<AppGroup>());
     }
 }
-public class GetGroupQueryHandler(GroupDbContext dbContext, ICurrentUser currentUser) : IRequestHandler<GetGroupQuery, PageResultDto<GroupDto>>
+public class GetGroupQueryHandler(GroupDbContext dbContext, ICurrentUser currentUser, IGSContext gsContext) : IRequestHandler<GetGroupQuery, PageResultDto<GroupDto>>
 {
     public async Task<PageResultDto<GroupDto>> Handle(GetGroupQuery request, CancellationToken cancellationToken)
     {
@@ -41,6 +42,10 @@ public class GetGroupQueryHandler(GroupDbContext dbContext, ICurrentUser current
         var filterName = request.Filter.Name;
         var filterCreatedAtFrom = request.Filter.CreatedAtFrom;
         var filterCreatedAtTo = request.Filter.CreatedAtTo;
+        // if (gsContext.GroupId != Guid.Empty)
+        // {
+        //     query = query.Where(g=> g.Id == gsContext.GroupId);
+        // }
         if (filterName is not null) query = query.Where(g=> g.Name.ToLower().Contains(filterName.ToLower()));
         if (filterCreatedAtFrom is not null) query = query.Where(g=> g.CreatedAt >= filterCreatedAtFrom);
         if (filterCreatedAtTo is not null) query = query.Where(g=> g.CreatedAt < filterCreatedAtTo);
