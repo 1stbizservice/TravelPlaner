@@ -21,24 +21,22 @@ public class GroupController(ISender sender) : ControllerBase
     {
         return await sender.Send(new GetGroupQuery(PageNumber, PageSize, Sorts ?? [], Filter ), ct);
     }
-     [HttpGet("stat", Name = "GroupStat")]
+     [HttpGet("Stat", Name = "GroupStat")]
     [Authorize(Policy = Policies.SOFT)]
     public async Task<ActionResult<GroupStatDto>> GetGroupStat(CancellationToken ct)
     {
         return await sender.Send(new GetGroupStatQuery(), ct);;
     }
-    [HttpGet("{GroupId}", Name = "Single")]
+    [HttpGet("{GroupId:guid}", Name = "Single")]
     [Authorize(Policy = Policies.SOFT)]
     [GroupScoped]
-    public async Task<ActionResult<GroupDto>> GetGroupWithId(int PageNumber, int PageSize, [FromQuery] IReadOnlyList<SortTerm>? Sorts,CancellationToken ct)
+    public async Task<ActionResult<GroupDto>> GetGroupWithId(CancellationToken ct)
     {
-        var result =  await sender.Send(new GetGroupQuery(PageNumber, PageSize, Sorts ?? [], new GetGroupQueryFilter(null, null, null) ), ct);
-        if (result.Payload.Count > 0)
-            return result.Payload.First();
-        throw new NotFoundException("groupId is invalid ");
+        var result =  await sender.Send(new GetGroupQuery(1, 10,  [], new GetGroupQueryFilter(null, null, null) ), ct);
+       return result.Payload.FirstOrDefault() ?? throw new NotFoundException("Group is deleted or modified");
     }
 
-    [HttpGet("{GroupId}/Members")]
+    [HttpGet("{GroupId:guid}/Members")]
     [Authorize(Policy = Policies.SOFT)]
     [GroupScoped]
     public async Task<ActionResult<PageResultDto<GroupMemberDto>>> GetGroupMembers(int PageNumber, int PageSize, [FromQuery] IReadOnlyList<SortTerm>? Sorts, [FromQuery] GetGroupMemberQueryFilter Filter, CancellationToken ct)
