@@ -273,11 +273,13 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
     }
 
     [Theory]
-    [InlineData("dateTo")]
-    [InlineData("-dateTo")]
-    [InlineData("dateFrom")]
-    [InlineData("-dateFrom")]
-    public async Task Browse_trips_with_sorts_correct(string sortBy)
+    [InlineData("dateTo", "trip1,trip2")]
+    [InlineData("-dateTo", "trip2,trip1")]
+    [InlineData("dateFrom", "trip2,trip1")]
+    [InlineData("-dateFrom", "trip1,trip2")]
+    [InlineData("location", "trip1,trip2")]
+    [InlineData("-location", "trip2,trip1")]
+    public async Task Browse_trips_with_sorts_correct(string sortBy, string expectedOrder)
     {
         await using var db = App.NewDbScope();
         var (user, group, userMember, tour, trip, _, client, _) = await InitUserGroupWithScopedTourEntities(db);
@@ -290,9 +292,10 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
 
         var uri = $"/api/Tour/{group.Id}/{tour.Id}?pageSize=50&pageNumber=1&sort={sortBy}";
         var res = await client.GetAsync(uri);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         var page = await res.Content.ReadFromJsonAsync<PageResultDto<TripDto>>();
         Assert.NotNull(page);
-         if (sortBy == "dateFrom" || sortBy == "-dateTo")
+         if (expectedOrder == "trip2,trip1")
         {
             (trip1, trip2) = (trip2, trip1);
         }
