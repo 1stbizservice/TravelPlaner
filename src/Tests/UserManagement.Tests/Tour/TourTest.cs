@@ -256,6 +256,7 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
         var tour2 = new Tour("tour 2");
         db.TripDb.Tours.AddRange(tour1, tour2);
         await db.TripDb.SaveChangesAsync();
+        await db.TripDb.Tours.Where(t=> t.Id == tour1.Id).ExecuteUpdateAsync(t=> t.SetProperty(x=>x.CreatedAt, new DateTime(2026, 11, 1, 0, 0, 0,  DateTimeKind.Utc)));
         await db.TripDb.Tours.Where(t=> t.Id == tour2.Id).ExecuteUpdateAsync(t=> t.SetProperty(x=>x.CreatedAt, new DateTime(2026, 11, 10, 0, 0, 0,  DateTimeKind.Utc)));
 
 

@@ -64,7 +64,7 @@ public class GetToursHandler(TripDbContext dbContext) : IRequestHandler<GetTours
 
         var filterName = request.Filter.Name;
         var filterCreatedFrom = request.Filter.CreatedFrom;
-        var filterCreatedTo = request.Filter.CreatedTo;
+        var filterCreatedTo = request.Filter.CreatedTo?.AddDays(1);
         var filterStatus = request.Filter.Status;
         var filterTourId = request.Filter.TourId;
 
