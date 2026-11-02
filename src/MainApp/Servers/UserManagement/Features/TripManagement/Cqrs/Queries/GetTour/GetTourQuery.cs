@@ -64,13 +64,13 @@ public class GetToursHandler(TripDbContext dbContext) : IRequestHandler<GetTours
 
         var filterName = request.Filter.Name;
         var filterCreatedFrom = request.Filter.CreatedFrom;
-        var filterCreatedTo = request.Filter.CreatedTo;
+        var filterCreatedTo = request.Filter.CreatedTo?.AddDays(1);
         var filterStatus = request.Filter.Status;
         var filterTourId = request.Filter.TourId;
 
         if (!String.IsNullOrEmpty(filterName)) tours = tours.Where(t=>t.Name.Contains(filterName));
         if (filterCreatedFrom is not null) tours = tours.Where(t=>t.CreatedAt >= filterCreatedFrom);
-        if (filterCreatedTo is not null) tours = tours.Where(t=>t.CreatedAt >= filterCreatedTo);
+        if (filterCreatedTo is not null) tours = tours.Where(t=>t.CreatedAt <= filterCreatedTo);
         if (filterStatus is not null) tours = tours.Where(t=>t.Status == filterStatus);
         if (filterTourId is not null) tours = tours.Where(t=>t.Id == filterTourId);
 

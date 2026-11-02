@@ -75,7 +75,12 @@ builder.Services
 
 builder.Services.TpAddGlobalExceptionHandlers();
 
-builder.Services.AddControllers().ConfigureApiBehaviorOptions(options =>
+builder.Services.AddControllers(
+    options=>
+    {
+        options.ModelBinderProviders.Insert(0, new UtcDateTimeModelBinderProvider());
+    }
+).ConfigureApiBehaviorOptions(options =>
 {
     options.InvalidModelStateResponseFactory = (ctx) => throw new InvalidPayloadException(ctx.ModelState);
 }).AddJsonOptions(options =>

@@ -204,11 +204,7 @@ public class GroupScopedTest(TestFactory app, ITestOutputHelper output) : DbTest
     public async Task Fetch_group_scoped_resources_from_not_belonging_user_throws_404( string name, string endpoint, string controller = "Group")
     {
         await using var db = App.NewDbScope();
-         var jsonOpts = new JsonSerializerOptions()
-        {
-             PropertyNameCaseInsensitive = true
-        };
-        jsonOpts.Converters.Add(new JsonStringEnumConverter());
+
         const string urlPattern = "/api/$controller/$groupId$endpoint?PageNumber=1&PageSize=10";
         //Arrange: Add users, groups, tours, trips, rooms
         var userA =  await App.CreateUserAsync("UserA@mail.com");
@@ -297,13 +293,13 @@ public class GroupScopedTest(TestFactory app, ITestOutputHelper output) : DbTest
                 Assert.Equal(memberA2.Id, userMemberDto?.Id);
                 break;
             case "BrowseTours":
-                var tourDtos = (await resA1.Content.ReadFromJsonAsync<PageResultDto<TourDto>>(jsonOpts))?.Payload;
+                var tourDtos = (await resA1.Content.ReadFromJsonAsync<PageResultDto<TourDto>>(ApiHelper.JsonEnumOptions()))?.Payload;
                 Assert.NotNull(tourDtos);
                 Assert.Single(tourDtos);
                 var tour = tourDtos[0];
                 Assert.Equal(tourA1.Id, tour.Id);
 
-                tourDtos = (await resA2.Content.ReadFromJsonAsync<PageResultDto<TourDto>>(jsonOpts))?.Payload;
+                tourDtos = (await resA2.Content.ReadFromJsonAsync<PageResultDto<TourDto>>(ApiHelper.JsonEnumOptions()))?.Payload;
                 Assert.NotNull(tourDtos);
                 Assert.Single(tourDtos);
                 tour = tourDtos[0];
