@@ -272,22 +272,30 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
 
     }
 
-    [Fact]
-    public async Task Browse_trips_with_sorts_correct()
+    [Theory]
+    [InlineData("dateTo")]
+    [InlineData("-dateTo")]
+    [InlineData("dateFrom")]
+    [InlineData("-dateFrom")]
+    public async Task Browse_trips_with_sorts_correct(string sortBy)
     {
         await using var db = App.NewDbScope();
-        var (user, group, userMember, tour, trip1, room, client, _) = await InitUserGroupWithScopedTourEntities(db);
+        var (user, group, userMember, tour, trip, _, client, _) = await InitUserGroupWithScopedTourEntities(db);
         var trip2 = new Trip("Location trip 2", new DateOnly(2026, 10, 28), new DateOnly(2026, 10, 31), tour.Id);
-        db.TripDb.Trips.Add(trip2);
+        var trip1 = new Trip("Location trip 1", new DateOnly(2026, 10, 29), new DateOnly(2026, 10, 30), tour.Id);
+        db.TripDb.Trips.Remove(trip);
+        db.TripDb.Trips.AddRange(trip2, trip1);
+
         await db.TripDb.SaveChangesAsync();
-        await db.TripDb.Trips.Where(t=> t.Id == trip1.Id).ExecuteUpdateAsync((t)=> t
-            .SetProperty(x=> x.DateFrom, new DateOnly(2026, 10,29))
-            .SetProperty(x=>x.DateTo, new DateOnly(2026, 10, 30))
-        );
-        var uri = $"/api/Tour/{group.Id}/{tour.Id}?pageSize=50&pageNumber=1&sort=dateTo";
+
+        var uri = $"/api/Tour/{group.Id}/{tour.Id}?pageSize=50&pageNumber=1&sort={sortBy}";
         var res = await client.GetAsync(uri);
         var page = await res.Content.ReadFromJsonAsync<PageResultDto<TripDto>>();
         Assert.NotNull(page);
+         if (sortBy == "dateFrom" || sortBy == "-dateTo")
+        {
+            (trip1, trip2) = (trip2, trip1);
+        }
         Assert.Collection(page.Payload,
             (trip)=> Assert.Equal(trip1.Id, trip.Id),
             (trip)=> Assert.Equal(trip2.Id, trip.Id)

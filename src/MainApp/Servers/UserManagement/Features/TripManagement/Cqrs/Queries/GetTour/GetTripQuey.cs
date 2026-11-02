@@ -23,7 +23,7 @@ public record GetTripQuery( Guid TourId, GetTripsFilter? Filter, int PageNumber,
     {
         ["location"] = new SortSpec<Trip, string>(t=>t.Location),
         ["dateFrom"] = new SortSpec<Trip, DateOnly>(t=>t.DateFrom),
-        ["dateTo"] = new  SortSpec<Trip, DateOnly>(t=>t.DateFrom),
+        ["dateTo"] = new  SortSpec<Trip, DateOnly>(t=>t.DateTo),
     }.ToFrozenDictionary();
     public IReadOnlyDictionary<string, ISortSpec<Trip>> SortMaps => this.Maps;
 }
