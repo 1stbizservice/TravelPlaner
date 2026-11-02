@@ -70,7 +70,7 @@ public class GetToursHandler(TripDbContext dbContext) : IRequestHandler<GetTours
 
         if (!String.IsNullOrEmpty(filterName)) tours = tours.Where(t=>t.Name.Contains(filterName));
         if (filterCreatedFrom is not null) tours = tours.Where(t=>t.CreatedAt >= filterCreatedFrom);
-        if (filterCreatedTo is not null) tours = tours.Where(t=>t.CreatedAt >= filterCreatedTo);
+        if (filterCreatedTo is not null) tours = tours.Where(t=>t.CreatedAt <= filterCreatedTo);
         if (filterStatus is not null) tours = tours.Where(t=>t.Status == filterStatus);
         if (filterTourId is not null) tours = tours.Where(t=>t.Id == filterTourId);
 
