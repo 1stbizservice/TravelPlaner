@@ -271,6 +271,40 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
 
 
     }
+
+    [Theory]
+    [InlineData("dateTo", "trip1,trip2")]
+    [InlineData("-dateTo", "trip2,trip1")]
+    [InlineData("dateFrom", "trip2,trip1")]
+    [InlineData("-dateFrom", "trip1,trip2")]
+    [InlineData("location", "trip1,trip2")]
+    [InlineData("-location", "trip2,trip1")]
+    public async Task Browse_trips_with_sorts_correct(string sortBy, string expectedOrder)
+    {
+        await using var db = App.NewDbScope();
+        var (user, group, userMember, tour, trip, _, client, _) = await InitUserGroupWithScopedTourEntities(db);
+        var trip2 = new Trip("Location trip 2", new DateOnly(2026, 10, 28), new DateOnly(2026, 10, 31), tour.Id);
+        var trip1 = new Trip("Location trip 1", new DateOnly(2026, 10, 29), new DateOnly(2026, 10, 30), tour.Id);
+        db.TripDb.Trips.Remove(trip);
+        db.TripDb.Trips.AddRange(trip2, trip1);
+
+        await db.TripDb.SaveChangesAsync();
+
+        var uri = $"/api/Tour/{group.Id}/{tour.Id}?pageSize=50&pageNumber=1&sort={sortBy}";
+        var res = await client.GetAsync(uri);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        var page = await res.Content.ReadFromJsonAsync<PageResultDto<TripDto>>();
+        Assert.NotNull(page);
+         if (expectedOrder == "trip2,trip1")
+        {
+            (trip1, trip2) = (trip2, trip1);
+        }
+        Assert.Collection(page.Payload,
+            (trip)=> Assert.Equal(trip1.Id, trip.Id),
+            (trip)=> Assert.Equal(trip2.Id, trip.Id)
+        );
+
+    }
     private async Task<(AppUser, AppGroup, AppGroupMember, Tour, Trip, Room, HttpClient, CookieContainer)> InitUserGroupWithScopedTourEntities(DbScope db, params AppGroupMember[] participants)
     {
         var user = await App.CreateUserAsync("group.owner@mail.com");
