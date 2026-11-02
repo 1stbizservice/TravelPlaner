@@ -1,6 +1,8 @@
 // [Claude.Agent] TP-47 template. Signatures are the contract the tests use; Minh writes the bodies.
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Docker.DotNet.Handler.Abstractions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Mvc.Testing.Handlers;
@@ -90,4 +92,15 @@ public static class ApiHelper
     {
         HandleCookies = false
     });
+
+    public static JsonSerializerOptions JsonEnumOptions()
+    {
+        var opt =  new JsonSerializerOptions()
+        {
+             PropertyNameCaseInsensitive = true
+
+        };
+        opt.Converters.Add(new JsonStringEnumConverter());
+        return opt;
+    }
 }

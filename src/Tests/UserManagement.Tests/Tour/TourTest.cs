@@ -243,6 +243,33 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
 
     }
 
+    [Fact]
+    public async Task Browse_tour_filter_correct()
+    {
+        var user = await App.CreateUserAsync();
+        var (client, _) = await App.AuthenticatedClientAsync(user);
+        var group = await App.CreateAndInsertGroupAsync(user);
+        await using var db = App.NewDbScope();
+        db.AsMember(group.Id, group.Members[0].Id);
+
+        var tour1 = new Tour("tour 1");
+        var tour2 = new Tour("tour 2");
+        db.TripDb.Tours.AddRange(tour1, tour2);
+        await db.TripDb.SaveChangesAsync();
+        await db.TripDb.Tours.Where(t=> t.Id == tour2.Id).ExecuteUpdateAsync(t=> t.SetProperty(x=>x.CreatedAt, new DateTime(2026, 11, 10, 0, 0, 0,  DateTimeKind.Utc)));
+
+
+        var dateToStr = "2026-11-05";
+
+        var uri = $"/api/Tour/{group.Id}?pageSize=50&pageNumber=1&CreatedTo={dateToStr}";
+        var res = await client.GetAsync(uri);
+        var page = await res.Content.ReadFromJsonAsync<PageResultDto<TourDto>>(ApiHelper.JsonEnumOptions());
+        Assert.NotNull(page);
+        Assert.Single(page.Payload);
+        Assert.Equal(tour1.Id, page.Payload[0].Id);
+
+
+    }
     private async Task<(AppUser, AppGroup, AppGroupMember, Tour, Trip, Room, HttpClient, CookieContainer)> InitUserGroupWithScopedTourEntities(DbScope db, params AppGroupMember[] participants)
     {
         var user = await App.CreateUserAsync("group.owner@mail.com");
