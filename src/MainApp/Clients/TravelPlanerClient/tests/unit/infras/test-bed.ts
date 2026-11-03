@@ -22,3 +22,9 @@ export function useCleanBrowserState() {
     })
 }
 
+/** Pre-select group/tour the way the browsing pages do (withSaveSelected reads these keys in onInit).
+ *  Call AFTER useCleanBrowserState's beforeEach and BEFORE injecting GroupStore/TourStore. */
+export function preselect(groupId: string, tourId?: string) {
+    localStorage.setItem('selectedgroupId', groupId);
+    if (tourId) localStorage.setItem('selectedtourId', tourId);
+}
