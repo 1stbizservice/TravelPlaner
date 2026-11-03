@@ -9,6 +9,7 @@ name: CI
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 
@@ -23,6 +24,7 @@ permissions:
 
 jobs:
   changes:
+    if: github.event_name == 'push' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -42,6 +44,7 @@ jobs:
 
 
   backend:
+    if: github.event_name == 'push' || !github.event.pull_request.draft
     name: Backend — build + test
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -83,7 +86,7 @@ jobs:
 
   frontend:
     needs: changes
-    if: needs.changes.outputs.client == 'true' || github.event_name == 'push'
+    if: needs.changes.outputs.client == 'true' || github.event_name == 'push' || !github.event.pull_request.draft
     name: Frontend — build + unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
