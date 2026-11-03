@@ -1,4 +1,4 @@
-import {Injectable} from "@angular/core";
+import {Injectable, Service} from "@angular/core";
 import {seedWorld, SeedRoom, SeedTrip, TourWorld} from "./tour-fixture";
 
 /**
@@ -12,7 +12,7 @@ import {seedWorld, SeedRoom, SeedTrip, TourWorld} from "./tour-fixture";
  *   world.data.rooms.push({...});
  *   const store = app.get(TourEditorStore);
  */
-@Injectable({providedIn: 'root'})
+@Service()
 export class FakeTourWorld {
     data: TourWorld = seedWorld();
 

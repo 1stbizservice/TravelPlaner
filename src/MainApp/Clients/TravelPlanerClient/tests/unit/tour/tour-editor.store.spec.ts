@@ -10,10 +10,12 @@ import {GroupRepo} from "../../../src/app/pages/tour/cldomain/group.repo";
 import {TripRepo} from "../../../src/app/pages/tour/cldomain/trip.repo";
 import {RosterStore} from "../../../src/app/pages/tour/clapp/members-roster.store";
 import {IDS} from "../infras/fixtures/tour-fixture";
+import {TestBed} from "@angular/core/testing";
 
 describe('TourEditorStore', ()=> {
     useCleanBrowserState();
     let app : ReturnType<typeof setupTestBed>;
+
     beforeEach(()=> {
         preselect(IDS.G1, IDS.T1);
         app = setupTestBed([
@@ -25,6 +27,21 @@ describe('TourEditorStore', ()=> {
             RosterStore
         ])
     })
+    it('add saved room to draft deleted after store delete', ()=> {
+        let tourStore = app.get(TourStore);
+        let tourEditorStore = app.get(TourEditorStore);
+        app.tick();
+        let tripIds = Object.values(tourEditorStore.MergedTrips()).map(t=> t.id);
+        let tripsOfTour1 = [IDS.TRIP_A, IDS.TRIP_B, IDS.TRIP_C];
+        expect(tripIds).toEqual(expect.arrayContaining(tripsOfTour1))
+        expect(tourStore.selectedEntityId()).equal(IDS.T1);
+        tourEditorStore.deleteTrip(IDS.TRIP_A);
+        expect.assert.isTrue( tourEditorStore.TripsDraft().deleted.has(IDS.TRIP_A));
+
+    })
+
+
+
 
 
 })

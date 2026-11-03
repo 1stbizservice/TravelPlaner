@@ -255,7 +255,7 @@ export const TourEditorStore = signalStore(
                     expand(page => {
                         let totalPages =  CalculateTotalPages(page.pageSize, page.total);
                         let nextPage = CalculateNextPage(page.pageNumber, totalPages);
-                        return page.pageNumber < totalPages ? tripRepo.loadTrips(tourId, groupId, nextPage, DefaultPageSize, []) : EMPTY
+                        return page.pageNumber < totalPages ? tripRepo.loadTrips(tourId, groupId, DefaultPageSize,nextPage, []) : EMPTY
                     }),
                     tap(page => {
                         const trips = page.payload.map<Trip>(t=> ({id: t.id, location: t.location, dateFrom: t.dateFrom, dateTo: t.dateTo, allocs: t.allocs}))
