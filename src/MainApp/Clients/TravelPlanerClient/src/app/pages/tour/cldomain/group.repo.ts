@@ -55,25 +55,13 @@ export const GroupMemberFilterFields = {
 export type GroupMemberFilter = FilterFrom<typeof GroupMemberFilterFields>
 export enum GroupMemberSort { Name='Name', Role='Role'}
 
-
-@Service()
-export class GroupRepo {
-    private readonly GroupClient = inject(GroupClient);
-    loadGroups(pageNumber: number, pageSize: number, sorts: string[], filter: GroupFilter) : Observable<PageDto<EGroupDto>> {
-        return  this.GroupClient.many(pageNumber, pageSize, sorts, filter.Name, filter.CreatedAtFrom, filter.CreatedAtTo)
-    }
-    loadGroupMembers(groupId: string, pageNumber: number, pageSize: number, sorts: string[], filter: GroupMemberFilter) : Observable<PageDto<EGroupMemberDto>> {
-        return  this.GroupClient.members(pageNumber, pageSize, sorts, filter.Name, filter.Role, groupId);
-    }
+export abstract class GroupRepo {
+    abstract loadGroups(pageNumber: number, pageSize: number, sorts: string[], filter: GroupFilter) : Observable<PageDto<EGroupDto>>;
+    abstract loadGroupMembers(groupId: string, pageNumber: number, pageSize: number, sorts: string[], filter: GroupMemberFilter) : Observable<PageDto<EGroupMemberDto>>;
+    abstract loadGroupsStat() : Observable<GroupStat>;
+    abstract loadUserMember(groupId: string) : Observable<EUserGroupMemberDto>;
     groupEntityConverter : EntityConvert<Group, EGroupDto> = (pl: EGroupDto) => ({id: pl.id, name: pl.name, description: pl.description, totalMembers: pl.totalMembers, createdAt: pl.createdAt})
     groupMemberEntityConverter : EntityConvert<GroupMember, EGroupMemberDto> = (pl: EGroupMemberDto) => ({id: pl.id, name: pl.name, groupId: pl.groupId, groupRole: pl.role})
-
-    loadGroupsStat() : Observable<GroupStat>{
-        return this.GroupClient.groupStat();
-    }
-    loadUserMember(groupId: string) : Observable<EUserGroupMemberDto> {
-        return this.GroupClient.currentMember(groupId);
-    }
 
     extractPermission(actor: EUserGroupMemberDto, member: GroupMember) :MemberPermission  {
         if (actor.id === member.id) return readOnlyPerm;
@@ -87,6 +75,26 @@ export class GroupRepo {
         if (actor.role === AppMemberRole.PRIMARY) return [AppMemberRole.PARTICIPANT]
         return []
     }
+}
+
+@Injectable()
+export class ApiGroupRepo extends GroupRepo {
+    private readonly GroupClient = inject(GroupClient);
+    loadGroups(pageNumber: number, pageSize: number, sorts: string[], filter: GroupFilter) : Observable<PageDto<EGroupDto>> {
+        return  this.GroupClient.many(pageNumber, pageSize, sorts, filter.Name, filter.CreatedAtFrom, filter.CreatedAtTo)
+    }
+    loadGroupMembers(groupId: string, pageNumber: number, pageSize: number, sorts: string[], filter: GroupMemberFilter) : Observable<PageDto<EGroupMemberDto>> {
+        return  this.GroupClient.members(pageNumber, pageSize, sorts, filter.Name, filter.Role, groupId);
+    }
+
+    loadGroupsStat() : Observable<GroupStat>{
+        return this.GroupClient.groupStat();
+    }
+    loadUserMember(groupId: string) : Observable<EUserGroupMemberDto> {
+        return this.GroupClient.currentMember(groupId);
+    }
+
+
 }
 
 export interface MemberPermission {

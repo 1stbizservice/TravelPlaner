@@ -20,7 +20,14 @@ import {
     withPagination
 } from "./pager.feature-store";
 import {GroupStore} from "./group.store";
-import {ETourDto, TourFilter, TourRepo, TourSortCategory, TourStat} from "../cldomain/tour.repo";
+import {
+    ETourDto,
+    TourFilter,
+    ApiTourRepo,
+    TourSortCategory,
+    TourStat,
+    TourRepo
+} from "../cldomain/tour.repo";
 import {rxMethod} from "@ngrx/signals/rxjs-interop";
 import {distinctUntilChanged, filter, pipe, switchMap, tap} from "rxjs";
 import {tapResponse} from "@ngrx/operators";
