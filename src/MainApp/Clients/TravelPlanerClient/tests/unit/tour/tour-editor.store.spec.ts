@@ -118,6 +118,15 @@ describe('TourEditorStore', ()=> {
         expect(tourEditorStore.RoomsDraft()[IDS.TRIP_B].deleted.length).toEqual(0);
 
     })
+    it('add duplicated member into rooms get ignore', ()=> {
+        let tourEditorStore = app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        expect(tourEditorStore.MergedRooms()[IDS.TRIP_A][IDS.ROOM_A1_FULL].memberIds.filter(id => id === IDS.M1).length).toEqual(1)
+        tourEditorStore.addRoomMembers(IDS.ROOM_A1_FULL, [IDS.M1])
+        expect(tourEditorStore.MergedRooms()[IDS.TRIP_A][IDS.ROOM_A1_FULL].memberIds.filter(id => id === IDS.M1).length).toEqual(1)
+
+    })
 
 
 

@@ -205,7 +205,7 @@
                                     <span></span>
                                 </div>
                             } @else {
-                                @let selected = memberDraftStore.selectedRoomIds().has(member.id);
+                                @let selected = memberDraftStore.selected().has(member.id);
                                 <div class="tp-grid__row" [class.is-selected]="selected"  [attr.data-row-id]="member.id" [class.is-new]="member.id === justAddedId()" >
                                     <label class="tp-check">
                                         <input type="checkbox" [checked]="selected" (change)="toggleRow(member.id, selected)"  />

@@ -427,7 +427,7 @@ export const TourEditorStore = signalStore(
         },
         removeSelectedRooms: ()=> {
             const tripId = store.selectedTripId();
-            const selectedRooms = store.selectedRoomIds();
+            const selectedRooms = store.effectiveSelected();
             const newDraft = store.sliceService.removeManyFrom(store.ScopeRoomsDraft(), selectedRooms);
             patchState(store, {
                 RoomsDraft: {...store.RoomsDraft(), [tripId]: newDraft }
@@ -450,7 +450,8 @@ export const TourEditorStore = signalStore(
         addRoomMembers: (roomId: string, ids: Array<string>) => {
             const tripId = store.selectedTripId();
             const room : Room = {...store.ScopeMergedRoomsRecord()[roomId]};
-            room.memberIds = [...room.memberIds, ...ids];
+            const membersSet= new Set(room.memberIds).union(new Set(ids));
+            room.memberIds = [...membersSet];
             const patches = withMemberMoves(store.ScopeMergedRooms(), [room]);
             patchState(store, {
                 RoomsDraft: {...store.RoomsDraft(), [tripId]: store.sliceService.upsertManyIn(store.ScopeRoomsDraft(), patches, store.ScopeRoomsBase())}

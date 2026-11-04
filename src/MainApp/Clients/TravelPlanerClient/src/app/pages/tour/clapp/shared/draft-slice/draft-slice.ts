@@ -48,7 +48,8 @@ export class DraftSliceService {
             return {...source, added};
         }
         const {[id]: _, ...updated} = source.updated;
-        return {...source, updated, deleted: [...source.deleted, id]}
+        let deleted = new Set(source.deleted).union(new Set([id]))
+        return {...source, updated, deleted: [...deleted]}
     }
     removeManyFrom<T extends { id: string }>(
         source: DraftSlice<T>,
@@ -58,7 +59,7 @@ export class DraftSliceService {
 
         const added = { ...source.added };         // copy once each: O(n)
         const updated = { ...source.updated };
-        const deleted =  new Set(...source.deleted);
+        const deleted =  new Set(source.deleted);
 
         for (const id of ids) {                    // O(k)
             if (id in added) {
