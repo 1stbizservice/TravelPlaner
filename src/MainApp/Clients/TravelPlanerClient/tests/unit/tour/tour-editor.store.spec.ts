@@ -127,6 +127,15 @@ describe('TourEditorStore', ()=> {
         expect(tourEditorStore.MergedRooms()[IDS.TRIP_A][IDS.ROOM_A1_FULL].memberIds.filter(id => id === IDS.M1).length).toEqual(1)
 
     })
+    it('remove same room twice from a trip, only get 1 in draft deleted', ()=> {
+        let tourEditorStore = app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        tourEditorStore.removeRoom(IDS.ROOM_A1_FULL);
+        tourEditorStore.removeRoom(IDS.ROOM_A1_FULL);
+        expect(tourEditorStore.RoomsDraft()[IDS.TRIP_A].deleted.filter(r=> r===IDS.ROOM_A1_FULL).length).toEqual(1);
+
+    })
 
 
 
