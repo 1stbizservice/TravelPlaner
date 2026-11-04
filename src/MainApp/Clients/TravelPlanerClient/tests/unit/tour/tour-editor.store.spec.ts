@@ -47,11 +47,13 @@ describe('TourEditorStore', ()=> {
         tourEditorStore.removeRoom(IDS.ROOM_A1_FULL);
         app.restart();
         tourEditorStore = app.get(TourEditorStore);
-        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        console.log('current tripId', tourEditorStore.selectedTripId());
 
         expect.assert.isTrue(tourEditorStore.RoomsDraft()[IDS.TRIP_A].deleted.has(IDS.ROOM_A1_FULL))
         expect(tourEditorStore.MergedRooms()[IDS.TRIP_A][IDS.ROOM_A1_FULL]).toBe(undefined);
         tourEditorStore.removeRoom(IDS.ROOM_A2_PARTIAL);
+
         expect.assert.isTrue(tourEditorStore.RoomsDraft()[IDS.TRIP_A].deleted.has(IDS.ROOM_A2_PARTIAL))
 
     })

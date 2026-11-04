@@ -3,16 +3,16 @@ import {computed, inject, Signal} from "@angular/core";
 import {patchState, signalStoreFeature, type, withComputed, withMethods} from "@ngrx/signals";
 
 export function withSelection(
-    selectableIds: Signal<Set<SelectionId>>, scopedSelectableIds: Signal<Set<SelectionId>>
+    selectableIds: Signal<Set<SelectionId>>, scopedSelectableIds: Signal<Set<SelectionId>>,
+    selected: Signal<Set<SelectionId>>,
+    set: (next: Set<SelectionId>) => void,
 ) {
     const selectionService = inject(SelectionService);
     return signalStoreFeature(
-        type<{state : {
-                selected: Set<SelectionId>
-            }}>(),
+
         withComputed((store)=> ({
             effectiveSelected: computed(()=> {
-                return new Set(store.selected().intersection(selectableIds()))
+                return new Set(selected().intersection(selectableIds()))
             }),
         })),
         withComputed((store)=> ({
@@ -20,27 +20,28 @@ export function withSelection(
         })),
 
         withMethods((store=> {
-            function patchSelected(fn: (selected: ReadonlySet<SelectionId>)=> Set<SelectionId>) {
-                console.log(store.effectiveSelected())
-                patchState(store, (state)=> ({
-                    ...state, selected: fn(store.effectiveSelected())
-                }))
-            }
+            // function patchSelected(fn: (selected: ReadonlySet<SelectionId>)=> Set<SelectionId>) {
+            //     console.log(store.effectiveSelected())
+            //     patchState(store, (state)=> ({
+            //         ...state, selected: fn(store.effectiveSelected())
+            //     }))
+            // }
+            const s = selected();
             return {
                 toggleRow: (id: SelectionId) => {
-                    patchSelected(s=> selectionService.toggleOne(s, id))
+                    set(selectionService.toggleOne(s, id))
                 },
                 togglePage: () => {
-                    patchSelected(s => selectionService.toggleScope(s, scopedSelectableIds()))
+                    set(selectionService.toggleScope(s, scopedSelectableIds()))
                 },
                 clearSelection: () => {
-                    patchSelected(s => new Set<SelectionId>())
+                    set(new Set<SelectionId>())
                 },
                 toggleBatch: (ids: ReadonlySet<string>) => {
-                    patchSelected(s => selectionService.toggleScope(s, ids))
+                    set(selectionService.toggleScope(s, ids))
                 },
                 updateRange: (ids: ReadonlySet<string>, isSelected: boolean) => {
-                    patchSelected(s => selectionService.updateRange(s, ids, isSelected))
+                    set(selectionService.updateRange(s, ids, isSelected))
                 }
              }
         }))

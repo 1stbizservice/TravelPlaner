@@ -72,7 +72,7 @@ export class TripRoomBrowse {
   protected readonly groupMembers = computed(()=> Object.values(this.editStore.GroupRosters()))
   protected readonly filteredRoomTotal = computed(()=> this.editStore.ScopeFilteredRooms().length)
   protected readonly roomFilter = this.editStore.RoomFilter;
-  protected readonly selectedRooms = this.editStore.selected;
+  protected readonly selectedRooms = this.editStore.selectedRoomIds;
   protected readonly roomPageNumber = computed(()=> this.editStore.RoomFilter().RoomPageNumber)
   protected readonly pageAllPicked = this.editStore.scopedAllSelected;
   protected readonly tableMode = signal(false);

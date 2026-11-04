@@ -56,7 +56,7 @@ export class TourStore extends signalStore(
             , undefined, queryParams.Filter.Name, queryParams.Filter.Status, queryParams.Filter.CreatedFrom, queryParams.Filter.CreatedTo )
     })),
     withFeature(store=>
-        withSaveSelected('tour')
+        withSaveSelected('tour', store.selectedEntityId, (selectedId)=> patchState(store, {selectedEntityId: selectedId}))
     ),
 
     withComputed((store,  groupStore = inject(GroupStore) )=> ({

@@ -85,7 +85,7 @@ export class DraftSliceService {
             const draft = source[id];
             for(const e in draft.added) changed[e] = draft.added[e];
             for(const e in draft.updated) changed[e] = draft.updated[e];
-            for(const e in draft.deleted) delete changed[e];
+            for(const e of draft.deleted) delete changed[e];
             result[id] = changed;
         }
         return result;

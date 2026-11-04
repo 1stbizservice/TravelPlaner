@@ -28,6 +28,7 @@ import {translate} from "@jsverse/transloco";
 import {withMemberMoves} from "../cldomain/tour.service";
 import {normStr} from "../../../utils/helpers/strings";
 import moment from "moment";
+import {withSaveSelected} from "./save-selected.feature-store";
 
 type LoadStatus = 'loading' | 'idle' | 'error';
 export type EditorRight = 'all' | 'rooms' | 'none';
@@ -45,7 +46,7 @@ interface TourEditorState {
     , RoomsBaseLoadStatus: Record<string, LoadStatus>
     , RoomsBaseTotal: Record<string, number>
     , Digest: string
-    , selected: Set<string> //rooms
+    , selectedRoomIds: Set<string> //rooms
     , Processing: boolean
 }
 const initTourEditorState: TourEditorState = {
@@ -57,7 +58,7 @@ const initTourEditorState: TourEditorState = {
     , RoomFilter: {RoomPageNumber: 1, RoomFilterValue: ''}
     , TripFilter: {TripSort: TripSortCategory.DateFromAsc, TripName: ''}
     , Digest: ''
-    , selected : new Set<string>
+    , selectedRoomIds : new Set<string>
     , Processing: false
 }
 
@@ -240,9 +241,10 @@ export const TourEditorStore = signalStore(
         {
             const ScopePagedRoomIds = computed(()=> new Set(store.ScopePagedRooms().map(r=> r.id)));
             const ScopeMergedRoomIds = computed(()=> new Set(Object.keys(store.ScopeMergedRoomsRecord())));
-            return  withSelection(ScopeMergedRoomIds, ScopePagedRoomIds)
+            return  withSelection(ScopeMergedRoomIds, ScopePagedRoomIds, store.selectedRoomIds, (selectedIds)=>patchState(store, {selectedRoomIds: selectedIds}) )
         }
     ),
+    withFeature(store=> withSaveSelected('trip', store.selectedTripId, (selectedId)=> patchState(store, {selectedTripId: selectedId.toString()}))),
     withMethods((store,  tripRepo = inject(TripRepo))=> ({
         loadAllTrips: rxMethod<EntityId| null>(pipe(
             distinctUntilChanged(isEqual),
@@ -424,7 +426,7 @@ export const TourEditorStore = signalStore(
         },
         removeSelected: ()=> {
             const tripId = store.selectedTripId();
-            const selectedRooms = store.selected();
+            const selectedRooms = store.selectedRoomIds();
             const newDraft = store.sliceService.removeManyFrom(store.ScopeRoomsDraft(), selectedRooms);
             patchState(store, {
                 RoomsDraft: {...store.RoomsDraft(), [tripId]: newDraft }
@@ -503,7 +505,6 @@ export const TourEditorStore = signalStore(
            store.inferScopeTrip(store.ScopeMergedRooms);
            const tripJson = localStorage.getItem('tripsDraft');
            const roomJson = localStorage.getItem('roomsJson');
-           console.log('load store');
 
            if (tripJson) {
                try {
@@ -516,12 +517,8 @@ export const TourEditorStore = signalStore(
            if (roomJson) {
                console.log('has room saved');
                try {
-                   //const roomsDraft = JSON.parse(roomJson) as Record<string, DraftSlice<Room>>
                    const draft =  JSON.parse(roomJson) as Array<any>;
-
-                   console.log(draft);
                    const roomsDraft = Object.fromEntries(draft.map(e=> [e[0], {...e[1], deleted: new Set(e[1]['deleted']) }]))
-                   console.log(roomsDraft);
                    patchState(store, {RoomsDraft: roomsDraft})
                } catch (e) {
                    console.log(e)
