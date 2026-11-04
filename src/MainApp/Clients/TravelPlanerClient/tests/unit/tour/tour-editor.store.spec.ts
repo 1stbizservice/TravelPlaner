@@ -36,7 +36,7 @@ describe('TourEditorStore', ()=> {
         expect(tripIds).toEqual(expect.arrayContaining(tripsOfTour1))
         expect(tourStore.selectedEntityId()).equal(IDS.T1);
     })
-    it('add saved room to draft deleted after store delete', ()=> {
+    it('add saved trip to draft deleted after store delete', ()=> {
         let tourEditorStore = app.get(TourEditorStore);
         tourEditorStore.deleteTrip(IDS.TRIP_A);
         expect.assert.isTrue( tourEditorStore.TripsDraft().deleted.includes(IDS.TRIP_A));
@@ -134,6 +134,29 @@ describe('TourEditorStore', ()=> {
         tourEditorStore.removeRoom(IDS.ROOM_A1_FULL);
         tourEditorStore.removeRoom(IDS.ROOM_A1_FULL);
         expect(tourEditorStore.RoomsDraft()[IDS.TRIP_A].deleted.filter(r=> r===IDS.ROOM_A1_FULL).length).toEqual(1);
+
+    })
+    it('restore with no edits, merged trips can be read', ()=> {
+        let tourEditorStore = app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        app.restart();
+        tourEditorStore =  app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        expect( tourEditorStore.MergedTrips().length).toEqual(3)
+        const tour1Trips = [IDS.TRIP_A, IDS.TRIP_B, IDS.TRIP_C];
+        expect( tourEditorStore.MergedTrips().filter(t=> tour1Trips.includes(t.id)).length).toEqual(3);
+
+    })
+    it('delete saved room, rooms draft change', ()=> {
+        let tourEditorStore = app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        expect( tourEditorStore.RoomsDraft()[IDS.TRIP_A].deleted.filter(r=> r === IDS.ROOM_A1_FULL).length).toEqual(0)
+        tourEditorStore.removeRoom(IDS.ROOM_A1_FULL);
+        expect( tourEditorStore.RoomsDraft()[IDS.TRIP_A].deleted.filter(r=> r === IDS.ROOM_A1_FULL).length).toEqual(1)
+        expect(tourEditorStore.MergedRooms()[IDS.TRIP_A][IDS.ROOM_A1_FULL]).toBe(undefined)
 
     })
 
