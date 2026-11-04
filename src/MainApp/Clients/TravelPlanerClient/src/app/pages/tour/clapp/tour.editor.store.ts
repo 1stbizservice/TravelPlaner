@@ -223,7 +223,7 @@ export const TourEditorStore = signalStore(
         }),
         TripSummary: computed(()=>{
             const roomCount = store.ScopeMergedRooms().length;
-            const assignedCount = store.ScopeMergedRooms().reduce((acc, curr)=> acc+= curr.memberIds.size, 0)
+            const assignedCount = store.ScopeMergedRooms().reduce((acc, curr)=> acc+= curr.memberIds.length, 0)
             const unassignedCount = store.ScopeUnassignedMembers().length;
             const added = Object.keys(store.ScopeRoomsDraft().added ).length;
             const updated = Object.keys(store.ScopeRoomsDraft().updated ).length;
@@ -298,7 +298,7 @@ export const TourEditorStore = signalStore(
                         return page.pageNumber < totalPages ? tripRepo.loadRooms(tripId, groupId, nextPage, DefaultPageSize, []) : EMPTY
                     }),
                     tap(page => {
-                        const rooms = page.payload.map<Room>(t=> ({id: t.id, name: t.name, memberIds: new Set(t.memberIds)}));
+                        const rooms = page.payload.map<Room>(t=> ({id: t.id, name: t.name, memberIds: t.memberIds}));
                         const roomsRecord = Object.fromEntries(rooms.map(r=> [r.id, r]))
                         patchState(store, {
                             RoomsBaseTotal: {...store.RoomsBaseTotal(), [tripId]: page.total}
@@ -325,7 +325,7 @@ export const TourEditorStore = signalStore(
                 const tripId = store.selectedTripId();
                 const pageNumber = CalculateNextPage(store.RoomFilter().RoomPageNumber-1, CalculateTotalPages(DefaultPageSize, room.length))
                 const newAllocs : RoomAllocation = {
-                    tripId, memberCount: room.reduce((acc, cur) => acc += cur.memberIds.size, 0), roomCount: room.length
+                    tripId, memberCount: room.reduce((acc, cur) => acc += cur.memberIds.length, 0), roomCount: room.length
                 }
                 patchState(
                     store, {
@@ -413,7 +413,7 @@ export const TourEditorStore = signalStore(
             if (name === '') {
                 name = `${translate('tour.detail.rooms.add.prefix')} ${store.ScopeMergedRooms().length + 1}`
             }
-            const room : Room = {id: crypto.randomUUID(), name: name, memberIds: new Set<string>}
+            const room : Room = {id: crypto.randomUUID(), name: name, memberIds: new Array<string>}
             const tripId = store.selectedTripId();
             patchState(store, {
                 RoomsDraft: {...store.RoomsDraft(), [tripId]: store.sliceService.addTo(store.ScopeRoomsDraft(), room) }
@@ -425,7 +425,7 @@ export const TourEditorStore = signalStore(
                 RoomsDraft: {...store.RoomsDraft(), [tripId]: store.sliceService.removeFrom(store.ScopeRoomsDraft(), id) }
             })
         },
-        removeSelected: ()=> {
+        removeSelectedRooms: ()=> {
             const tripId = store.selectedTripId();
             const selectedRooms = store.selectedRoomIds();
             const newDraft = store.sliceService.removeManyFrom(store.ScopeRoomsDraft(), selectedRooms);
@@ -441,15 +441,16 @@ export const TourEditorStore = signalStore(
         },
         removeRoomMember: (roomId: string, ids: string[]) => {
             const tripId = store.selectedTripId();
-            const memberIds = store.ScopeMergedRoomsRecord()[roomId].memberIds.difference(new Set(ids))
+
+            const memberIds = store.ScopeMergedRoomsRecord()[roomId].memberIds.filter(m=> !ids.includes(m));
             patchState(store, {
                 RoomsDraft: {...store.RoomsDraft(), [tripId]:  store.sliceService.updateIn(store.ScopeRoomsDraft(), {id: roomId, memberIds: memberIds}) }
             })
         },
-        addRoomMembers: (roomId: string, ids: Set<string>) => {
+        addRoomMembers: (roomId: string, ids: Array<string>) => {
             const tripId = store.selectedTripId();
             const room : Room = {...store.ScopeMergedRoomsRecord()[roomId]};
-            room.memberIds = room.memberIds.union(ids);
+            room.memberIds = [...room.memberIds, ...ids];
             const patches = withMemberMoves(store.ScopeMergedRooms(), [room]);
             patchState(store, {
                 RoomsDraft: {...store.RoomsDraft(), [tripId]: store.sliceService.upsertManyIn(store.ScopeRoomsDraft(), patches, store.ScopeRoomsBase())}
@@ -458,7 +459,7 @@ export const TourEditorStore = signalStore(
         assignRoomMember: (roomId: string, id: string) => {
             const tripId = store.selectedTripId();
             const room : Room = {...store.ScopeMergedRoomsRecord()[roomId]};
-            room.memberIds.delete(id);
+            room.memberIds = room.memberIds.filter(m => m!=id);
             const patches = withMemberMoves(store.ScopeMergedRooms(), [room]);
             patchState(store, {
                 RoomsDraft: {...store.RoomsDraft(), [tripId]: store.sliceService.upsertManyIn(store.ScopeRoomsDraft(), patches, store.ScopeRoomsBase())}

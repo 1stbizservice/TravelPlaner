@@ -187,8 +187,8 @@
                                                     <span class="tp-room-card__name tp-u-truncate">{{ room.name }}</span>
                                                 }
                                                 <span class="tp-badge tp-badge--primary tp-badge--sm" role="img"
-                                                      [attr.aria-label]="t('rooms.count', { count: room.memberIds.size })"
-                                                      [title]="t('rooms.count', { count: room.memberIds.size })">{{ room.memberIds.size }}</span>
+                                                      [attr.aria-label]="t('rooms.count', { count: room.memberIds.length })"
+                                                      [title]="t('rooms.count', { count: room.memberIds.length })">{{ room.memberIds.length }}</span>
                                                 @if (roomEditable) {
                                                     <button type="button" class="tp-icon-btn tp-icon-btn--xs tp-icon-btn--quiet tp-icon-btn--danger"
                                                             [attr.aria-label]="t('rooms.delete', { name: room.name })" (click)="removeRoom(room.id); ">
@@ -258,7 +258,7 @@
                                                                 <span class="tp-table__name tp-u-truncate">{{ room.name }}</span>
                                                             }
                                                             <span class="tp-badge tp-badge--primary tp-badge--sm" role="img"
-                                                                  [attr.aria-label]="t('rooms.count', { count: room.memberIds.size })">{{ room.memberIds.size }}</span>
+                                                                  [attr.aria-label]="t('rooms.count', { count: room.memberIds.length })">{{ room.memberIds.length }}</span>
                                                         </div>
                                                     </td>
                                                     <td>

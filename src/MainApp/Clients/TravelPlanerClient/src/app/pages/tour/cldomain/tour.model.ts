@@ -9,7 +9,7 @@ export interface Trip {
     id: string, location: string, dateFrom: Date, dateTo: Date, allocs: RoomAllocation
 }
 export interface Room {
-    id: string, name: string, memberIds: Set<string>
+    id: string, name: string, memberIds: Array<string>
 }
 export interface RoomMember extends GroupMember {
     roomName: string

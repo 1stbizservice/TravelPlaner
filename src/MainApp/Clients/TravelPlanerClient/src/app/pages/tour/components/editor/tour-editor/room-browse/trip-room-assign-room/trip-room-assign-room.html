@@ -4,7 +4,7 @@
             <span class="tp-dialog__mark tp-icon-circle"><span class="tp-icon tp-icon--md" aria-hidden="true">meeting_room</span></span>
             <div class="tp-dialog__titles">
                 <h2 class="tp-dialog__title" id="assignTitle">{{ t('assign.title', { room: room().name }) }}</h2>
-                <p class="tp-dialog__subtitle">{{ t('assign.subtitle', { trip: trip().location, count: room().memberIds.size }) }}</p>
+                <p class="tp-dialog__subtitle">{{ t('assign.subtitle', { trip: trip().location, count: room().memberIds.length }) }}</p>
             </div>
             <button type="button" class="tp-icon-btn tp-icon-btn--quiet" [attr.aria-label]="t('assign.close')" (click)="close()">
                 <span class="tp-icon tp-icon--sm" aria-hidden="true">close</span>

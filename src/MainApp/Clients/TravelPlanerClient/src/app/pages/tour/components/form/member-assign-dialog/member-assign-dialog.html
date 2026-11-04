@@ -11,7 +11,7 @@
             @for (room of rooms(); track room.id) {
                 <button type="button" class="tp-tile" (click)="assignFromPicker(room.id)">
                     <span>{{ room.name }}</span>
-                    <span class="tp-u-muted tp-u-sm">{{ room.memberIds.size }} now</span>
+                    <span class="tp-u-muted tp-u-sm">{{ room.memberIds.length }} now</span>
                 </button>
             }
 

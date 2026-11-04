@@ -78,7 +78,7 @@ describe('TourEditorStore', ()=> {
 
         tourEditorStore.selectTrip(IDS.TRIP_B)
         tourEditorStore.togglePage();
-        tourEditorStore.removeSelected();
+        tourEditorStore.removeSelectedRooms();
         let deletedRooms = tourEditorStore.RoomsDraft()[IDS.TRIP_B].deleted;
         expect(deletedRooms).not.toContain(IDS.ROOM_A1_FULL)
 
@@ -93,6 +93,31 @@ describe('TourEditorStore', ()=> {
 
     })
 
+    it('remove member from a room and restore editor store, still can read the room members', ()=> {
+        let tourEditorStore = app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        tourEditorStore.removeRoomMember(IDS.ROOM_A1_FULL, [IDS.M1]);
+        app.restart();
+        tourEditorStore =  app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+
+        expect(tourEditorStore.RoomsDraft()[IDS.TRIP_A].updated[IDS.ROOM_A1_FULL].memberIds).not.toContain(IDS.M1)
+
+    })
+    it('select room in trip A, switch to trip B and delete all selected.' +
+        ' trip B should not add any room into draft deleted', () => {
+        let tourEditorStore = app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        tourEditorStore.toggleRow(IDS.ROOM_A1_FULL);
+        tourEditorStore.selectTrip(IDS.TRIP_B);
+        app.tick();
+        tourEditorStore.removeSelectedRooms();
+        expect(tourEditorStore.RoomsDraft()[IDS.TRIP_B].deleted.length).toEqual(0);
+
+    })
 
 
 

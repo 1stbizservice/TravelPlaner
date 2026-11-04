@@ -137,7 +137,7 @@ export function withMemberMoves(current: Room[], incoming: Room[]): Room[] {
    const victims = current
        .filter(r => !incomingIds.has(r.id))
        .filter(r => [...r.memberIds].some(m => claimed.has(m)))
-       .map(r => ({ ...r, memberIds: new Set([...r.memberIds].filter(m => !claimed.has(m)) ) }));
+       .map(r => ({ ...r, memberIds: r.memberIds.filter(m => !claimed.has(m))  }));
 
    return [...incoming, ...victims];   // empty victims are kept; the save check will flag them later
 }
