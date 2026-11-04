@@ -503,6 +503,8 @@ export const TourEditorStore = signalStore(
            store.inferScopeTrip(store.ScopeMergedRooms);
            const tripJson = localStorage.getItem('tripsDraft');
            const roomJson = localStorage.getItem('roomsJson');
+           console.log('load store');
+
            if (tripJson) {
                try {
                    const tripsDraft = JSON.parse(tripJson) as DraftSlice<Trip>;
@@ -512,8 +514,10 @@ export const TourEditorStore = signalStore(
                }
            }
            if (roomJson) {
+               console.log('has room saved');
                try {
                    const roomsDraft = JSON.parse(roomJson) as Record<string, DraftSlice<Room>>
+                   console.log(roomJson);
                    patchState(store, {RoomsDraft: roomsDraft})
                } catch (e) {
                    console.log(e)

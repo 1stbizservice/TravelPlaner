@@ -27,7 +27,7 @@ describe('TourEditorStore', ()=> {
             RosterStore
         ])
     })
-    it('add saved room to draft deleted after store delete', ()=> {
+    it('load tours correctly', () => {
         let tourStore = app.get(TourStore);
         let tourEditorStore = app.get(TourEditorStore);
         app.tick();
@@ -35,9 +35,20 @@ describe('TourEditorStore', ()=> {
         let tripsOfTour1 = [IDS.TRIP_A, IDS.TRIP_B, IDS.TRIP_C];
         expect(tripIds).toEqual(expect.arrayContaining(tripsOfTour1))
         expect(tourStore.selectedEntityId()).equal(IDS.T1);
+    })
+    it('add saved room to draft deleted after store delete', ()=> {
+        let tourEditorStore = app.get(TourEditorStore);
         tourEditorStore.deleteTrip(IDS.TRIP_A);
         expect.assert.isTrue( tourEditorStore.TripsDraft().deleted.has(IDS.TRIP_A));
-
+    })
+    it('can load rooms from storage after a room deleted and store destroyed', ()=> {
+        let tourEditorStore = app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        tourEditorStore.removeRoom(IDS.ROOM_A1_FULL);
+        app.restart();
+        tourEditorStore = app.get(TourEditorStore);
+        expect.assert.isTrue(tourEditorStore.RoomsDraft()[IDS.TRIP_A].deleted.has(IDS.ROOM_A1_FULL))
+        expect(tourEditorStore.MergedRooms()[IDS.TRIP_A][IDS.ROOM_A1_FULL]).toBe(null);
     })
 
 

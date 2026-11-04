@@ -12,7 +12,8 @@ export function setupTestBed(providers: Providers) {
             TestBed.resetTestingModule();
             TestBed.configureTestingModule({ providers });
         },
-        tick: ()=> TestBed.tick()
+        tick: ()=> TestBed.tick(),
+
 
     }
 }
