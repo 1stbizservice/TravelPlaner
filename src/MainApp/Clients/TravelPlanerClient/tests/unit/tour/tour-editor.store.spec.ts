@@ -41,7 +41,7 @@ describe('TourEditorStore', ()=> {
         tourEditorStore.deleteTrip(IDS.TRIP_A);
         expect.assert.isTrue( tourEditorStore.TripsDraft().deleted.has(IDS.TRIP_A));
     })
-    it('can load rooms from storage after a room deleted and store destroyed', ()=> {
+    it('can load rooms from storage and delete room after a room deleted and store destroyed', ()=> {
         let tourEditorStore = app.get(TourEditorStore);
         tourEditorStore.selectTrip(IDS.TRIP_A);
         tourEditorStore.removeRoom(IDS.ROOM_A1_FULL);

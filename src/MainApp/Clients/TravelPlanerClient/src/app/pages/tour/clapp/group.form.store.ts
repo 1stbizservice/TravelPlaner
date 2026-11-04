@@ -119,7 +119,9 @@ export const GroupMemberDraftStore = signalStore(
         filteredSelectableIds: computed(()=> new Set(store.filteredEntities().filter(m=>m.canChangeRole).map(m=>m.id))),
 
     })),
-    withFeature(store => withSelection(store.selectableIds, store.filteredSelectableIds)),
+    withFeature(store => withSelection(
+        store.selectableIds, store.filteredSelectableIds, store.selected, (selectedIds) => patchState(store, {selected: selectedIds})
+    )),
     withMethods((store)=> ({
         inferGroup: rxMethod<Group | null>(
             pipe(
