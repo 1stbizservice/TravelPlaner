@@ -94,7 +94,9 @@ describe('TourEditorStore', ()=> {
     })
 
     it('remove member from a room and restore editor store, still can read the room members', ()=> {
+
         let tourEditorStore = app.get(TourEditorStore);
+
         tourEditorStore.selectTrip(IDS.TRIP_A);
         app.tick();
         tourEditorStore.removeRoomMember(IDS.ROOM_A1_FULL, [IDS.M1]);
@@ -157,6 +159,16 @@ describe('TourEditorStore', ()=> {
         tourEditorStore.removeRoom(IDS.ROOM_A1_FULL);
         expect( tourEditorStore.RoomsDraft()[IDS.TRIP_A].deleted.filter(r=> r === IDS.ROOM_A1_FULL).length).toEqual(1)
         expect(tourEditorStore.MergedRooms()[IDS.TRIP_A][IDS.ROOM_A1_FULL]).toBe(undefined)
+
+    })
+    it(' mark as IsModified when trip or rooms edited', ()=> {
+        let tourEditorStore = app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        expect(tourEditorStore.IsModified()).toBe(false);
+
+        tourEditorStore.removeRoomMember(IDS.ROOM_A1_FULL, [IDS.M1]);
+        expect(tourEditorStore.IsModified()).toBe(true);
 
     })
 

@@ -45,19 +45,19 @@ interface TourEditorState {
     , RoomsBase: Record<string, Record<string, Room>>
     , RoomsBaseLoadStatus: Record<string, LoadStatus>
     , RoomsBaseTotal: Record<string, number>
-    , Digest: string
+    , OriginalState: EditorCheckState
     , selectedRoomIds: Set<string> //rooms
     , Processing: boolean
 }
 const initTourEditorState: TourEditorState = {
-    Name: '', Status: TourStatus.Planning, TripsDraft: emptyDraft<Trip>(), RoomsDraft: {}
+    Name: '', Status: TourStatus.Planning, TripsDraft: emptyDraft<Trip>(), RoomsDraft: {'': emptyDraft<Room>()}
     , TripsBaseLoadStatus: 'idle'
     , TripsBaseTotal: 0, TripsBase: {}
     , selectedTripId: ''
     , RoomsBase: {}, RoomsBaseTotal: {}, RoomsBaseLoadStatus: {}
     , RoomFilter: {RoomPageNumber: 1, RoomFilterValue: ''}
     , TripFilter: {TripSort: TripSortCategory.DateFromAsc, TripName: ''}
-    , Digest: ''
+    , OriginalState : {name: '',  status: TourStatus.Planning }
     , selectedRoomIds : new Set<string>
     , Processing: false
 }
@@ -99,11 +99,22 @@ export const TourEditorStore = signalStore(
         }),
         IsModified: computed(()=> {
             const checkData : EditorCheckState = {
-                name: store.Name(), status: store.Status(), tripsDraft: store.TripsDraft(), roomsDraft: store.RoomsDraft()
+                name: store.Name(), status: store.Status()
             };
-            const checkString = JSON.stringify(checkData);
-            const original = store.Digest();
-            return original !== checkString;
+            const original: EditorCheckState = store.OriginalState();
+            console.log(`check data ${JSON.stringify(original)}`)
+            console.log(`original data ${JSON.stringify(checkData)}`)
+
+            let editedRooms = Object.values( store.RoomsDraft()).filter(dr=> dr.deleted.length !== 0 || !isEqual(dr.added, {}) || !isEqual(dr.updated, {}));
+            let editedTrips = store.TripsDraft();
+            console.log(`rooms draft ${JSON.stringify(editedRooms)}`)
+            console.log(`trips draft ${JSON.stringify(editedTrips)}`)
+            return !isEqual(checkData, original)
+                    || editedRooms.length !==0
+                    || editedTrips.deleted.length !== 0
+                    || !isEqual(editedTrips.updated, {})
+                    || !isEqual(editedTrips.added, {})
+                ;
         })
     })),
     withProps((store)=> ({
@@ -268,6 +279,7 @@ export const TourEditorStore = signalStore(
                             , TripsBase:  Object.fromEntries(trips.map(t=> [t.id, t]))
                             , RoomsDraft: { ...roomsDraft, ...store.RoomsDraft() }
                         });
+
                     }),
                     last(null, null),
                     tap(()=> {
@@ -344,11 +356,9 @@ export const TourEditorStore = signalStore(
                 patchState(store, {Name: tour.name, Status: tour.status})
                 const checkData : EditorCheckState = {
                     name: tour.name, status: tour.status
-                    , tripsDraft: initTourEditorState.TripsDraft
-                    , roomsDraft: initTourEditorState.RoomsDraft
+
                 }
-                const checkString = JSON.stringify(checkData);
-                patchState(store, {Digest: checkString})
+                patchState(store, {OriginalState: checkData})
             }),
 
         )),
@@ -505,7 +515,7 @@ export const TourEditorStore = signalStore(
            store.loadAllTrips(store.CurrentTourId);
            store.loadAllRooms(store.selectedTripId);
            store.inferTour(store.CurrentTour);
-           store.inferScopeTrip(store.ScopeMergedRooms);
+           // store.inferScopeTrip(store.ScopeMergedRooms);
            const tripJson = localStorage.getItem('tripsDraft');
            const roomJson = localStorage.getItem('roomsJson');
 
@@ -549,6 +559,5 @@ export type TourSummary = {
 type EditorCheckState = {
     name: string
     status: TourStatus
-    tripsDraft: DraftSlice<Trip>
-    roomsDraft: Record<string, DraftSlice<Room>>
+
 }
