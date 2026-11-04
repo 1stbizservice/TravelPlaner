@@ -25,13 +25,13 @@ import {withSelection} from "./selection.feature-store";
 interface GroupMemberDraftState {
     added: Record<string, GroupMember>, updated: Record<string, Partial<GroupMember>>
     deleted: Set<string>,
-    selected: Set<string>,
+    selectedRoomIds: Set<string>,
     name: string, description: string, groupId: string | null, filter: {
         name?: string, pageNumber: number, showInvalid?: boolean
     }
 }
 const initGroupMemberDraftState : GroupMemberDraftState = {
-    name: '', description: '', groupId: null, added: {}, updated: {}, deleted: new Set<string>(), selected: new Set<string>(), filter: {
+    name: '', description: '', groupId: null, added: {}, updated: {}, deleted: new Set<string>(), selectedRoomIds: new Set<string>(), filter: {
         pageNumber: 1,
     }
 }
@@ -120,7 +120,7 @@ export const GroupMemberDraftStore = signalStore(
 
     })),
     withFeature(store => withSelection(
-        store.selectableIds, store.filteredSelectableIds, store.selected, (selectedIds) => patchState(store, {selected: selectedIds})
+        store.selectableIds, store.filteredSelectableIds, store.selectedRoomIds, (selectedIds) => patchState(store, {selectedRoomIds: selectedIds})
     )),
     withMethods((store)=> ({
         inferGroup: rxMethod<Group | null>(

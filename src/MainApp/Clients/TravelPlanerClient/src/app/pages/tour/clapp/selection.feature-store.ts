@@ -26,22 +26,21 @@ export function withSelection(
             //         ...state, selected: fn(store.effectiveSelected())
             //     }))
             // }
-            const s = selected();
             return {
                 toggleRow: (id: SelectionId) => {
-                    set(selectionService.toggleOne(s, id))
+                    set(selectionService.toggleOne(store.effectiveSelected(), id))
                 },
                 togglePage: () => {
-                    set(selectionService.toggleScope(s, scopedSelectableIds()))
+                    set(selectionService.toggleScope(store.effectiveSelected(), scopedSelectableIds()))
                 },
                 clearSelection: () => {
                     set(new Set<SelectionId>())
                 },
                 toggleBatch: (ids: ReadonlySet<string>) => {
-                    set(selectionService.toggleScope(s, ids))
+                    set(selectionService.toggleScope(store.effectiveSelected(), ids))
                 },
                 updateRange: (ids: ReadonlySet<string>, isSelected: boolean) => {
-                    set(selectionService.updateRange(s, ids, isSelected))
+                    set(selectionService.updateRange(store.effectiveSelected(), ids, isSelected))
                 }
              }
         }))

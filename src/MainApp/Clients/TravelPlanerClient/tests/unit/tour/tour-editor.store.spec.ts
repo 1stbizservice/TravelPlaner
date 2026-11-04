@@ -39,7 +39,7 @@ describe('TourEditorStore', ()=> {
     it('add saved room to draft deleted after store delete', ()=> {
         let tourEditorStore = app.get(TourEditorStore);
         tourEditorStore.deleteTrip(IDS.TRIP_A);
-        expect.assert.isTrue( tourEditorStore.TripsDraft().deleted.has(IDS.TRIP_A));
+        expect.assert.isTrue( tourEditorStore.TripsDraft().deleted.includes(IDS.TRIP_A));
     })
     it('can load rooms from storage and delete room after a room deleted and store destroyed', ()=> {
         let tourEditorStore = app.get(TourEditorStore);
@@ -49,12 +49,47 @@ describe('TourEditorStore', ()=> {
         tourEditorStore = app.get(TourEditorStore);
         app.tick();
         console.log('current tripId', tourEditorStore.selectedTripId());
-
-        expect.assert.isTrue(tourEditorStore.RoomsDraft()[IDS.TRIP_A].deleted.has(IDS.ROOM_A1_FULL))
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        console.log('roomsDraft',tourEditorStore.RoomsDraft()[IDS.TRIP_A]);
+        expect.assert.isTrue(tourEditorStore.RoomsDraft()[IDS.TRIP_A].deleted.includes(IDS.ROOM_A1_FULL))
         expect(tourEditorStore.MergedRooms()[IDS.TRIP_A][IDS.ROOM_A1_FULL]).toBe(undefined);
         tourEditorStore.removeRoom(IDS.ROOM_A2_PARTIAL);
 
-        expect.assert.isTrue(tourEditorStore.RoomsDraft()[IDS.TRIP_A].deleted.has(IDS.ROOM_A2_PARTIAL))
+        expect.assert.isTrue(tourEditorStore.RoomsDraft()[IDS.TRIP_A].deleted.includes(IDS.ROOM_A2_PARTIAL))
+
+    })
+    it('marque select rooms of a trip correctly', ()=> {
+        let tourEditorStore = app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        tourEditorStore.toggleRow(IDS.ROOM_A1_FULL);
+        tourEditorStore.toggleRow(IDS.ROOM_A2_PARTIAL);
+        let validSelectedIds = tourEditorStore.effectiveSelected;
+        expect(validSelectedIds()).toContain(IDS.ROOM_A1_FULL)
+        expect(validSelectedIds()).toContain(IDS.ROOM_A2_PARTIAL)
+        tourEditorStore.toggleRow(IDS.ROOM_A2_PARTIAL);
+        expect(validSelectedIds()).not.toContain(IDS.ROOM_A2_PARTIAL)
+
+        tourEditorStore.selectTrip(IDS.TRIP_B)
+        expect(validSelectedIds().size).toEqual(0);
+
+        tourEditorStore.selectTrip(IDS.TRIP_A)
+        expect(validSelectedIds()).toContain(IDS.ROOM_A1_FULL)
+
+        tourEditorStore.selectTrip(IDS.TRIP_B)
+        tourEditorStore.togglePage();
+        tourEditorStore.removeSelected();
+        let deletedRooms = tourEditorStore.RoomsDraft()[IDS.TRIP_B].deleted;
+        expect(deletedRooms).not.toContain(IDS.ROOM_A1_FULL)
+
+        tourEditorStore.selectTrip(IDS.TRIP_A)
+        tourEditorStore.toggleRow(IDS.ROOM_A1_FULL)
+        expect(validSelectedIds()).toContain(IDS.ROOM_A1_FULL)
+
+        tourEditorStore.removeRoom(IDS.ROOM_A1_FULL);
+        tourEditorStore.toggleRow(IDS.ROOM_A2_PARTIAL)
+
+        expect(validSelectedIds()).not.toContain(IDS.ROOM_A1_FULL)
 
     })
 

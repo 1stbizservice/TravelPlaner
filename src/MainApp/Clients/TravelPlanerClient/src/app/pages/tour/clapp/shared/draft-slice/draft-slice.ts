@@ -3,10 +3,10 @@ import {CalculatePageFirstIndex, CalculatePageLastIndex} from "../../../../../ut
 import {isEqual, isEqualWith} from 'lodash'
 /**Record<string, T>: key =  entity id value, T = whatever but must have id: string**/
 export interface DraftSlice<T extends {id: string}> {
-    added: Record<string, T>, updated: Record<string, T>,  deleted: Set<string>
+    added: Record<string, T>, updated: Record<string, T>,  deleted: Array<string>
 }
 export const emptyDraft = <T extends { id: string }>(): DraftSlice<T> =>
-    ({ added: {}, updated: {}, deleted: new Set<string>() });
+    ({ added: {}, updated: {}, deleted: new Array<string>() });
 
 @Service()
 export class DraftSliceService {
@@ -40,7 +40,7 @@ export class DraftSliceService {
             }
             added[p.id] = p;
         });
-        return {...source, added, updated, deleted};
+        return {...source, added, updated, deleted: [...deleted]};
     }
     removeFrom<T  extends { id: string }>(source: DraftSlice<T>, id: string) : DraftSlice<T> {
         if (source.added[id]) {
@@ -48,7 +48,7 @@ export class DraftSliceService {
             return {...source, added};
         }
         const {[id]: _, ...updated} = source.updated;
-        return {...source, updated, deleted: source.deleted.union(new Set([id]))}
+        return {...source, updated, deleted: [...source.deleted, id]}
     }
     removeManyFrom<T extends { id: string }>(
         source: DraftSlice<T>,
@@ -70,11 +70,11 @@ export class DraftSliceService {
             }
 
         }
-        return { added, updated, deleted };
+        return { added, updated, deleted: [...deleted] };
     }
 
     merge<T  extends { id: string }>(source:  DraftSlice<T>, base: T[]) {
-        return base.filter(x=> !source.deleted.has(x.id))
+        return base.filter(x=> !source.deleted.includes(x.id))
             .map(x=> source.updated[x.id] ? {...x, ...source.updated[x.id]} : x)
             .concat(Object.values(source.added))
     }

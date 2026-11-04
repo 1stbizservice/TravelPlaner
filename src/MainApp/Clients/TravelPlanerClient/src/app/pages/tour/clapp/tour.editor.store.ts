@@ -74,7 +74,8 @@ export const TourEditorStore = signalStore(
                   , tourStore = inject(TourStore)
                   , rosterStore = inject(RosterStore)
     )=> ({
-
+        CurrentTourId: computed(()=> tourStore.selectedEntityId()),
+        CurrentTour: computed(()=> tourStore.selectedEntity()),
         GroupRosters: computed<Record<string, GroupMember>>(()=>{
             const groupId = tourStore.GroupId();
             return (groupId ? rosterStore.Members()[groupId] : {}) ?? {};
@@ -226,7 +227,7 @@ export const TourEditorStore = signalStore(
             const unassignedCount = store.ScopeUnassignedMembers().length;
             const added = Object.keys(store.ScopeRoomsDraft().added ).length;
             const updated = Object.keys(store.ScopeRoomsDraft().updated ).length;
-            const deleted = store.ScopeRoomsDraft().deleted.size;
+            const deleted = store.ScopeRoomsDraft().deleted.length;
             return {
                 roomCount, assignedCount, unassignedCount, added, updated, deleted
             }
@@ -244,7 +245,7 @@ export const TourEditorStore = signalStore(
             return  withSelection(ScopeMergedRoomIds, ScopePagedRoomIds, store.selectedRoomIds, (selectedIds)=>patchState(store, {selectedRoomIds: selectedIds}) )
         }
     ),
-    withFeature(store=> withSaveSelected('trip', store.selectedTripId, (selectedId)=> patchState(store, {selectedTripId: selectedId.toString()}))),
+
     withMethods((store,  tripRepo = inject(TripRepo))=> ({
         loadAllTrips: rxMethod<EntityId| null>(pipe(
             distinctUntilChanged(isEqual),
@@ -498,10 +499,10 @@ export const TourEditorStore = signalStore(
 
     })),
     withHooks({
-       onInit: (store, tourStore = inject(TourStore)) => {
-           store.loadAllTrips(tourStore.selectedEntityId);
+       onInit: (store) => {
+           store.loadAllTrips(store.CurrentTourId);
            store.loadAllRooms(store.selectedTripId);
-           store.inferTour(tourStore.selectedEntity);
+           store.inferTour(store.CurrentTour);
            store.inferScopeTrip(store.ScopeMergedRooms);
            const tripJson = localStorage.getItem('tripsDraft');
            const roomJson = localStorage.getItem('roomsJson');
@@ -517,8 +518,7 @@ export const TourEditorStore = signalStore(
            if (roomJson) {
                console.log('has room saved');
                try {
-                   const draft =  JSON.parse(roomJson) as Array<any>;
-                   const roomsDraft = Object.fromEntries(draft.map(e=> [e[0], {...e[1], deleted: new Set(e[1]['deleted']) }]))
+                   const roomsDraft =  JSON.parse(roomJson) as Record<string, DraftSlice<Room>>;
                    patchState(store, {RoomsDraft: roomsDraft})
                } catch (e) {
                    console.log(e)
@@ -530,11 +530,7 @@ export const TourEditorStore = signalStore(
            console.log('destroy store')
            const tripsDraft = store.TripsDraft();
            const tripJson = JSON.stringify(tripsDraft);
-           const draft = store.RoomsDraft();
-           const roomsDraft =
-               Object.entries(draft).map(e=> ([e[0], {...e[1], deleted: Array.from(e[1].deleted)}]) )
-
-
+           const roomsDraft = store.RoomsDraft();
             const roomJson = JSON.stringify(roomsDraft);
            console.log('before save room draft', roomJson)
            localStorage.setItem('tripsDraft', tripJson);

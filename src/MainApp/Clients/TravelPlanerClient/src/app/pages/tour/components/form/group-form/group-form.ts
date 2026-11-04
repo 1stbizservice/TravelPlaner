@@ -58,7 +58,7 @@ export class GroupForm {
 
 
   protected readonly selectedCount =
-      computed(()=> this.memberDraftStore.selected().size);
+      computed(()=> this.memberDraftStore.selectedRoomIds().size);
 
 
 
@@ -125,13 +125,13 @@ export class GroupForm {
   protected readonly AppMemberRole = AppMemberRole;
 
   protected setRole4Selected() {
-    this.memberDraftStore.selected()
+    this.memberDraftStore.selectedRoomIds()
         .forEach(id => this.memberDraftStore.updateMember({id: id, groupRole: this.roleSelect.getRawValue()}));
     this.clear4Selected();
   }
 
   protected delete4Selected() {
-    this.memberDraftStore.selected()
+    this.memberDraftStore.selectedRoomIds()
         .forEach(id => this.memberDraftStore.deleteMember(id));
     this.clear4Selected();
     const currentPage = this.memberDraftStore.filter().pageNumber;
