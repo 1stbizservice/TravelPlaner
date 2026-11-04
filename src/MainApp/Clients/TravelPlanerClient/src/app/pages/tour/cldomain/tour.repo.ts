@@ -33,9 +33,15 @@ export const TourFilterFields = {
 
 export type TourFilter = FilterFrom<typeof TourFilterFields>
 
+export abstract class TourRepo {
+    abstract loadTours(groupId: string, pageSize: number, pageNumber: number, sorts: string[], tourId?: string, name?: string, status? : string, createdFrom? : Date, createdTo? : Date ): Observable<PageDto<TourDto>>;
+    abstract LoadTourStat(groupId: string) : Observable<TourStatDto>;
+    abstract TourEntityConverter:  EntityConvert<Tour, ETourDto>;
 
-@Service()
-export class TourRepo {
+}
+
+@Injectable()
+export class ApiTourRepo implements  TourRepo{
     private readonly tourClient = inject(TourClient);
     loadTours(groupId: string, pageSize: number, pageNumber: number, sorts: string[], tourId?: string, name?: string, status? : string, createdFrom? : Date, createdTo? : Date ): Observable<PageDto<TourDto>> {
         return this.tourClient.tourMany(groupId, pageSize, pageNumber, sorts,tourId, name, status, createdFrom, createdTo );
@@ -45,6 +51,5 @@ export class TourRepo {
         return this.tourClient.tourStat(groupId);
     }
     TourEntityConverter: EntityConvert<Tour, ETourDto> = (pl: ETourDto) => ({id: pl.id, name: pl.name, status: pl.status, createdAt: pl.createdAt, trips: pl.trips, firstDateFrom: pl.firstDateFrom, lastDateTo: pl.lastDateTo})
-
 
 }

@@ -72,7 +72,7 @@ export class TripRoomBrowse {
   protected readonly groupMembers = computed(()=> Object.values(this.editStore.GroupRosters()))
   protected readonly filteredRoomTotal = computed(()=> this.editStore.ScopeFilteredRooms().length)
   protected readonly roomFilter = this.editStore.RoomFilter;
-  protected readonly selectedRooms = this.editStore.selected;
+  protected readonly selectedRooms = this.editStore.selectedRoomIds;
   protected readonly roomPageNumber = computed(()=> this.editStore.RoomFilter().RoomPageNumber)
   protected readonly pageAllPicked = this.editStore.scopedAllSelected;
   protected readonly tableMode = signal(false);
@@ -158,14 +158,14 @@ export class TripRoomBrowse {
     this.editStore.removeRoom(id);
   }
   protected removeSelected() {
-    this.editStore.removeSelected();
+    this.editStore.removeSelectedRooms();
     this.editStore.clearSelection();
   }
   protected renameRoom(id: string, value: string) {
     this.editStore.updateRoom(id, value);
   }
   protected addMemberToRoom(id: string, memberId: string) {
-    this.editStore.addRoomMembers(id, new Set([memberId]))
+    this.editStore.addRoomMembers(id, [memberId])
   }
   protected openAddMember() {
 
@@ -184,8 +184,8 @@ export class TripRoomBrowse {
           outputBinding('onClose', ()=> {
             ref.close()
           }),
-          outputBinding('commit', (selected: ReadonlySet<string>)=> {
-            this.editStore.addRoomMembers(roomId, new Set(selected))
+          outputBinding('commit', (selected: Array<string>)=> {
+            this.editStore.addRoomMembers(roomId, selected)
           })
       ],
 

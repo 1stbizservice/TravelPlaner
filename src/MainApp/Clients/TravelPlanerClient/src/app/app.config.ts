@@ -26,9 +26,11 @@ import {AuthService} from "./services/auth-service";
 import {PasswordPolicyService} from "./services/password-policy-service";
 import {MAT_DATE_LOCALE} from "@angular/material/core";
 import {RosterStore} from "./pages/tour/clapp/members-roster.store";
-import {GroupSort} from "./pages/tour/cldomain/group.repo";
+import {ApiGroupRepo, GroupRepo, GroupSort} from "./pages/tour/cldomain/group.repo";
 import {GroupStore} from "./pages/tour/clapp/group.store";
 import {registerLocaleData} from "@angular/common";
+import {ApiTourRepo, TourRepo} from "./pages/tour/cldomain/tour.repo";
+import {ApiTripRepo, TripRepo} from "./pages/tour/cldomain/trip.repo";
 
 export const MY_DATE_FORMATS = {
   parse: {
@@ -54,6 +56,9 @@ export const appConfig: ApplicationConfig = {
     { provide: localeVi, useValue: 'vi' },
     { provide: API_BASE_URL, useValue: "" },
     { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { appearance: 'outline', floatLabel: 'always',subscriptSizing: 'dynamic'}},
+    { provide: TourRepo, useClass: ApiTourRepo },
+    { provide: TripRepo, useClass: ApiTripRepo },
+    { provide: GroupRepo, useClass: ApiGroupRepo },
     provideHttpClient(withInterceptors([progressInterceptor, authInterceptorInterceptor])),
     provideTranslocoScope('common', 'landing', 'start-group', 'auth', 'layout', 'group', 'tour', 'trip', 'calendar'),
     provideTransloco({

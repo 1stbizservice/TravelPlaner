@@ -3,10 +3,10 @@ import {CalculatePageFirstIndex, CalculatePageLastIndex} from "../../../../../ut
 import {isEqual, isEqualWith} from 'lodash'
 /**Record<string, T>: key =  entity id value, T = whatever but must have id: string**/
 export interface DraftSlice<T extends {id: string}> {
-    added: Record<string, T>, updated: Record<string, T>,  deleted: Set<string>
+    added: Record<string, T>, updated: Record<string, T>,  deleted: Array<string>
 }
 export const emptyDraft = <T extends { id: string }>(): DraftSlice<T> =>
-    ({ added: {}, updated: {}, deleted: new Set<string>() });
+    ({ added: {}, updated: {}, deleted: new Array<string>() });
 
 @Service()
 export class DraftSliceService {
@@ -40,7 +40,7 @@ export class DraftSliceService {
             }
             added[p.id] = p;
         });
-        return {...source, added, updated, deleted};
+        return {...source, added, updated, deleted: [...deleted]};
     }
     removeFrom<T  extends { id: string }>(source: DraftSlice<T>, id: string) : DraftSlice<T> {
         if (source.added[id]) {
@@ -48,7 +48,8 @@ export class DraftSliceService {
             return {...source, added};
         }
         const {[id]: _, ...updated} = source.updated;
-        return {...source, updated, deleted: source.deleted.union(new Set([id]))}
+        let deleted = new Set(source.deleted).union(new Set([id]))
+        return {...source, updated, deleted: [...deleted]}
     }
     removeManyFrom<T extends { id: string }>(
         source: DraftSlice<T>,
@@ -58,7 +59,7 @@ export class DraftSliceService {
 
         const added = { ...source.added };         // copy once each: O(n)
         const updated = { ...source.updated };
-        const deleted =  new Set(...source.deleted);
+        const deleted =  new Set(source.deleted);
 
         for (const id of ids) {                    // O(k)
             if (id in added) {
@@ -70,11 +71,11 @@ export class DraftSliceService {
             }
 
         }
-        return { added, updated, deleted };
+        return { added, updated, deleted: [...deleted] };
     }
 
     merge<T  extends { id: string }>(source:  DraftSlice<T>, base: T[]) {
-        return base.filter(x=> !source.deleted.has(x.id))
+        return base.filter(x=> !source.deleted.includes(x.id))
             .map(x=> source.updated[x.id] ? {...x, ...source.updated[x.id]} : x)
             .concat(Object.values(source.added))
     }
@@ -85,7 +86,7 @@ export class DraftSliceService {
             const draft = source[id];
             for(const e in draft.added) changed[e] = draft.added[e];
             for(const e in draft.updated) changed[e] = draft.updated[e];
-            for(const e in draft.deleted) delete changed[e];
+            for(const e of draft.deleted) delete changed[e];
             result[id] = changed;
         }
         return result;

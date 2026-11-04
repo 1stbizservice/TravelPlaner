@@ -1,0 +1,180 @@
+import {preselect, setupTestBed, useCleanBrowserState} from "../infras/test-bed";
+import {TourEditorStore} from "../../../src/app/pages/tour/clapp/tour.editor.store";
+import {TourRepo} from "../../../src/app/pages/tour/cldomain/tour.repo";
+import {FakeTourRepo} from "../infras/fake-tour.repo";
+import {FakeGroupRepo} from  "../infras/fake-group.repo";
+import {FakeTripRepo} from  "../infras/fake-trip.repo";
+
+import {TourStore} from "../../../src/app/pages/tour/clapp/tour.store";
+import {GroupRepo} from "../../../src/app/pages/tour/cldomain/group.repo";
+import {TripRepo} from "../../../src/app/pages/tour/cldomain/trip.repo";
+import {RosterStore} from "../../../src/app/pages/tour/clapp/members-roster.store";
+import {IDS} from "../infras/fixtures/tour-fixture";
+import {TestBed} from "@angular/core/testing";
+
+describe('TourEditorStore', ()=> {
+    useCleanBrowserState();
+    let app : ReturnType<typeof setupTestBed>;
+
+    beforeEach(()=> {
+        preselect(IDS.G1, IDS.T1);
+        app = setupTestBed([
+            {provide: TourRepo, useClass: FakeTourRepo},
+            {provide: GroupRepo, useClass: FakeGroupRepo},
+            {provide: TripRepo, useClass: FakeTripRepo},
+            TourEditorStore,
+            TourStore,
+            RosterStore
+        ])
+    })
+    it('load tours correctly', () => {
+        let tourStore = app.get(TourStore);
+        let tourEditorStore = app.get(TourEditorStore);
+        app.tick();
+        let tripIds = Object.values(tourEditorStore.MergedTrips()).map(t=> t.id);
+        let tripsOfTour1 = [IDS.TRIP_A, IDS.TRIP_B, IDS.TRIP_C];
+        expect(tripIds).toEqual(expect.arrayContaining(tripsOfTour1))
+        expect(tourStore.selectedEntityId()).equal(IDS.T1);
+    })
+    it('add saved trip to draft deleted after store delete', ()=> {
+        let tourEditorStore = app.get(TourEditorStore);
+        tourEditorStore.deleteTrip(IDS.TRIP_A);
+        expect.assert.isTrue( tourEditorStore.TripsDraft().deleted.includes(IDS.TRIP_A));
+    })
+    it('can load rooms from storage and delete room after a room deleted and store destroyed', ()=> {
+        let tourEditorStore = app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        tourEditorStore.removeRoom(IDS.ROOM_A1_FULL);
+        app.restart();
+        tourEditorStore = app.get(TourEditorStore);
+        app.tick();
+        console.log('current tripId', tourEditorStore.selectedTripId());
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        console.log('roomsDraft',tourEditorStore.RoomsDraft()[IDS.TRIP_A]);
+        expect.assert.isTrue(tourEditorStore.RoomsDraft()[IDS.TRIP_A].deleted.includes(IDS.ROOM_A1_FULL))
+        expect(tourEditorStore.MergedRooms()[IDS.TRIP_A][IDS.ROOM_A1_FULL]).toBe(undefined);
+        tourEditorStore.removeRoom(IDS.ROOM_A2_PARTIAL);
+
+        expect.assert.isTrue(tourEditorStore.RoomsDraft()[IDS.TRIP_A].deleted.includes(IDS.ROOM_A2_PARTIAL))
+
+    })
+    it('marque select rooms of a trip correctly', ()=> {
+        let tourEditorStore = app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        tourEditorStore.toggleRow(IDS.ROOM_A1_FULL);
+        tourEditorStore.toggleRow(IDS.ROOM_A2_PARTIAL);
+        let validSelectedIds = tourEditorStore.effectiveSelected;
+        expect(validSelectedIds()).toContain(IDS.ROOM_A1_FULL)
+        expect(validSelectedIds()).toContain(IDS.ROOM_A2_PARTIAL)
+        tourEditorStore.toggleRow(IDS.ROOM_A2_PARTIAL);
+        expect(validSelectedIds()).not.toContain(IDS.ROOM_A2_PARTIAL)
+
+        tourEditorStore.selectTrip(IDS.TRIP_B)
+        expect(validSelectedIds().size).toEqual(0);
+
+        tourEditorStore.selectTrip(IDS.TRIP_A)
+        expect(validSelectedIds()).toContain(IDS.ROOM_A1_FULL)
+
+        tourEditorStore.selectTrip(IDS.TRIP_B)
+        tourEditorStore.togglePage();
+        tourEditorStore.removeSelectedRooms();
+        let deletedRooms = tourEditorStore.RoomsDraft()[IDS.TRIP_B].deleted;
+        expect(deletedRooms).not.toContain(IDS.ROOM_A1_FULL)
+
+        tourEditorStore.selectTrip(IDS.TRIP_A)
+        tourEditorStore.toggleRow(IDS.ROOM_A1_FULL)
+        expect(validSelectedIds()).toContain(IDS.ROOM_A1_FULL)
+
+        tourEditorStore.removeRoom(IDS.ROOM_A1_FULL);
+        tourEditorStore.toggleRow(IDS.ROOM_A2_PARTIAL)
+
+        expect(validSelectedIds()).not.toContain(IDS.ROOM_A1_FULL)
+
+    })
+
+    it('remove member from a room and restore editor store, still can read the room members', ()=> {
+
+        let tourEditorStore = app.get(TourEditorStore);
+
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        tourEditorStore.removeRoomMember(IDS.ROOM_A1_FULL, [IDS.M1]);
+        app.restart();
+        tourEditorStore =  app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+
+        expect(tourEditorStore.RoomsDraft()[IDS.TRIP_A].updated[IDS.ROOM_A1_FULL].memberIds).not.toContain(IDS.M1)
+
+    })
+    it('select room in trip A, switch to trip B and delete all selected.' +
+        ' trip B should not add any room into draft deleted', () => {
+        let tourEditorStore = app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        tourEditorStore.toggleRow(IDS.ROOM_A1_FULL);
+        tourEditorStore.selectTrip(IDS.TRIP_B);
+        app.tick();
+        tourEditorStore.removeSelectedRooms();
+        expect(tourEditorStore.RoomsDraft()[IDS.TRIP_B].deleted.length).toEqual(0);
+
+    })
+    it('add duplicated member into rooms get ignore', ()=> {
+        let tourEditorStore = app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        expect(tourEditorStore.MergedRooms()[IDS.TRIP_A][IDS.ROOM_A1_FULL].memberIds.filter(id => id === IDS.M1).length).toEqual(1)
+        tourEditorStore.addRoomMembers(IDS.ROOM_A1_FULL, [IDS.M1])
+        expect(tourEditorStore.MergedRooms()[IDS.TRIP_A][IDS.ROOM_A1_FULL].memberIds.filter(id => id === IDS.M1).length).toEqual(1)
+
+    })
+    it('remove same room twice from a trip, only get 1 in draft deleted', ()=> {
+        let tourEditorStore = app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        tourEditorStore.removeRoom(IDS.ROOM_A1_FULL);
+        tourEditorStore.removeRoom(IDS.ROOM_A1_FULL);
+        expect(tourEditorStore.RoomsDraft()[IDS.TRIP_A].deleted.filter(r=> r===IDS.ROOM_A1_FULL).length).toEqual(1);
+
+    })
+    it('restore with no edits, merged trips can be read', ()=> {
+        let tourEditorStore = app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        app.restart();
+        tourEditorStore =  app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        expect( tourEditorStore.MergedTrips().length).toEqual(3)
+        const tour1Trips = [IDS.TRIP_A, IDS.TRIP_B, IDS.TRIP_C];
+        expect( tourEditorStore.MergedTrips().filter(t=> tour1Trips.includes(t.id)).length).toEqual(3);
+
+    })
+    it('delete saved room, rooms draft change', ()=> {
+        let tourEditorStore = app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        expect( tourEditorStore.RoomsDraft()[IDS.TRIP_A].deleted.filter(r=> r === IDS.ROOM_A1_FULL).length).toEqual(0)
+        tourEditorStore.removeRoom(IDS.ROOM_A1_FULL);
+        expect( tourEditorStore.RoomsDraft()[IDS.TRIP_A].deleted.filter(r=> r === IDS.ROOM_A1_FULL).length).toEqual(1)
+        expect(tourEditorStore.MergedRooms()[IDS.TRIP_A][IDS.ROOM_A1_FULL]).toBe(undefined)
+
+    })
+    it(' mark as IsModified when trip or rooms edited', ()=> {
+        let tourEditorStore = app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        expect(tourEditorStore.IsModified()).toBe(false);
+
+        tourEditorStore.removeRoomMember(IDS.ROOM_A1_FULL, [IDS.M1]);
+        expect(tourEditorStore.IsModified()).toBe(true);
+
+    })
+
+
+
+
+})
+
+

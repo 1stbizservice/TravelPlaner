@@ -129,8 +129,8 @@ export class RoomsPastePanel {
       if (!room) {
         const existing = currentRooms.find(r => normStr(r.name) === normStr(roomCell));
         room = existing
-            ? { id: existing.id, name: existing.name, memberIds: new Set<string> }
-            : { id: crypto.randomUUID(), name: roomCell, memberIds:  new Set<string> };
+            ? { id: existing.id, name: existing.name, memberIds: new Array<string> }
+            : { id: crypto.randomUUID(), name: roomCell, memberIds:  new Array<string> };
         rooms.push(room);
       }
 
@@ -148,7 +148,7 @@ export class RoomsPastePanel {
           continue;
         }
         claimed.add(member.name);
-        room.memberIds.add(member.id);
+        room.memberIds.push(member.id);
       }
     }
 

@@ -50,7 +50,7 @@ export const GroupStore = signalStore(
             pageEntityConfig: GroupEntityCfg,
         })
     ),
-    withFeature(store=> withSaveSelected('group')),
+    withFeature(store=> withSaveSelected('group', store.selectedEntityId, (selectedId)=> patchState(store, {selectedEntityId: selectedId}))),
     withComputed((store) => ({
         groupQueryParams: computed<GroupQueryParams>(()=> ({PageNumber: store.PageNumber(),PageSize: store.PageSize(), Sorts: store.Sorts(), Filter: store.Filter() })),
         currentGroupId: computed<string>(() => store.selectedEntityId()?.toString() ?? '')

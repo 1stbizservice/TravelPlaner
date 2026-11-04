@@ -28,6 +28,7 @@ import {translate} from "@jsverse/transloco";
 import {withMemberMoves} from "../cldomain/tour.service";
 import {normStr} from "../../../utils/helpers/strings";
 import moment from "moment";
+import {withSaveSelected} from "./save-selected.feature-store";
 
 type LoadStatus = 'loading' | 'idle' | 'error';
 export type EditorRight = 'all' | 'rooms' | 'none';
@@ -44,20 +45,20 @@ interface TourEditorState {
     , RoomsBase: Record<string, Record<string, Room>>
     , RoomsBaseLoadStatus: Record<string, LoadStatus>
     , RoomsBaseTotal: Record<string, number>
-    , Digest: string
-    , selected: Set<string> //rooms
+    , OriginalState: EditorCheckState
+    , selectedRoomIds: Set<string> //rooms
     , Processing: boolean
 }
 const initTourEditorState: TourEditorState = {
-    Name: '', Status: TourStatus.Planning, TripsDraft: emptyDraft<Trip>(), RoomsDraft: {}
+    Name: '', Status: TourStatus.Planning, TripsDraft: emptyDraft<Trip>(), RoomsDraft: {'': emptyDraft<Room>()}
     , TripsBaseLoadStatus: 'idle'
     , TripsBaseTotal: 0, TripsBase: {}
     , selectedTripId: ''
     , RoomsBase: {}, RoomsBaseTotal: {}, RoomsBaseLoadStatus: {}
     , RoomFilter: {RoomPageNumber: 1, RoomFilterValue: ''}
     , TripFilter: {TripSort: TripSortCategory.DateFromAsc, TripName: ''}
-    , Digest: ''
-    , selected : new Set<string>
+    , OriginalState : {name: '',  status: TourStatus.Planning }
+    , selectedRoomIds : new Set<string>
     , Processing: false
 }
 
@@ -73,7 +74,8 @@ export const TourEditorStore = signalStore(
                   , tourStore = inject(TourStore)
                   , rosterStore = inject(RosterStore)
     )=> ({
-
+        CurrentTourId: computed(()=> tourStore.selectedEntityId()),
+        CurrentTour: computed(()=> tourStore.selectedEntity()),
         GroupRosters: computed<Record<string, GroupMember>>(()=>{
             const groupId = tourStore.GroupId();
             return (groupId ? rosterStore.Members()[groupId] : {}) ?? {};
@@ -97,11 +99,22 @@ export const TourEditorStore = signalStore(
         }),
         IsModified: computed(()=> {
             const checkData : EditorCheckState = {
-                name: store.Name(), status: store.Status(), tripsDraft: store.TripsDraft(), roomsDraft: store.RoomsDraft()
+                name: store.Name(), status: store.Status()
             };
-            const checkString = JSON.stringify(checkData);
-            const original = store.Digest();
-            return original !== checkString;
+            const original: EditorCheckState = store.OriginalState();
+            console.log(`check data ${JSON.stringify(original)}`)
+            console.log(`original data ${JSON.stringify(checkData)}`)
+
+            let editedRooms = Object.values( store.RoomsDraft()).filter(dr=> dr.deleted.length !== 0 || !isEqual(dr.added, {}) || !isEqual(dr.updated, {}));
+            let editedTrips = store.TripsDraft();
+            console.log(`rooms draft ${JSON.stringify(editedRooms)}`)
+            console.log(`trips draft ${JSON.stringify(editedTrips)}`)
+            return !isEqual(checkData, original)
+                    || editedRooms.length !==0
+                    || editedTrips.deleted.length !== 0
+                    || !isEqual(editedTrips.updated, {})
+                    || !isEqual(editedTrips.added, {})
+                ;
         })
     })),
     withProps((store)=> ({
@@ -221,11 +234,11 @@ export const TourEditorStore = signalStore(
         }),
         TripSummary: computed(()=>{
             const roomCount = store.ScopeMergedRooms().length;
-            const assignedCount = store.ScopeMergedRooms().reduce((acc, curr)=> acc+= curr.memberIds.size, 0)
+            const assignedCount = store.ScopeMergedRooms().reduce((acc, curr)=> acc+= curr.memberIds.length, 0)
             const unassignedCount = store.ScopeUnassignedMembers().length;
             const added = Object.keys(store.ScopeRoomsDraft().added ).length;
             const updated = Object.keys(store.ScopeRoomsDraft().updated ).length;
-            const deleted = store.ScopeRoomsDraft().deleted.size;
+            const deleted = store.ScopeRoomsDraft().deleted.length;
             return {
                 roomCount, assignedCount, unassignedCount, added, updated, deleted
             }
@@ -240,9 +253,10 @@ export const TourEditorStore = signalStore(
         {
             const ScopePagedRoomIds = computed(()=> new Set(store.ScopePagedRooms().map(r=> r.id)));
             const ScopeMergedRoomIds = computed(()=> new Set(Object.keys(store.ScopeMergedRoomsRecord())));
-            return  withSelection(ScopeMergedRoomIds, ScopePagedRoomIds)
+            return  withSelection(ScopeMergedRoomIds, ScopePagedRoomIds, store.selectedRoomIds, (selectedIds)=>patchState(store, {selectedRoomIds: selectedIds}) )
         }
     ),
+
     withMethods((store,  tripRepo = inject(TripRepo))=> ({
         loadAllTrips: rxMethod<EntityId| null>(pipe(
             distinctUntilChanged(isEqual),
@@ -255,7 +269,7 @@ export const TourEditorStore = signalStore(
                     expand(page => {
                         let totalPages =  CalculateTotalPages(page.pageSize, page.total);
                         let nextPage = CalculateNextPage(page.pageNumber, totalPages);
-                        return page.pageNumber < totalPages ? tripRepo.loadTrips(tourId, groupId, nextPage, DefaultPageSize, []) : EMPTY
+                        return page.pageNumber < totalPages ? tripRepo.loadTrips(tourId, groupId, DefaultPageSize,nextPage, []) : EMPTY
                     }),
                     tap(page => {
                         const trips = page.payload.map<Trip>(t=> ({id: t.id, location: t.location, dateFrom: t.dateFrom, dateTo: t.dateTo, allocs: t.allocs}))
@@ -265,6 +279,7 @@ export const TourEditorStore = signalStore(
                             , TripsBase:  Object.fromEntries(trips.map(t=> [t.id, t]))
                             , RoomsDraft: { ...roomsDraft, ...store.RoomsDraft() }
                         });
+
                     }),
                     last(null, null),
                     tap(()=> {
@@ -295,7 +310,7 @@ export const TourEditorStore = signalStore(
                         return page.pageNumber < totalPages ? tripRepo.loadRooms(tripId, groupId, nextPage, DefaultPageSize, []) : EMPTY
                     }),
                     tap(page => {
-                        const rooms = page.payload.map<Room>(t=> ({id: t.id, name: t.name, memberIds: new Set(t.memberIds)}));
+                        const rooms = page.payload.map<Room>(t=> ({id: t.id, name: t.name, memberIds: t.memberIds}));
                         const roomsRecord = Object.fromEntries(rooms.map(r=> [r.id, r]))
                         patchState(store, {
                             RoomsBaseTotal: {...store.RoomsBaseTotal(), [tripId]: page.total}
@@ -322,7 +337,7 @@ export const TourEditorStore = signalStore(
                 const tripId = store.selectedTripId();
                 const pageNumber = CalculateNextPage(store.RoomFilter().RoomPageNumber-1, CalculateTotalPages(DefaultPageSize, room.length))
                 const newAllocs : RoomAllocation = {
-                    tripId, memberCount: room.reduce((acc, cur) => acc += cur.memberIds.size, 0), roomCount: room.length
+                    tripId, memberCount: room.reduce((acc, cur) => acc += cur.memberIds.length, 0), roomCount: room.length
                 }
                 patchState(
                     store, {
@@ -341,11 +356,9 @@ export const TourEditorStore = signalStore(
                 patchState(store, {Name: tour.name, Status: tour.status})
                 const checkData : EditorCheckState = {
                     name: tour.name, status: tour.status
-                    , tripsDraft: initTourEditorState.TripsDraft
-                    , roomsDraft: initTourEditorState.RoomsDraft
+
                 }
-                const checkString = JSON.stringify(checkData);
-                patchState(store, {Digest: checkString})
+                patchState(store, {OriginalState: checkData})
             }),
 
         )),
@@ -410,7 +423,7 @@ export const TourEditorStore = signalStore(
             if (name === '') {
                 name = `${translate('tour.detail.rooms.add.prefix')} ${store.ScopeMergedRooms().length + 1}`
             }
-            const room : Room = {id: crypto.randomUUID(), name: name, memberIds: new Set<string>}
+            const room : Room = {id: crypto.randomUUID(), name: name, memberIds: new Array<string>}
             const tripId = store.selectedTripId();
             patchState(store, {
                 RoomsDraft: {...store.RoomsDraft(), [tripId]: store.sliceService.addTo(store.ScopeRoomsDraft(), room) }
@@ -422,9 +435,9 @@ export const TourEditorStore = signalStore(
                 RoomsDraft: {...store.RoomsDraft(), [tripId]: store.sliceService.removeFrom(store.ScopeRoomsDraft(), id) }
             })
         },
-        removeSelected: ()=> {
+        removeSelectedRooms: ()=> {
             const tripId = store.selectedTripId();
-            const selectedRooms = store.selected();
+            const selectedRooms = store.effectiveSelected();
             const newDraft = store.sliceService.removeManyFrom(store.ScopeRoomsDraft(), selectedRooms);
             patchState(store, {
                 RoomsDraft: {...store.RoomsDraft(), [tripId]: newDraft }
@@ -438,15 +451,17 @@ export const TourEditorStore = signalStore(
         },
         removeRoomMember: (roomId: string, ids: string[]) => {
             const tripId = store.selectedTripId();
-            const memberIds = store.ScopeMergedRoomsRecord()[roomId].memberIds.difference(new Set(ids))
+
+            const memberIds = store.ScopeMergedRoomsRecord()[roomId].memberIds.filter(m=> !ids.includes(m));
             patchState(store, {
                 RoomsDraft: {...store.RoomsDraft(), [tripId]:  store.sliceService.updateIn(store.ScopeRoomsDraft(), {id: roomId, memberIds: memberIds}) }
             })
         },
-        addRoomMembers: (roomId: string, ids: Set<string>) => {
+        addRoomMembers: (roomId: string, ids: Array<string>) => {
             const tripId = store.selectedTripId();
             const room : Room = {...store.ScopeMergedRoomsRecord()[roomId]};
-            room.memberIds = room.memberIds.union(ids);
+            const membersSet= new Set(room.memberIds).union(new Set(ids));
+            room.memberIds = [...membersSet];
             const patches = withMemberMoves(store.ScopeMergedRooms(), [room]);
             patchState(store, {
                 RoomsDraft: {...store.RoomsDraft(), [tripId]: store.sliceService.upsertManyIn(store.ScopeRoomsDraft(), patches, store.ScopeRoomsBase())}
@@ -455,7 +470,7 @@ export const TourEditorStore = signalStore(
         assignRoomMember: (roomId: string, id: string) => {
             const tripId = store.selectedTripId();
             const room : Room = {...store.ScopeMergedRoomsRecord()[roomId]};
-            room.memberIds.delete(id);
+            room.memberIds = room.memberIds.filter(m => m!=id);
             const patches = withMemberMoves(store.ScopeMergedRooms(), [room]);
             patchState(store, {
                 RoomsDraft: {...store.RoomsDraft(), [tripId]: store.sliceService.upsertManyIn(store.ScopeRoomsDraft(), patches, store.ScopeRoomsBase())}
@@ -496,13 +511,14 @@ export const TourEditorStore = signalStore(
 
     })),
     withHooks({
-       onInit: (store, tourStore = inject(TourStore)) => {
-           store.loadAllTrips(tourStore.selectedEntityId);
+       onInit: (store) => {
+           store.loadAllTrips(store.CurrentTourId);
            store.loadAllRooms(store.selectedTripId);
-           store.inferTour(tourStore.selectedEntity);
-           store.inferScopeTrip(store.ScopeMergedRooms);
+           store.inferTour(store.CurrentTour);
+           // store.inferScopeTrip(store.ScopeMergedRooms);
            const tripJson = localStorage.getItem('tripsDraft');
            const roomJson = localStorage.getItem('roomsJson');
+
            if (tripJson) {
                try {
                    const tripsDraft = JSON.parse(tripJson) as DraftSlice<Trip>;
@@ -512,8 +528,9 @@ export const TourEditorStore = signalStore(
                }
            }
            if (roomJson) {
+               console.log('has room saved');
                try {
-                   const roomsDraft = JSON.parse(roomJson) as Record<string, DraftSlice<Room>>
+                   const roomsDraft =  JSON.parse(roomJson) as Record<string, DraftSlice<Room>>;
                    patchState(store, {RoomsDraft: roomsDraft})
                } catch (e) {
                    console.log(e)
@@ -526,7 +543,8 @@ export const TourEditorStore = signalStore(
            const tripsDraft = store.TripsDraft();
            const tripJson = JSON.stringify(tripsDraft);
            const roomsDraft = store.RoomsDraft();
-           const roomJson = JSON.stringify(roomsDraft);
+            const roomJson = JSON.stringify(roomsDraft);
+           console.log('before save room draft', roomJson)
            localStorage.setItem('tripsDraft', tripJson);
            localStorage.setItem('roomsJson', roomJson);
 
@@ -541,6 +559,5 @@ export type TourSummary = {
 type EditorCheckState = {
     name: string
     status: TourStatus
-    tripsDraft: DraftSlice<Trip>
-    roomsDraft: Record<string, DraftSlice<Room>>
+
 }

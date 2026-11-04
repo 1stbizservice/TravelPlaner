@@ -67,6 +67,7 @@ export function withPagination<TState extends PageState<TFilter>, TEntity extend
                             patchState(store, {PageNumber: 1});
                             return of(null);
                         }
+                        console.log(`loading page ${p}`);
 
                         return repoLoader(p).pipe(
                             tapResponse({
