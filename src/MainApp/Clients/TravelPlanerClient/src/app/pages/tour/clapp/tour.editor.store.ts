@@ -516,8 +516,12 @@ export const TourEditorStore = signalStore(
            if (roomJson) {
                console.log('has room saved');
                try {
-                   const roomsDraft = JSON.parse(roomJson) as Record<string, DraftSlice<Room>>
-                   console.log(roomJson);
+                   //const roomsDraft = JSON.parse(roomJson) as Record<string, DraftSlice<Room>>
+                   const draft =  JSON.parse(roomJson) as Array<any>;
+
+                   console.log(draft);
+                   const roomsDraft = Object.fromEntries(draft.map(e=> [e[0], {...e[1], deleted: new Set(e[1]['deleted']) }]))
+                   console.log(roomsDraft);
                    patchState(store, {RoomsDraft: roomsDraft})
                } catch (e) {
                    console.log(e)
@@ -529,8 +533,13 @@ export const TourEditorStore = signalStore(
            console.log('destroy store')
            const tripsDraft = store.TripsDraft();
            const tripJson = JSON.stringify(tripsDraft);
-           const roomsDraft = store.RoomsDraft();
-           const roomJson = JSON.stringify(roomsDraft);
+           const draft = store.RoomsDraft();
+           const roomsDraft =
+               Object.entries(draft).map(e=> ([e[0], {...e[1], deleted: Array.from(e[1].deleted)}]) )
+
+
+            const roomJson = JSON.stringify(roomsDraft);
+           console.log('before save room draft', roomJson)
            localStorage.setItem('tripsDraft', tripJson);
            localStorage.setItem('roomsJson', roomJson);
 
