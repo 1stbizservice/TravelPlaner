@@ -11,6 +11,11 @@ import {TripRepo} from "../../../src/app/pages/tour/cldomain/trip.repo";
 import {RosterStore} from "../../../src/app/pages/tour/clapp/members-roster.store";
 import {IDS} from "../infras/fixtures/tour-fixture";
 import {TestBed} from "@angular/core/testing";
+import {addBulkTrip} from "../infras/fixtures/bulk-fixture";
+import {FakeTourWorld} from "../infras/fixtures/fake-tour-world";
+import {toObservable} from "@angular/core/rxjs-interop";
+import {delay, filter} from "rxjs";
+import {result} from "lodash";
 
 describe('TourEditorStore', ()=> {
     useCleanBrowserState();
@@ -169,6 +174,34 @@ describe('TourEditorStore', ()=> {
 
         tourEditorStore.removeRoomMember(IDS.ROOM_A1_FULL, [IDS.M1]);
         expect(tourEditorStore.IsModified()).toBe(true);
+
+    })
+    it('loads a trip with 150 rooms, all rooms should be loaded correctly',async () => {
+        let world = app.get(FakeTourWorld);
+        const bulkTripResult = addBulkTrip(world, {groupId: IDS.G1, tripId: IDS.TRIP_A, totalRooms: 510, totalMembers: 252});
+        vi.useFakeTimers();
+        const repo = app.get(TripRepo) as FakeTripRepo;
+        const load = repo.loadRooms.bind(repo);
+
+        repo.loadRooms = (...result)=> load(...result).pipe(delay(50));
+
+        let tourEditorStore = app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        expect(tourEditorStore.RoomsBaseLoadStatus()[IDS.TRIP_A]).toBe('loading')
+        await vi.advanceTimersByTimeAsync(50);
+        app.tick();
+        expect(Object.values(tourEditorStore.RoomsBase()[IDS.TRIP_A]).length).toBe(500)
+        await vi.advanceTimersByTimeAsync(50);
+        app.tick();
+        expect(tourEditorStore.RoomsBaseLoadStatus()[IDS.TRIP_A]).toBe('idle')
+        expect(Object.values(tourEditorStore.RoomsBase()[IDS.TRIP_A]).length).toBe(510)
+
+        const rooms =Object.values(tourEditorStore.RoomsBase()[IDS.TRIP_A]);
+        expect(bulkTripResult.roomIds).toEqual(expect.arrayContaining(rooms.map(r=> r.id)))
+
+
+
 
     })
 

@@ -60,7 +60,8 @@ export interface TourWorld {
 
 /** A fresh, independent copy every call — tests can mutate it freely. */
 export function seedWorld(): TourWorld {
-    return {
+
+    const data =  {
         groups: [
             {id: IDS.G1, name: 'Da Nang team building', description: 'Company trip 2026', createdAt: d('2026-09-01T02:00:00Z'), ownerIsMe: true},
             {id: IDS.G2, name: 'Family', description: '', createdAt: d('2026-09-15T02:00:00Z'), ownerIsMe: false},
@@ -111,6 +112,8 @@ export function seedWorld(): TourWorld {
             {id: IDS.ROOM_T4_2, tripId: IDS.TRIP_T4, name: 'Villa 2', capacity: 4, memberIds: [IDS.G2_P1]},
         ],
     };
+
+    return  data;
 }
 
 /** Same paging contract as the API: 1-based pageNumber, total = all matches. */

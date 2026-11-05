@@ -6,6 +6,7 @@ import {Tour} from "../../../src/app/pages/tour/cldomain/tour.model";
 import {TourDto, TourStatDto, TourStatus} from "../../../src/app/api/generated-client";
 import {containsIgnoreCase, toPage} from "./fixtures/tour-fixture";
 import {FakeTourWorld, sortByTerm} from "./fixtures/fake-tour-world";
+import {PAGE_RULES, rejectInvalidPage} from "./api-contracts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -16,6 +17,8 @@ export class FakeTourRepo implements TourRepo {
     TourEntityConverter: EntityConvert<Tour, ETourDto> = (pl: ETourDto) => ({id: pl.id, name: pl.name, status: pl.status, createdAt: pl.createdAt, trips: pl.trips, firstDateFrom: pl.firstDateFrom, lastDateTo: pl.lastDateTo})
 
     loadTours(groupId: string, pageSize: number, pageNumber: number, sorts: string[], tourId?: string, name?: string, status?: string, createdFrom?: Date, createdTo?: Date): Observable<PageDto<TourDto>> {
+        const invalid = rejectInvalidPage(PAGE_RULES.standard, pageNumber, pageSize);
+        if (invalid) return invalid;
         const rows = this.world.data.tours
             .filter(t => t.groupId === groupId)
             .filter(t => !tourId || t.id === tourId)
