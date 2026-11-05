@@ -25,7 +25,7 @@ export class FakeTripRepo extends TripRepo {
     }
 
     loadRooms(tripId: string, groupId: string, pageSize: number, pageNumber: number, sorts: string[], roomId?: string, roomName?: string): Observable<PageDto<RoomDto>> {
-        const invalid = rejectInvalidPage(PAGE_RULES.rooms, pageNumber, pageSize);
+        const invalid = rejectInvalidPage(PAGE_RULES.standard, pageNumber, pageSize);
         if (invalid) return invalid;
         const rows = this.world.groupIdOfTrip(tripId) !== groupId ? [] : this.world.roomsOfTrip(tripId)
             .filter(r => !roomId || r.id === roomId)
