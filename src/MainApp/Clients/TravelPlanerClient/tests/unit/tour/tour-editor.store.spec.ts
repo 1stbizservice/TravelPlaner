@@ -16,6 +16,7 @@ import {FakeTourWorld} from "../infras/fixtures/fake-tour-world";
 import {toObservable} from "@angular/core/rxjs-interop";
 import {delay, filter} from "rxjs";
 import {result} from "lodash";
+import {DefaultRoomsPageSize, PageSizes} from "../../../src/app/utils/constants/numbers";
 
 describe('TourEditorStore', ()=> {
     useCleanBrowserState();
@@ -178,8 +179,10 @@ describe('TourEditorStore', ()=> {
     })
     
     it('loads a trip with 150 rooms, all rooms should be loaded correctly',async () => {
+        const totalRooms = DefaultRoomsPageSize + PageSizes[0]       ;
+        const totalMembers = Math.ceil((totalRooms/2));
         let world = app.get(FakeTourWorld);
-        const bulkTripResult = addBulkTrip(world, {groupId: IDS.G1, tripId: IDS.TRIP_A, totalRooms: 510, totalMembers: 252});
+        const bulkTripResult = addBulkTrip(world, {groupId: IDS.G1, tripId: IDS.TRIP_A, totalRooms, totalMembers });
         vi.useFakeTimers();
         const repo = app.get(TripRepo) as FakeTripRepo;
         const load = repo.loadRooms.bind(repo);
@@ -193,14 +196,13 @@ describe('TourEditorStore', ()=> {
         await vi.advanceTimersByTimeAsync(50);
         app.tick();
         expect(tourEditorStore.RoomsBaseLoadStatus()[IDS.TRIP_A]).toBe('loading')
-        expect(Object.values(tourEditorStore.RoomsBase()[IDS.TRIP_A]).length).toBe(500)
+        expect(Object.values(tourEditorStore.RoomsBase()[IDS.TRIP_A]).length).toBe(DefaultRoomsPageSize)
 
         await vi.advanceTimersByTimeAsync(50);
         app.tick();
         expect(tourEditorStore.RoomsBaseLoadStatus()[IDS.TRIP_A]).toBe('idle')
-        expect(Object.values(tourEditorStore.RoomsBase()[IDS.TRIP_A]).length).toBe(510)
+        expect(Object.values(tourEditorStore.RoomsBase()[IDS.TRIP_A]).length).toBe(totalRooms)
 
-        console.log(`bulk rooms length ${bulkTripResult.roomIds.length}`)
         const rooms =Object.values(tourEditorStore.RoomsBase()[IDS.TRIP_A]);
         expect(world.roomsOfTrip(IDS.TRIP_A).map(r=> r.id)).toEqual(expect.arrayContaining(rooms.map(r=> r.id)))
 
