@@ -29,6 +29,7 @@ import {withMemberMoves} from "../cldomain/tour.service";
 import {normStr} from "../../../utils/helpers/strings";
 import moment from "moment";
 import {withSaveSelected} from "./save-selected.feature-store";
+import {DefaultPageSize, DefaultRoomsPageSIze} from "../../../utils/constants/numbers";
 
 type LoadStatus = 'loading' | 'idle' | 'error';
 export type EditorRight = 'all' | 'rooms' | 'none';
@@ -62,7 +63,6 @@ const initTourEditorState: TourEditorState = {
     , Processing: false
 }
 
-const DefaultPageSize = 50;
 
 export const TourEditorStore = signalStore(
     withState(initTourEditorState),
@@ -303,18 +303,19 @@ export const TourEditorStore = signalStore(
             tap(tripId => patchState(store, {RoomsBaseLoadStatus: {...store.RoomsBaseLoadStatus(), [tripId]: 'loading' }})),
             switchMap((tripId: string) =>{
                 const groupId =  store.GroupId();
-                return tripRepo.loadRooms (tripId, groupId,500, 1, []).pipe(
+                return tripRepo.loadRooms (tripId, groupId,DefaultRoomsPageSIze, 1, []).pipe(
                     expand(page => {
                         let totalPages =  CalculateTotalPages(page.pageSize, page.total);
                         let nextPage = CalculateNextPage(page.pageNumber, totalPages);
-                        return page.pageNumber < totalPages ? tripRepo.loadRooms(tripId, groupId, nextPage, DefaultPageSize, []) : EMPTY
+                        return page.pageNumber < totalPages ? tripRepo.loadRooms(tripId, groupId, DefaultRoomsPageSIze,nextPage, []) : EMPTY
                     }),
                     tap(page => {
                         const rooms = page.payload.map<Room>(t=> ({id: t.id, name: t.name, memberIds: t.memberIds}));
                         const roomsRecord = Object.fromEntries(rooms.map(r=> [r.id, r]))
+                        const currentRooms = store.RoomsBase()[tripId];
                         patchState(store, {
                             RoomsBaseTotal: {...store.RoomsBaseTotal(), [tripId]: page.total}
-                            , RoomsBase: {...store.RoomsBase(), [tripId]: roomsRecord}
+                            , RoomsBase: {...store.RoomsBase(), [tripId]: {...roomsRecord, ...currentRooms}}
                         });
                     }),
                     last(null, null),
