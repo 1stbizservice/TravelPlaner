@@ -1,6 +1,6 @@
 import {Observable} from "rxjs";
 import {Room, Tour, TourStatus, Trip} from "./tour.model";
-import {RoomDto, TourClient, TourDto, TourStatDto, TripAllocSummaryDto, TripDto} from "../../../api/generated-client";
+import {RoomDto, TourClient, TourDto, TourStatDto, TripDto} from "../../../api/generated-client";
 import {inject, Injectable, Service} from "@angular/core";
 import {EntityConvert, PageDto} from "./contracts";
 import {enumOptions, FilterableFieldDef, FilterFrom, Filterable} from "../../../utils/types/type-pivoter";
@@ -16,7 +16,6 @@ export interface ETripDto {
     location: string;
     dateFrom: Date;
     dateTo: Date;
-    allocs: ETripAllocSummaryDto;
 }
 export interface ERoomDto {
     id: string;
@@ -42,7 +41,7 @@ export abstract class TripRepo {
     abstract loadTrips(tourId: string, groupId: string, pageSize: number, pageNumber: number, sorts: string[], location?: string, dateFrom?: Date, dateTo?: Date): Observable<PageDto<TripDto>>;
     abstract loadRooms(tripId: string, groupId: string, pageSize: number, pageNumber: number, sorts: string[], roomId? : string, roomName? : string) : Observable<PageDto<RoomDto>>;
     RoomEntityConvert : EntityConvert<Room, ERoomDto> = (pl: ERoomDto) => ({id: pl.id, name: pl.name, memberIds: pl.memberIds})
-    TripEntityConvert : EntityConvert<Trip, ETripDto> = (pl: ETripDto) => ({id: pl.id, location: pl.location, dateFrom: pl.dateFrom, dateTo: pl.dateTo, allocs: pl.allocs})
+    TripEntityConvert : EntityConvert<Trip, ETripDto> = (pl: ETripDto) => ({id: pl.id, location: pl.location, dateFrom: pl.dateFrom, dateTo: pl.dateTo})
 
 }
 @Injectable()

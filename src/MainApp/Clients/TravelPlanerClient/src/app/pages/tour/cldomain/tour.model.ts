@@ -6,8 +6,12 @@ export interface Tour {
     lastDateTo: Date | undefined
 }
 export interface Trip {
-    id: string, location: string, dateFrom: Date, dateTo: Date, allocs: RoomAllocation
+    id: string, location: string, dateFrom: Date, dateTo: Date
 }
+export interface TripWithAllocs extends  Trip {
+    allocs: RoomAllocation
+}
+
 export interface Room {
     id: string, name: string, memberIds: Array<string>
 }

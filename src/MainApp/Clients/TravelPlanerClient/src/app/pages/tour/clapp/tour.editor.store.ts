@@ -1,4 +1,4 @@
-import {Room, RoomAllocation, RoomMember, Tour, TourStatus, Trip} from "../cldomain/tour.model";
+import {Room, RoomAllocation, RoomMember, Tour, TourStatus, Trip, TripWithAllocs} from "../cldomain/tour.model";
 import {DraftSlice, DraftSliceService, emptyDraft} from "./shared/draft-slice/draft-slice";
 import {computed, inject} from "@angular/core";
 import {
@@ -148,8 +148,15 @@ export const TourEditorStore = signalStore(
         FilteredTrips: computed(()=> {
             const sortBy = store.TripFilter().TripSort;
             const filterName = store.TripFilter().TripName;
-            let trips : Trip[] = store.MergedTrips();
-            if (filterName) trips = trips.filter(t=> t.location.toLowerCase().includes(filterName))
+            let rooms = store.MergedRooms();
+            let trips : TripWithAllocs[] = store.MergedTrips().map(t=> {
+                const tripRooms = Object.values(rooms[t.id]);
+                const roomCount = tripRooms.length;
+                const memberCount = tripRooms.reduce((acc, curr)=> acc += curr.memberIds.length, 0)
+                return {...t, allocs: {tripId: t.id, roomCount, memberCount }}
+            });
+            if (filterName) trips = trips.filter(t=> t.location.toLowerCase().includes(filterName));
+
             switch (sortBy) {
                 case TripSortCategory.DateFromDesc:
                     trips.sort(byProp('dateFrom', -1))
@@ -161,6 +168,7 @@ export const TourEditorStore = signalStore(
                     trips.sort(byProp('dateTo', -1))
                     break;
                 case TripSortCategory.NotAllocatedAsc:
+
                     trips.sort((a, b) => b.allocs.memberCount - a.allocs.memberCount)
                     break;
                 case TripSortCategory.NotAllocatedDesc:
@@ -272,7 +280,7 @@ export const TourEditorStore = signalStore(
                         return page.pageNumber < totalPages ? tripRepo.loadTrips(tourId, groupId, DefaultPageSize,nextPage, []) : EMPTY
                     }),
                     tap(page => {
-                        const trips = page.payload.map<Trip>(t=> ({id: t.id, location: t.location, dateFrom: t.dateFrom, dateTo: t.dateTo, allocs: t.allocs}))
+                        const trips = page.payload.map<Trip>(t=> ({id: t.id, location: t.location, dateFrom: t.dateFrom, dateTo: t.dateTo }))
                         const roomsDraft : Record<string, DraftSlice<Room>> = Object.fromEntries(trips.map(t => [t.id, emptyDraft<Room>()]))
                         patchState(store, {
                             TripsBaseTotal: page.total
@@ -337,14 +345,10 @@ export const TourEditorStore = signalStore(
             tap((room: Room[])=> {
                 const tripId = store.selectedTripId();
                 const pageNumber = CalculateNextPage(store.RoomFilter().RoomPageNumber-1, CalculateTotalPages(DefaultPageSize, room.length))
-                const newAllocs : RoomAllocation = {
-                    tripId, memberCount: room.reduce((acc, cur) => acc += cur.memberIds.length, 0), roomCount: room.length
-                }
+
                 patchState(
                     store, {
-                        TripsDraft: store.sliceService.updateIn(store.TripsDraft(),
-                            {id: tripId, allocs: newAllocs}
-                        ),
+
                         RoomFilter: {...store.RoomFilter(), RoomPageNumber: pageNumber}
                     }
                 )
@@ -376,7 +380,7 @@ export const TourEditorStore = signalStore(
             const newTrip: Trip = {id , location: ''
                 , dateFrom: lastTrip.dateTo
                 , dateTo: moment(lastTrip.dateTo).add(1, 'day').toDate()
-                , allocs: {tripId: id, memberCount: 0, roomCount: 0}
+
             }
             patchState(store, (state)=> ({
                 TripsDraft: store.sliceService.addTo(state.TripsDraft, newTrip), selectedTripId: newTrip.id}))

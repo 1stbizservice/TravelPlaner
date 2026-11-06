@@ -966,12 +966,9 @@ export interface IGroupClient {
      */
     groupStat(): Observable<GroupStatDto>;
     /**
-     * @param pageNumber (optional) 
-     * @param pageSize (optional) 
-     * @param sorts (optional) 
      * @return OK
      */
-    single(pageNumber: number | undefined, pageSize: number | undefined, sorts: string[] | undefined, groupId: string): Observable<GroupDto>;
+    single(groupId: string): Observable<GroupDto>;
     /**
      * @param pageNumber (optional) 
      * @param pageSize (optional) 
@@ -1087,7 +1084,7 @@ export class GroupClient implements IGroupClient {
      * @return OK
      */
     groupStat(): Observable<GroupStatDto> {
-        let url_ = this.baseUrl + "/api/Group/stat";
+        let url_ = this.baseUrl + "/api/Group/Stat";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -1135,28 +1132,13 @@ export class GroupClient implements IGroupClient {
     }
 
     /**
-     * @param pageNumber (optional) 
-     * @param pageSize (optional) 
-     * @param sorts (optional) 
      * @return OK
      */
-    single(pageNumber: number | undefined, pageSize: number | undefined, sorts: string[] | undefined, groupId: string): Observable<GroupDto> {
-        let url_ = this.baseUrl + "/api/Group/{GroupId}?";
+    single(groupId: string): Observable<GroupDto> {
+        let url_ = this.baseUrl + "/api/Group/{GroupId}";
         if (groupId === undefined || groupId === null)
             throw new globalThis.Error("The parameter 'groupId' must be defined.");
         url_ = url_.replace("{GroupId}", encodeURIComponent("" + groupId));
-        if (pageNumber === null)
-            throw new globalThis.Error("The parameter 'pageNumber' cannot be null.");
-        else if (pageNumber !== undefined)
-            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
-        if (pageSize === null)
-            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
-        else if (pageSize !== undefined)
-            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
-        if (sorts === null)
-            throw new globalThis.Error("The parameter 'sorts' cannot be null.");
-        else if (sorts !== undefined)
-            sorts && sorts.forEach(item => { url_ += "Sorts=" + encodeURIComponent("" + item) + "&"; });
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -1385,8 +1367,8 @@ export class GroupClient implements IGroupClient {
 }
 
 export enum AppMemberRole {
-    PRIMARY = "PRIMARY",
     PARTICIPANT = "PARTICIPANT",
+    PRIMARY = "PRIMARY",
 }
 
 export enum AppUserStatus {
@@ -1592,7 +1574,7 @@ export interface IGroupMemberDto {
 export class GroupStatDto implements IGroupStatDto {
     groupsCount!: number;
     membersCount!: number;
-    latestCreation!: Date;
+    latestCreation!: Date | undefined;
 
     [key: string]: any;
 
@@ -1640,7 +1622,7 @@ export class GroupStatDto implements IGroupStatDto {
 export interface IGroupStatDto {
     groupsCount: number;
     membersCount: number;
-    latestCreation: Date;
+    latestCreation: Date | undefined;
 
     [key: string]: any;
 }
@@ -2349,68 +2331,11 @@ export enum TourStatus {
     Archived = "Archived",
 }
 
-export class TripAllocSummaryDto implements ITripAllocSummaryDto {
-    tripId!: string;
-    roomCount!: number;
-    memberCount!: number;
-
-    [key: string]: any;
-
-    constructor(data?: ITripAllocSummaryDto) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.tripId = _data["tripId"];
-            this.roomCount = _data["roomCount"];
-            this.memberCount = _data["memberCount"];
-        }
-    }
-
-    static fromJS(data: any): TripAllocSummaryDto {
-        data = typeof data === 'object' ? data : {};
-        let result = new TripAllocSummaryDto();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["tripId"] = this.tripId;
-        data["roomCount"] = this.roomCount;
-        data["memberCount"] = this.memberCount;
-        return data;
-    }
-}
-
-export interface ITripAllocSummaryDto {
-    tripId: string;
-    roomCount: number;
-    memberCount: number;
-
-    [key: string]: any;
-}
-
 export class TripDto implements ITripDto {
     id!: string;
     location!: string;
     dateFrom!: Date;
     dateTo!: Date;
-    allocs!: TripAllocSummaryDto;
 
     [key: string]: any;
 
@@ -2420,9 +2345,6 @@ export class TripDto implements ITripDto {
                 if (data.hasOwnProperty(property))
                     (this as any)[property] = (data as any)[property];
             }
-        }
-        if (!data) {
-            this.allocs = new TripAllocSummaryDto();
         }
     }
 
@@ -2436,7 +2358,6 @@ export class TripDto implements ITripDto {
             this.location = _data["location"];
             this.dateFrom = _data["dateFrom"] ? new Date(_data["dateFrom"].toString()) : undefined as any;
             this.dateTo = _data["dateTo"] ? new Date(_data["dateTo"].toString()) : undefined as any;
-            this.allocs = _data["allocs"] ? TripAllocSummaryDto.fromJS(_data["allocs"]) : new TripAllocSummaryDto();
         }
     }
 
@@ -2457,7 +2378,6 @@ export class TripDto implements ITripDto {
         data["location"] = this.location;
         data["dateFrom"] = this.dateFrom ? formatDate(this.dateFrom) : undefined as any;
         data["dateTo"] = this.dateTo ? formatDate(this.dateTo) : undefined as any;
-        data["allocs"] = this.allocs ? this.allocs.toJSON() : undefined as any;
         return data;
     }
 }
@@ -2467,7 +2387,6 @@ export interface ITripDto {
     location: string;
     dateFrom: Date;
     dateTo: Date;
-    allocs: TripAllocSummaryDto;
 
     [key: string]: any;
 }
