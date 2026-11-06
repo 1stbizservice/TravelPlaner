@@ -31,7 +31,7 @@ public class GetRoomQueryValidator : AbstractValidator<GetRoomQuery>
     public GetRoomQueryValidator()
     {
         Include( new QuerySortValidator<Room>());
-        RuleFor(x=>x.PageSize).LessThanOrEqualTo(500);
+        Include(new QueryPageValidator());
     }
 }
 

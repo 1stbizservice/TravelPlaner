@@ -11,6 +11,12 @@ import {TripRepo} from "../../../src/app/pages/tour/cldomain/trip.repo";
 import {RosterStore} from "../../../src/app/pages/tour/clapp/members-roster.store";
 import {IDS} from "../infras/fixtures/tour-fixture";
 import {TestBed} from "@angular/core/testing";
+import {addBulkTrip} from "../infras/fixtures/bulk-fixture";
+import {FakeTourWorld} from "../infras/fixtures/fake-tour-world";
+import {toObservable} from "@angular/core/rxjs-interop";
+import {delay, filter} from "rxjs";
+import {result} from "lodash";
+import {DefaultRoomsPageSize, PageSizes} from "../../../src/app/utils/constants/numbers";
 
 describe('TourEditorStore', ()=> {
     useCleanBrowserState();
@@ -171,8 +177,62 @@ describe('TourEditorStore', ()=> {
         expect(tourEditorStore.IsModified()).toBe(true);
 
     })
+    
+    it('loads a trip with 150 rooms, all rooms should be loaded correctly',async () => {
+        const totalRooms = DefaultRoomsPageSize + PageSizes[0]       ;
+        const totalMembers = Math.ceil((totalRooms/2));
+        let world = app.get(FakeTourWorld);
+        const bulkTripResult = addBulkTrip(world, {groupId: IDS.G1, tripId: IDS.TRIP_A, totalRooms, totalMembers });
+        vi.useFakeTimers();
+        const repo = app.get(TripRepo) as FakeTripRepo;
+        const load = repo.loadRooms.bind(repo);
+
+        repo.loadRooms = (...result)=> load(...result).pipe(delay(50));
+
+        let tourEditorStore = app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+
+        await vi.advanceTimersByTimeAsync(50);
+        app.tick();
+        expect(tourEditorStore.RoomsBaseLoadStatus()[IDS.TRIP_A]).toBe('loading')
+        expect(Object.values(tourEditorStore.RoomsBase()[IDS.TRIP_A]).length).toBe(DefaultRoomsPageSize)
+
+        await vi.advanceTimersByTimeAsync(50);
+        app.tick();
+        expect(tourEditorStore.RoomsBaseLoadStatus()[IDS.TRIP_A]).toBe('idle')
+        expect(Object.values(tourEditorStore.RoomsBase()[IDS.TRIP_A]).length).toBe(totalRooms)
+
+        const rooms =Object.values(tourEditorStore.RoomsBase()[IDS.TRIP_A]);
+        expect(world.roomsOfTrip(IDS.TRIP_A).map(r=> r.id)).toEqual(expect.arrayContaining(rooms.map(r=> r.id)))
+
+    })
+
+    it('moves between 2 trip A<->B, api delete a trip during A->B switch, B->A should receive updated rooms ', async ()=> {
+       vi.useFakeTimers();
+        let world = app.get(FakeTourWorld);
+       const repo = app.get(TripRepo) as FakeTripRepo;
+       const load = repo.loadRooms.bind(repo);
+       repo.loadRooms = (...result)=> load(...result).pipe(delay(50));
+        let tourEditorStore = app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        await vi.advanceTimersByTimeAsync(50);
+        expect(Object.values(tourEditorStore.RoomsBase()[IDS.TRIP_A]).length).toBe(4)
+        world.data.rooms = world.data.rooms.filter(r=> r.id !==IDS.ROOM_A1_FULL);
+        tourEditorStore.selectTrip(IDS.TRIP_B);
+        app.tick();
+        await vi.advanceTimersByTimeAsync(50);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        await vi.advanceTimersByTimeAsync(50);
+        let rooms = tourEditorStore.ScopeRoomsBase();
+        expect(rooms.some(r=> r.id === IDS.ROOM_A1_FULL)).toBe(false)
 
 
+    })
+
+    
 
 
 })

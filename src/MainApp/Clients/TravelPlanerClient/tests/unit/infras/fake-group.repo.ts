@@ -12,6 +12,7 @@ import {
 import {PageDto} from "../../../src/app/pages/tour/cldomain/contracts";
 import {containsIgnoreCase, toPage} from "./fixtures/tour-fixture";
 import {FakeTourWorld, sortByTerm} from "./fixtures/fake-tour-world";
+import {PAGE_RULES, rejectInvalidPage} from "./api-contracts"
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -20,6 +21,8 @@ export class FakeGroupRepo extends GroupRepo {
 
     /** Only groups the current user belongs to, like GET api/Group. */
     loadGroups(pageNumber: number, pageSize: number, sorts: string[], filter: GroupFilter): Observable<PageDto<EGroupDto>> {
+        const invalid = rejectInvalidPage(PAGE_RULES.standard, pageNumber, pageSize);
+        if (invalid) return invalid;
         const rows = this.myGroups()
             .filter(g => containsIgnoreCase(g.name, filter?.Name))
             .filter(g => !filter?.CreatedAtFrom || g.createdAt >= filter.CreatedAtFrom)
@@ -37,6 +40,8 @@ export class FakeGroupRepo extends GroupRepo {
     }
 
     loadGroupMembers(groupId: string, pageNumber: number, pageSize: number, sorts: string[], filter: GroupMemberFilter): Observable<PageDto<EGroupMemberDto>> {
+        const invalid = rejectInvalidPage(PAGE_RULES.standard, pageNumber, pageSize);
+        if (invalid) return invalid;
         const rows = this.membersOf(groupId)
             .filter(m => containsIgnoreCase(m.name, filter?.Name))
             .filter(m => !filter?.Role || m.role === filter.Role);
