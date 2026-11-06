@@ -312,7 +312,7 @@ export const TourEditorStore = signalStore(
                     tap(page => {
                         const rooms = page.payload.map<Room>(t=> ({id: t.id, name: t.name, memberIds: t.memberIds}));
                         const roomsRecord = Object.fromEntries(rooms.map(r=> [r.id, r]))
-                        const currentRooms = store.RoomsBase()[tripId];
+                        const currentRooms = page.pageNumber === 1 ? {} : store.RoomsBase()[tripId];
                         patchState(store, {
                             RoomsBaseTotal: {...store.RoomsBaseTotal(), [tripId]: page.total}
                             , RoomsBase: {...store.RoomsBase(), [tripId]: {...currentRooms, ...roomsRecord }}
