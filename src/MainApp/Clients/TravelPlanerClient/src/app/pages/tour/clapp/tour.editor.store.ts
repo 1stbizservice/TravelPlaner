@@ -315,7 +315,7 @@ export const TourEditorStore = signalStore(
                         const currentRooms = store.RoomsBase()[tripId];
                         patchState(store, {
                             RoomsBaseTotal: {...store.RoomsBaseTotal(), [tripId]: page.total}
-                            , RoomsBase: {...store.RoomsBase(), [tripId]: {...roomsRecord, ...currentRooms}}
+                            , RoomsBase: {...store.RoomsBase(), [tripId]: {...currentRooms, ...roomsRecord }}
                         });
                     }),
                     last(null, null),

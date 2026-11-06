@@ -208,7 +208,31 @@ describe('TourEditorStore', ()=> {
 
     })
 
+    it('moves between 2 trip A<->B, api delete a trip during A->B switch, B->A should receive updated rooms ', async ()=> {
+       vi.useFakeTimers();
+        let world = app.get(FakeTourWorld);
+       const repo = app.get(TripRepo) as FakeTripRepo;
+       const load = repo.loadRooms.bind(repo);
+       repo.loadRooms = (...result)=> load(...result).pipe(delay(50));
+        let tourEditorStore = app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        await vi.advanceTimersByTimeAsync(50);
+        expect(Object.values(tourEditorStore.RoomsBase()[IDS.TRIP_A]).length).toBe(4)
+        world.data.rooms = world.data.rooms.filter(r=> r.id !==IDS.ROOM_A1_FULL);
+        tourEditorStore.selectTrip(IDS.TRIP_B);
+        app.tick();
+        await vi.advanceTimersByTimeAsync(50);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        await vi.advanceTimersByTimeAsync(50);
+        let rooms = tourEditorStore.ScopeRoomsBase();
+        expect(rooms.some(r=> r.id === IDS.ROOM_A1_FULL)).toBe(false)
 
+
+    })
+
+    
 
 
 })
