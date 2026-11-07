@@ -1,6 +1,6 @@
 import {Observable} from "rxjs";
 import {Room, Tour, TourStatus, Trip} from "./tour.model";
-import {RoomDto, TourClient, TourDto, TourStatDto, TripAllocSummaryDto, TripDto} from "../../../api/generated-client";
+import {RoomDto, TourClient, TourDto, TourStatDto, TripDto} from "../../../api/generated-client";
 import {inject, Injectable, Service} from "@angular/core";
 import {EntityConvert, PageDto} from "./contracts";
 import {enumOptions, FilterableFieldDef, FilterFrom, Filterable} from "../../../utils/types/type-pivoter";
@@ -16,7 +16,7 @@ export interface ETripDto {
     location: string;
     dateFrom: Date;
     dateTo: Date;
-    allocs: ETripAllocSummaryDto;
+    allocs: ETripAllocSummaryDto
 }
 export interface ERoomDto {
     id: string;

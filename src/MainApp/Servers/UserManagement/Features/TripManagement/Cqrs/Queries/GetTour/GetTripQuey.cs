@@ -54,8 +54,8 @@ public class GetTripsQueryHandler(TripDbContext dbContext) : IRequestHandler<Get
 
         var join = query.ApplySort<Trip, Guid>(request.SortTerms, request.SortMaps, (t)=> t.Id).Select(trip => new TripDto(
             trip.Id, trip.Location, trip.DateFrom, trip.DateTo, new TripAllocSummaryDto(trip.Id
-                , trip.Rooms.Count(), trip.Rooms.Sum(room => room.Members.Count()))
-        ));
+                , trip.Rooms.Count(), trip.Rooms.Sum(room => room.Members.Count)) )
+        );
 
 
         return await join.ToPageResultAsync(request.PageNumber, request.PageSize, cancellationToken);

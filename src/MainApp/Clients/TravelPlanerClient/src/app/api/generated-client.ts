@@ -966,12 +966,9 @@ export interface IGroupClient {
      */
     groupStat(): Observable<GroupStatDto>;
     /**
-     * @param pageNumber (optional) 
-     * @param pageSize (optional) 
-     * @param sorts (optional) 
      * @return OK
      */
-    single(pageNumber: number | undefined, pageSize: number | undefined, sorts: string[] | undefined, groupId: string): Observable<GroupDto>;
+    single(groupId: string): Observable<GroupDto>;
     /**
      * @param pageNumber (optional) 
      * @param pageSize (optional) 
@@ -1087,7 +1084,7 @@ export class GroupClient implements IGroupClient {
      * @return OK
      */
     groupStat(): Observable<GroupStatDto> {
-        let url_ = this.baseUrl + "/api/Group/stat";
+        let url_ = this.baseUrl + "/api/Group/Stat";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -1135,28 +1132,13 @@ export class GroupClient implements IGroupClient {
     }
 
     /**
-     * @param pageNumber (optional) 
-     * @param pageSize (optional) 
-     * @param sorts (optional) 
      * @return OK
      */
-    single(pageNumber: number | undefined, pageSize: number | undefined, sorts: string[] | undefined, groupId: string): Observable<GroupDto> {
-        let url_ = this.baseUrl + "/api/Group/{GroupId}?";
+    single(groupId: string): Observable<GroupDto> {
+        let url_ = this.baseUrl + "/api/Group/{GroupId}";
         if (groupId === undefined || groupId === null)
             throw new globalThis.Error("The parameter 'groupId' must be defined.");
         url_ = url_.replace("{GroupId}", encodeURIComponent("" + groupId));
-        if (pageNumber === null)
-            throw new globalThis.Error("The parameter 'pageNumber' cannot be null.");
-        else if (pageNumber !== undefined)
-            url_ += "PageNumber=" + encodeURIComponent("" + pageNumber) + "&";
-        if (pageSize === null)
-            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
-        else if (pageSize !== undefined)
-            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
-        if (sorts === null)
-            throw new globalThis.Error("The parameter 'sorts' cannot be null.");
-        else if (sorts !== undefined)
-            sorts && sorts.forEach(item => { url_ += "Sorts=" + encodeURIComponent("" + item) + "&"; });
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -1385,8 +1367,8 @@ export class GroupClient implements IGroupClient {
 }
 
 export enum AppMemberRole {
-    PRIMARY = "PRIMARY",
     PARTICIPANT = "PARTICIPANT",
+    PRIMARY = "PRIMARY",
 }
 
 export enum AppUserStatus {
@@ -1592,7 +1574,7 @@ export interface IGroupMemberDto {
 export class GroupStatDto implements IGroupStatDto {
     groupsCount!: number;
     membersCount!: number;
-    latestCreation!: Date;
+    latestCreation!: Date | undefined;
 
     [key: string]: any;
 
@@ -1640,7 +1622,7 @@ export class GroupStatDto implements IGroupStatDto {
 export interface IGroupStatDto {
     groupsCount: number;
     membersCount: number;
-    latestCreation: Date;
+    latestCreation: Date | undefined;
 
     [key: string]: any;
 }
