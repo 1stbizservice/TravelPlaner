@@ -53,12 +53,12 @@ describe('TourEditorStore', ()=> {
         let tourEditorStore = app.get(TourEditorStore);
         tourEditorStore.selectTrip(IDS.TRIP_A);
         tourEditorStore.removeRoom(IDS.ROOM_A1_FULL);
+        app.tick();
         app.restart();
         tourEditorStore = app.get(TourEditorStore);
-        app.tick();
-        console.log('current tripId', tourEditorStore.selectedTripId());
         tourEditorStore.selectTrip(IDS.TRIP_A);
-        console.log('roomsDraft',tourEditorStore.RoomsDraft()[IDS.TRIP_A]);
+
+        app.tick();
         expect.assert.isTrue(tourEditorStore.RoomsDraft()[IDS.TRIP_A].deleted.includes(IDS.ROOM_A1_FULL))
         expect(tourEditorStore.MergedRooms()[IDS.TRIP_A][IDS.ROOM_A1_FULL]).toBe(undefined);
         tourEditorStore.removeRoom(IDS.ROOM_A2_PARTIAL);
@@ -104,10 +104,11 @@ describe('TourEditorStore', ()=> {
     it('remove member from a room and restore editor store, still can read the room members', ()=> {
 
         let tourEditorStore = app.get(TourEditorStore);
-
         tourEditorStore.selectTrip(IDS.TRIP_A);
         app.tick();
+
         tourEditorStore.removeRoomMember(IDS.ROOM_A1_FULL, [IDS.M1]);
+        app.tick();
         app.restart();
         tourEditorStore =  app.get(TourEditorStore);
         tourEditorStore.selectTrip(IDS.TRIP_A);

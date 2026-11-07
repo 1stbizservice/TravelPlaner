@@ -515,37 +515,45 @@ export const TourEditorStore = signalStore(
            store.loadAllTrips(store.CurrentTourId);
            store.loadAllRooms(store.selectedTripId);
            store.inferTour(store.CurrentTour);
-           const tripJson = localStorage.getItem('tripsDraft');
-           const roomJson = localStorage.getItem('roomsJson');
+           const tourId =store.CurrentTourId();
+           if (tourId) {
+               console.log('loading from localStorage')
+               const tripJson = localStorage.getItem(`tripsDraftOf${tourId}`);
+               const roomJson = localStorage.getItem(`roomsDraftOf${tourId}`);
+               console.log(`saved rooms draft json ${roomJson}`)
+               if (tripJson) {
+                   try {
+                       const tripsDraft = JSON.parse(tripJson) as DraftSlice<Trip>;
+                       patchState(store, {TripsDraft: tripsDraft})
+                   } catch (e) {
+                       console.log(e)
+                   }
+               }
+               if (roomJson) {
+                   try {
+                       const roomsDraft =  JSON.parse(roomJson) as Record<string, DraftSlice<Room>>;
+                       patchState(store, {RoomsDraft: roomsDraft})
+                   } catch (e) {
+                       console.log(e)
+                   }
+               }
+           }
 
-           if (tripJson) {
-               try {
-                   const tripsDraft = JSON.parse(tripJson) as DraftSlice<Trip>;
-                   patchState(store, {TripsDraft: tripsDraft})
-               } catch (e) {
-                   console.log(e)
-               }
-           }
-           if (roomJson) {
-               console.log('has room saved');
-               try {
-                   const roomsDraft =  JSON.parse(roomJson) as Record<string, DraftSlice<Room>>;
-                   patchState(store, {RoomsDraft: roomsDraft})
-               } catch (e) {
-                   console.log(e)
-               }
-           }
+
 
        },
         onDestroy: (store) => {
-           console.log('destroy store')
-           const tripsDraft = store.TripsDraft();
-           const tripJson = JSON.stringify(tripsDraft);
-           const roomsDraft = store.RoomsDraft();
-            const roomJson = JSON.stringify(roomsDraft);
-           console.log('before save room draft', roomJson)
-           localStorage.setItem('tripsDraft', tripJson);
-           localStorage.setItem('roomsJson', roomJson);
+            const tourId = store.CurrentTourId();
+            if (tourId) {
+                const tripsDraft = store.TripsDraft();
+                const tripJson = JSON.stringify(tripsDraft);
+                const roomsDraft = store.RoomsDraft();
+                const roomJson = JSON.stringify(roomsDraft);
+                console.log('before save room draft', roomJson)
+                localStorage.setItem(`tripsDraftOf${tourId}`, tripJson);
+                localStorage.setItem(`roomsDraftOf${tourId}`, roomJson);
+            }
+
 
         }
     })
