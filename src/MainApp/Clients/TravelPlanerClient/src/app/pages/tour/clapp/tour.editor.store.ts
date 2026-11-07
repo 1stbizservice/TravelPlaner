@@ -151,7 +151,7 @@ export const TourEditorStore = signalStore(
             const rooms = store.MergedRooms();
 
             let trips : Trip[] = store.MergedTrips().map(t=> {
-                const roomsLoaded = store.RoomsBaseLoadStatus()[t.id] || !!store.TripsDraft().added[t.id]
+                const roomsLoaded = store.RoomsBaseLoadStatus()[t.id] === 'idle' || !!store.TripsDraft().added[t.id]
 
                 const tripRooms = Object.values(rooms[t.id] ?? {});
                 const roomCount = roomsLoaded ?  tripRooms.length : t.allocs.roomCount;
