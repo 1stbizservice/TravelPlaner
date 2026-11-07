@@ -298,6 +298,29 @@ describe('TourEditorStore', ()=> {
 
     })
 
+    it('tour A editor closed before save, open tour B editor and expect tour A draft not load from localStorage for tour B', async  () => {
+        let tourEditorStore = app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        tourEditorStore.updateTrip({location: 'location trip A changed', id: IDS.TRIP_A})
+        app.tick();
+        let tripsDraft = tourEditorStore.TripsDraft().updated[IDS.TRIP_A];
+        expect(tripsDraft.location).toEqual('location trip A changed');
+
+        app.restart();
+        preselect(IDS.G1, IDS.T2)
+        tourEditorStore = app.get(TourEditorStore);
+        app.tick();
+        expect(tourEditorStore.IsModified()).toBe(false);
+        expect(Object.values(tourEditorStore.TripsDraft().updated).length).toBe(0);
+        expect(Object.values(tourEditorStore.TripsDraft().added).length).toBe(0);
+        expect(tourEditorStore.TripsDraft().deleted.length).toBe(0);
+
+
+
+
+
+    })
     
 
 
