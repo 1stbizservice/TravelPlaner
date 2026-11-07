@@ -2331,15 +2331,14 @@ export enum TourStatus {
     Archived = "Archived",
 }
 
-export class TripDto implements ITripDto {
-    id!: string;
-    location!: string;
-    dateFrom!: Date;
-    dateTo!: Date;
+export class TripAllocSummaryDto implements ITripAllocSummaryDto {
+    tripId!: string;
+    roomCount!: number;
+    memberCount!: number;
 
     [key: string]: any;
 
-    constructor(data?: ITripDto) {
+    constructor(data?: ITripAllocSummaryDto) {
         if (data) {
             for (var property in data) {
                 if (data.hasOwnProperty(property))
@@ -2354,10 +2353,72 @@ export class TripDto implements ITripDto {
                 if (_data.hasOwnProperty(property))
                     this[property] = _data[property];
             }
+            this.tripId = _data["tripId"];
+            this.roomCount = _data["roomCount"];
+            this.memberCount = _data["memberCount"];
+        }
+    }
+
+    static fromJS(data: any): TripAllocSummaryDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new TripAllocSummaryDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["tripId"] = this.tripId;
+        data["roomCount"] = this.roomCount;
+        data["memberCount"] = this.memberCount;
+        return data;
+    }
+}
+
+export interface ITripAllocSummaryDto {
+    tripId: string;
+    roomCount: number;
+    memberCount: number;
+
+    [key: string]: any;
+}
+
+export class TripDto implements ITripDto {
+    id!: string;
+    location!: string;
+    dateFrom!: Date;
+    dateTo!: Date;
+    allocs!: TripAllocSummaryDto;
+
+    [key: string]: any;
+
+    constructor(data?: ITripDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.allocs = new TripAllocSummaryDto();
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
             this.id = _data["id"];
             this.location = _data["location"];
             this.dateFrom = _data["dateFrom"] ? new Date(_data["dateFrom"].toString()) : undefined as any;
             this.dateTo = _data["dateTo"] ? new Date(_data["dateTo"].toString()) : undefined as any;
+            this.allocs = _data["allocs"] ? TripAllocSummaryDto.fromJS(_data["allocs"]) : new TripAllocSummaryDto();
         }
     }
 
@@ -2378,6 +2439,7 @@ export class TripDto implements ITripDto {
         data["location"] = this.location;
         data["dateFrom"] = this.dateFrom ? formatDate(this.dateFrom) : undefined as any;
         data["dateTo"] = this.dateTo ? formatDate(this.dateTo) : undefined as any;
+        data["allocs"] = this.allocs ? this.allocs.toJSON() : undefined as any;
         return data;
     }
 }
@@ -2387,6 +2449,7 @@ export interface ITripDto {
     location: string;
     dateFrom: Date;
     dateTo: Date;
+    allocs: TripAllocSummaryDto;
 
     [key: string]: any;
 }

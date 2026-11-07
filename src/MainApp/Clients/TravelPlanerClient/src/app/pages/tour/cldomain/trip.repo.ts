@@ -16,6 +16,7 @@ export interface ETripDto {
     location: string;
     dateFrom: Date;
     dateTo: Date;
+    allocs: ETripAllocSummaryDto
 }
 export interface ERoomDto {
     id: string;
@@ -41,7 +42,7 @@ export abstract class TripRepo {
     abstract loadTrips(tourId: string, groupId: string, pageSize: number, pageNumber: number, sorts: string[], location?: string, dateFrom?: Date, dateTo?: Date): Observable<PageDto<TripDto>>;
     abstract loadRooms(tripId: string, groupId: string, pageSize: number, pageNumber: number, sorts: string[], roomId? : string, roomName? : string) : Observable<PageDto<RoomDto>>;
     RoomEntityConvert : EntityConvert<Room, ERoomDto> = (pl: ERoomDto) => ({id: pl.id, name: pl.name, memberIds: pl.memberIds})
-    TripEntityConvert : EntityConvert<Trip, ETripDto> = (pl: ETripDto) => ({id: pl.id, location: pl.location, dateFrom: pl.dateFrom, dateTo: pl.dateTo})
+    TripEntityConvert : EntityConvert<Trip, ETripDto> = (pl: ETripDto) => ({id: pl.id, location: pl.location, dateFrom: pl.dateFrom, dateTo: pl.dateTo, allocs: pl.allocs})
 
 }
 @Injectable()

@@ -1,4 +1,4 @@
-import {Room, RoomAllocation, RoomMember, Tour, TourStatus, Trip, TripWithAllocs} from "../cldomain/tour.model";
+import {Room, RoomAllocation, RoomMember, Tour, TourStatus, Trip} from "../cldomain/tour.model";
 import {DraftSlice, DraftSliceService, emptyDraft} from "./shared/draft-slice/draft-slice";
 import {computed, inject} from "@angular/core";
 import {
@@ -148,14 +148,18 @@ export const TourEditorStore = signalStore(
         FilteredTrips: computed(()=> {
             const sortBy = store.TripFilter().TripSort;
             const filterName = store.TripFilter().TripName;
-            let rooms = store.MergedRooms();
-            let trips : TripWithAllocs[] = store.MergedTrips().map(t=> {
-                const tripRooms = Object.values(rooms[t.id]);
-                const roomCount = tripRooms.length;
-                const memberCount = tripRooms.reduce((acc, curr)=> acc += curr.memberIds.length, 0)
+            const rooms = store.MergedRooms();
+
+            let trips : Trip[] = store.MergedTrips().map(t=> {
+                const roomsLoaded = store.RoomsBaseLoadStatus()[t.id] || !!store.TripsDraft().added[t.id]
+
+                const tripRooms = Object.values(rooms[t.id] ?? {});
+                const roomCount = roomsLoaded ?  tripRooms.length : t.allocs.roomCount;
+                const memberCount = roomsLoaded ?  tripRooms.reduce((acc, curr)=> acc += curr.memberIds.length, 0)
+                    : t.allocs.memberCount;
                 return {...t, allocs: {tripId: t.id, roomCount, memberCount }}
             });
-            if (filterName) trips = trips.filter(t=> t.location.toLowerCase().includes(filterName));
+            if (filterName) trips = trips.filter(t=> t.location.toLowerCase().includes(filterName.toLowerCase()));
 
             switch (sortBy) {
                 case TripSortCategory.DateFromDesc:
@@ -280,7 +284,7 @@ export const TourEditorStore = signalStore(
                         return page.pageNumber < totalPages ? tripRepo.loadTrips(tourId, groupId, DefaultPageSize,nextPage, []) : EMPTY
                     }),
                     tap(page => {
-                        const trips = page.payload.map<Trip>(t=> ({id: t.id, location: t.location, dateFrom: t.dateFrom, dateTo: t.dateTo }))
+                        const trips = page.payload.map<Trip>(t=> tripRepo.TripEntityConvert(t))
                         const roomsDraft : Record<string, DraftSlice<Room>> = Object.fromEntries(trips.map(t => [t.id, emptyDraft<Room>()]))
                         patchState(store, {
                             TripsBaseTotal: page.total
@@ -339,21 +343,7 @@ export const TourEditorStore = signalStore(
 
             })
         )),
-        inferScopeTrip: rxMethod<Room[]>(pipe(
-            filter(room => room.length !== 0),
-            distinctUntilChanged(isEqual),
-            tap((room: Room[])=> {
-                const tripId = store.selectedTripId();
-                const pageNumber = CalculateNextPage(store.RoomFilter().RoomPageNumber-1, CalculateTotalPages(DefaultPageSize, room.length))
 
-                patchState(
-                    store, {
-
-                        RoomFilter: {...store.RoomFilter(), RoomPageNumber: pageNumber}
-                    }
-                )
-            })
-        )),
         inferTour: rxMethod<Tour | null>(pipe(
             filter(tour=> tour !== null),
             distinctUntilChanged(isEqual),
@@ -380,10 +370,14 @@ export const TourEditorStore = signalStore(
             const newTrip: Trip = {id , location: ''
                 , dateFrom: lastTrip.dateTo
                 , dateTo: moment(lastTrip.dateTo).add(1, 'day').toDate()
+                , allocs: {tripId: id, roomCount: 0, memberCount: 0}
 
             }
             patchState(store, (state)=> ({
-                TripsDraft: store.sliceService.addTo(state.TripsDraft, newTrip), selectedTripId: newTrip.id}))
+                TripsDraft: store.sliceService.addTo(state.TripsDraft, newTrip), selectedTripId: newTrip.id
+                , RoomsDraft: {...store.RoomsDraft(), [id]: emptyDraft<Room>()}
+            }))
+            return newTrip;
 
         },
         duplicateTrip: ()=> {
@@ -520,7 +514,6 @@ export const TourEditorStore = signalStore(
            store.loadAllTrips(store.CurrentTourId);
            store.loadAllRooms(store.selectedTripId);
            store.inferTour(store.CurrentTour);
-           // store.inferScopeTrip(store.ScopeMergedRooms);
            const tripJson = localStorage.getItem('tripsDraft');
            const roomJson = localStorage.getItem('roomsJson');
 

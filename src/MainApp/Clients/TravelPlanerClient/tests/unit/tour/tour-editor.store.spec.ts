@@ -17,6 +17,8 @@ import {toObservable} from "@angular/core/rxjs-interop";
 import {delay, filter} from "rxjs";
 import {result} from "lodash";
 import {DefaultRoomsPageSize, PageSizes} from "../../../src/app/utils/constants/numbers";
+import {emptyDraft} from "../../../src/app/pages/tour/clapp/shared/draft-slice/draft-slice";
+import {RoomAllocation, Trip} from "../../../src/app/pages/tour/cldomain/tour.model";
 
 describe('TourEditorStore', ()=> {
     useCleanBrowserState();
@@ -231,12 +233,68 @@ describe('TourEditorStore', ()=> {
 
     })
 
-    it('load trips of a tour, not edit make, IsModified must be false', async ()=> {
+    it('load trips of a tour, not edit trip. expect IsModified must be false, trip alloc count from api, moving room member make change trip alloc count and rooms draft', async ()=> {
         let tourEditorStore = app.get(TourEditorStore);
-        app.tick();
-        tourEditorStore.selectTrip(IDS.TRIP_A)
+        let tourWord = app.get(FakeTourWorld);
         app.tick();
         expect(tourEditorStore.IsModified()).toBe(false);
+        let trips = tourEditorStore.FilteredTrips()
+
+
+        let tripsAgg = trips.reduce<Record<string, RoomAllocation>>(
+            (acc, curr) => {acc[curr.id] = curr.allocs; return acc} , {})
+        expect(tripsAgg).toEqual<Record<string, RoomAllocation>>({
+            [IDS.TRIP_A] : {tripId: IDS.TRIP_A, roomCount: 4, memberCount: 6},
+            [IDS.TRIP_B] : {tripId: IDS.TRIP_B, roomCount: 2, memberCount: 3},
+            [IDS.TRIP_C] : {tripId: IDS.TRIP_C, roomCount: 0, memberCount: 0},
+        })
+        expect(tourEditorStore.TripsDraft()).toEqual(emptyDraft<Trip>());
+
+        let newTrip =  tourEditorStore.newTrip();
+        app.tick();
+        expect(tourEditorStore.IsModified()).toBe(true);
+
+
+        trips = tourEditorStore.FilteredTrips()
+
+        tripsAgg = trips.reduce<Record<string, RoomAllocation>>(
+            (acc, curr) => {acc[curr.id] = curr.allocs; return acc} , {})
+
+        expect(tripsAgg).toEqual<Record<string, RoomAllocation>>({
+            [newTrip.id] : {tripId: newTrip.id, roomCount: 0, memberCount: 0},
+            [IDS.TRIP_A] : {tripId: IDS.TRIP_A, roomCount: 4, memberCount: 6},
+            [IDS.TRIP_B] : {tripId: IDS.TRIP_B, roomCount: 2, memberCount: 3},
+            [IDS.TRIP_C] : {tripId: IDS.TRIP_C, roomCount: 0, memberCount: 0},
+
+        })
+        tourEditorStore.selectTrip( IDS.TRIP_A);
+        app.tick();
+
+        tourEditorStore.removeRoomMember(IDS.ROOM_A1_FULL, [IDS.M1]);
+        app.tick();
+        tourEditorStore.setTripFilter(undefined, tourWord.data.trips.filter(t=> t.id === IDS.TRIP_A)[0].location)
+        app.tick();
+        trips = tourEditorStore.FilteredTrips()
+        tripsAgg = trips.reduce<Record<string, RoomAllocation>>(
+            (acc, curr) => {acc[curr.id] = curr.allocs; return acc} , {})
+        expect(tripsAgg).toEqual<Record<string, RoomAllocation>>({
+            [IDS.TRIP_A] : {tripId: IDS.TRIP_A, roomCount: 4, memberCount: 5},
+        })
+
+        let updatedRooms = Object.values(tourEditorStore.RoomsDraft()[IDS.TRIP_A].updated)
+        expect(updatedRooms.length).toEqual(1)
+        expect(updatedRooms[0].memberIds).toEqual(expect.arrayContaining([IDS.MINH_G1]));
+
+        tourEditorStore.setTripFilter(undefined, '');
+        tourEditorStore.selectTrip( IDS.TRIP_A);
+        tourEditorStore.togglePage();
+        tourEditorStore.removeSelectedRooms();
+        app.tick();
+        trips = tourEditorStore.FilteredTrips().filter(t=> t.id === IDS.TRIP_A);
+        let rooms = tourEditorStore.MergedRooms();
+        console.log(`merged rooms ${JSON.stringify(rooms)}`)
+        expect(trips[0].allocs).toEqual<RoomAllocation>({tripId: IDS.TRIP_A, roomCount: 0, memberCount: 0})
+
 
     })
 

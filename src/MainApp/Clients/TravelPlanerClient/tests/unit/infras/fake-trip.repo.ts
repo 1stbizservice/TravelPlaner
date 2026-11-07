@@ -2,7 +2,7 @@ import {inject} from "@angular/core";
 import {Observable, of} from "rxjs";
 import {TripRepo} from "../../../src/app/pages/tour/cldomain/trip.repo";
 import {PageDto} from "../../../src/app/pages/tour/cldomain/contracts";
-import {RoomDto, TripDto} from "../../../src/app/api/generated-client";
+import {RoomDto, TripAllocSummaryDto, TripDto} from "../../../src/app/api/generated-client";
 import {containsIgnoreCase, SeedRoom, SeedTrip, toPage} from "./fixtures/tour-fixture";
 import {FakeTourWorld, sortByTerm} from "./fixtures/fake-tour-world";
 import {PAGE_RULES, rejectInvalidPage} from "./api-contracts";
@@ -39,9 +39,11 @@ export class FakeTripRepo extends TripRepo {
     }
 
     private toTripDto(t: SeedTrip): TripDto {
+        const rooms = this.world.roomsOfTrip(t.id);
+        const memberCount = new Set(rooms.flatMap(r => r.memberIds)).size;
         return new TripDto({
             id: t.id, location: t.location, dateFrom: new Date(t.dateFrom), dateTo: new Date(t.dateTo),
-
+            allocs: new TripAllocSummaryDto({tripId: t.id, roomCount: rooms.length, memberCount}),
         });
     }
 

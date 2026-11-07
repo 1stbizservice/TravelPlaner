@@ -42,7 +42,7 @@ import {MatDialog} from "@angular/material/dialog";
 import {TripForm} from "../../../form/trip-form/trip-form";
 import moment from "moment";
 import {TripsLayout} from "../tour-editor";
-import {Trip, TripWithAllocs} from "../../../../cldomain/tour.model";
+import {Trip} from "../../../../cldomain/tour.model";
 import {EdgeFadeDirective} from "../../../layouts/directives/edge-fade.directive";
 import {FocusOnSelectedDirective} from "../../../layouts/directives/focus-on-selected.directive";
 
@@ -62,7 +62,7 @@ import {FocusOnSelectedDirective} from "../../../layouts/directives/focus-on-sel
   styleUrl: "./trip-browse.scss",
 })
 export class TripBrowse  {
-  public readonly trips = input.required<TripWithAllocs[]>();
+  public readonly trips = input.required<Trip[]>();
   public readonly groupTotal = input.required<number>();
   public readonly selectedTripId = input<string>('');
   public readonly layout = input.required<TripsLayout>();

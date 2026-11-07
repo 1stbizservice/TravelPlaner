@@ -66,6 +66,7 @@ export  const TripStore = signalStore(
                 location : value.location,
                 dateFrom: value.dateFrom,
                 dateTo: value.dateTo,
+                allocs: {tripId, memberCount: 0, roomCount: 0}
 
             }
             patchState(store, addEntity(newTrip));
