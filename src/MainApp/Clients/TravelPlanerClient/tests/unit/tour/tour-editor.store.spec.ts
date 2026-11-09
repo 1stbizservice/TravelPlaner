@@ -15,10 +15,20 @@ import {addBulkTrip} from "../infras/fixtures/bulk-fixture";
 import {FakeTourWorld} from "../infras/fixtures/fake-tour-world";
 import {toObservable} from "@angular/core/rxjs-interop";
 import {delay, filter} from "rxjs";
-import {result} from "lodash";
+import {isEqual, result} from "lodash";
 import {DefaultRoomsPageSize, PageSizes} from "../../../src/app/utils/constants/numbers";
 import {emptyDraft} from "../../../src/app/pages/tour/clapp/shared/draft-slice/draft-slice";
 import {RoomAllocation, Trip} from "../../../src/app/pages/tour/cldomain/tour.model";
+import {provideRouter} from "@angular/router";
+import {TOUR_ROUTES} from "../../../src/app/pages/tour/routes/tour.routes";
+import {TourEditor} from "../../../src/app/pages/tour/components/editor/tour-editor/tour-editor";
+import {RouterTestingHarness} from "@angular/router/testing";
+import {TourBrowse} from "../../../src/app/pages/tour/components/browse/tour-browse/tour-browse";
+import {DefaultTranspiler, provideTransloco, TRANSLOCO_TRANSPILER} from "@jsverse/transloco";
+import {APP_LANG_DEFS, DEFAULT_LANG} from "../../../src/app/utils/constants/i18n";
+import {isDevMode} from "@angular/core";
+import {TranslocoHttpLoader} from "../../../src/app/transloco-loader";
+import {translocoProvider} from "../../../src/app/app.config";
 
 describe('TourEditorStore', ()=> {
     useCleanBrowserState();
@@ -316,6 +326,38 @@ describe('TourEditorStore', ()=> {
         expect(Object.values(tourEditorStore.TripsDraft().updated).length).toBe(0);
         expect(Object.values(tourEditorStore.TripsDraft().added).length).toBe(0);
         expect(tourEditorStore.TripsDraft().deleted.length).toBe(0);
+
+    })
+
+    it('opens different Tour editor getting fresh draft store instead of previous Tour', async  ()=> {
+        preselect(IDS.G1, IDS.T1);
+        TestBed.configureTestingModule(
+            {providers: [
+                    provideRouter(TOUR_ROUTES),
+                    {provide: GroupRepo, useClass: FakeGroupRepo},
+                    {provide: TourRepo, useClass: FakeTourRepo},
+                    {provide: TripRepo, useClass: FakeTripRepo},
+                    translocoProvider
+                ]
+            }
+        );
+        TestBed.overrideComponent(TourEditor, {set: {template: ''}})
+        TestBed.overrideComponent(TourBrowse, {set: {template: ''}})
+
+        const routingHarness = await RouterTestingHarness.create();
+        await  routingHarness.navigateByUrl('tours/trips');
+        const storeEditorT1 = routingHarness.routeDebugElement!.injector.get(TourEditorStore);
+        storeEditorT1.updateTrip({id: IDS.TRIP_A, location: 'new location'});
+
+        await routingHarness.navigateByUrl('tours');
+        const storeT1 = routingHarness.routeDebugElement!.injector.get(TourStore);
+        storeT1.setSelectedEntityId(IDS.T2);
+
+        await routingHarness.navigateByUrl('tours/trips');
+        const storeEditorT2 = routingHarness.routeDebugElement!.injector.get(TourEditorStore);
+
+        expect(isEqual(storeEditorT1, storeEditorT2)).toBe(false);
+
 
 
 

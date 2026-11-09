@@ -44,6 +44,25 @@ export const MY_DATE_FORMATS = {
   },
 };
 registerLocaleData(localeVi)
+
+export const translocoProvider = provideTransloco({
+      config: {
+
+        availableLangs: APP_LANG_DEFS,
+        defaultLang: DEFAULT_LANG,
+        fallbackLang: DEFAULT_LANG,
+        reRenderOnLangChange: true,
+        missingHandler: {
+          allowEmpty: true,
+          useFallbackTranslation: true,
+          logMissingKey: isDevMode(),
+        },
+        flatten: { aot: !isDevMode() },
+        prodMode: !isDevMode(),
+      },
+      loader: TranslocoHttpLoader,
+    })
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
@@ -61,23 +80,7 @@ export const appConfig: ApplicationConfig = {
     { provide: GroupRepo, useClass: ApiGroupRepo },
     provideHttpClient(withInterceptors([progressInterceptor, authInterceptorInterceptor])),
     provideTranslocoScope('common', 'landing', 'start-group', 'auth', 'layout', 'group', 'tour', 'trip', 'calendar'),
-    provideTransloco({
-      config: {
-
-        availableLangs: APP_LANG_DEFS,
-        defaultLang: DEFAULT_LANG,
-        fallbackLang: DEFAULT_LANG,
-        reRenderOnLangChange: true,
-        missingHandler: {
-          allowEmpty: true,
-          useFallbackTranslation: true,
-          logMissingKey: isDevMode(),
-        },
-        flatten: { aot: !isDevMode() },
-        prodMode: !isDevMode(),
-      },
-      loader: TranslocoHttpLoader,
-    }),
+    translocoProvider,
     provideAppInitializer(()=> {
       const _langService = inject(LanguageService);
       const _authService = inject(AuthService);
