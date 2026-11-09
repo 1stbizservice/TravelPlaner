@@ -17,7 +17,7 @@ import {toObservable} from "@angular/core/rxjs-interop";
 import {delay, filter} from "rxjs";
 import {isEqual, result} from "lodash";
 import {DefaultRoomsPageSize, PageSizes} from "../../../src/app/utils/constants/numbers";
-import {emptyDraft} from "../../../src/app/pages/tour/clapp/shared/draft-slice/draft-slice";
+import {DraftSlice, emptyDraft} from "../../../src/app/pages/tour/clapp/shared/draft-slice/draft-slice";
 import {RoomAllocation, Trip} from "../../../src/app/pages/tour/cldomain/tour.model";
 import {provideRouter} from "@angular/router";
 import {TOUR_ROUTES} from "../../../src/app/pages/tour/routes/tour.routes";
@@ -346,7 +346,7 @@ describe('TourEditorStore', ()=> {
 
         const routingHarness = await RouterTestingHarness.create();
         await  routingHarness.navigateByUrl('tours/trips');
-        const storeEditorT1 = routingHarness.routeDebugElement!.injector.get(TourEditorStore);
+        let storeEditorT1 = routingHarness.routeDebugElement!.injector.get(TourEditorStore);
         storeEditorT1.updateTrip({id: IDS.TRIP_A, location: 'new location'});
 
         await routingHarness.navigateByUrl('tours');
@@ -357,6 +357,16 @@ describe('TourEditorStore', ()=> {
         const storeEditorT2 = routingHarness.routeDebugElement!.injector.get(TourEditorStore);
 
         expect(isEqual(storeEditorT1, storeEditorT2)).toBe(false);
+        expect(storeEditorT2.TripsDraft()).toEqual(emptyDraft<Trip>());
+
+        await routingHarness.navigateByUrl('tours');
+        storeT1.setSelectedEntityId(IDS.T1);
+
+        await  routingHarness.navigateByUrl('tours/trips');
+        storeEditorT1 = routingHarness.routeDebugElement!.injector.get(TourEditorStore);
+
+        expect(storeEditorT1.TripsDraft().updated[IDS.TRIP_A].location).toEqual('new location')
+
 
 
 

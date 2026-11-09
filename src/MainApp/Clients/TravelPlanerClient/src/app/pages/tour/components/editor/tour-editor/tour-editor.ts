@@ -20,6 +20,8 @@ export type TripsLayout = 'side'| 'top' | 'collapse';
     TripBrowse,
     TripRoomBrowse
   ],
+  providers: [ TourEditorStore],
+
   templateUrl: "./tour-editor.html",
   styleUrl: "./tour-editor.scss",
 })

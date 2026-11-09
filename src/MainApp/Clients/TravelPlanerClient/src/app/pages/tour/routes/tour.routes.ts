@@ -38,7 +38,6 @@ export const TOUR_ROUTES: Routes = [
             },
             {
                 path: 'trips', loadComponent: ()=> import('../components/editor/tour-editor/tour-editor').then((m)=>m.TourEditor),
-                providers: [ TourEditorStore],
 
 
             }

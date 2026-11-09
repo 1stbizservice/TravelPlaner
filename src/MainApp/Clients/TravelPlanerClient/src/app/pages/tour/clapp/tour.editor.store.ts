@@ -544,7 +544,8 @@ export const TourEditorStore = signalStore(
        },
         onDestroy: (store) => {
             const tourId = store.CurrentTourId();
-            if (tourId) {
+            if (!tourId) return;
+            if (store.IsModified()) {
                 const tripsDraft = store.TripsDraft();
                 const tripJson = JSON.stringify(tripsDraft);
                 const roomsDraft = store.RoomsDraft();
@@ -552,7 +553,12 @@ export const TourEditorStore = signalStore(
                 console.log('before save room draft', roomJson)
                 localStorage.setItem(`tripsDraftOf${tourId}`, tripJson);
                 localStorage.setItem(`roomsDraftOf${tourId}`, roomJson);
+                return;;
             }
+            localStorage.removeItem(`tripsDraftOf${tourId}`);
+            localStorage.removeItem(`roomsDraftOf${tourId}`);
+
+
 
 
         }
