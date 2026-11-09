@@ -102,13 +102,10 @@ export const TourEditorStore = signalStore(
                 name: store.Name(), status: store.Status()
             };
             const original: EditorCheckState = store.OriginalState();
-            console.log(`check data ${JSON.stringify(original)}`)
-            console.log(`original data ${JSON.stringify(checkData)}`)
 
             let editedRooms = Object.values( store.RoomsDraft()).filter(dr=> dr.deleted.length !== 0 || !isEqual(dr.added, {}) || !isEqual(dr.updated, {}));
             let editedTrips = store.TripsDraft();
-            console.log(`rooms draft ${JSON.stringify(editedRooms)}`)
-            console.log(`trips draft ${JSON.stringify(editedTrips)}`)
+
             return !isEqual(checkData, original)
                     || editedRooms.length !==0
                     || editedTrips.deleted.length !== 0
@@ -553,7 +550,7 @@ export const TourEditorStore = signalStore(
                 console.log('before save room draft', roomJson)
                 localStorage.setItem(`tripsDraftOf${tourId}`, tripJson);
                 localStorage.setItem(`roomsDraftOf${tourId}`, roomJson);
-                return;;
+                return;
             }
             localStorage.removeItem(`tripsDraftOf${tourId}`);
             localStorage.removeItem(`roomsDraftOf${tourId}`);
