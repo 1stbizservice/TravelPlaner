@@ -15,10 +15,20 @@ import {addBulkTrip} from "../infras/fixtures/bulk-fixture";
 import {FakeTourWorld} from "../infras/fixtures/fake-tour-world";
 import {toObservable} from "@angular/core/rxjs-interop";
 import {delay, filter} from "rxjs";
-import {result} from "lodash";
+import {isEqual, result} from "lodash";
 import {DefaultRoomsPageSize, PageSizes} from "../../../src/app/utils/constants/numbers";
-import {emptyDraft} from "../../../src/app/pages/tour/clapp/shared/draft-slice/draft-slice";
+import {DraftSlice, emptyDraft} from "../../../src/app/pages/tour/clapp/shared/draft-slice/draft-slice";
 import {RoomAllocation, Trip} from "../../../src/app/pages/tour/cldomain/tour.model";
+import {provideRouter} from "@angular/router";
+import {TOUR_ROUTES} from "../../../src/app/pages/tour/routes/tour.routes";
+import {TourEditor} from "../../../src/app/pages/tour/components/editor/tour-editor/tour-editor";
+import {RouterTestingHarness} from "@angular/router/testing";
+import {TourBrowse} from "../../../src/app/pages/tour/components/browse/tour-browse/tour-browse";
+import {DefaultTranspiler, provideTransloco, TRANSLOCO_TRANSPILER} from "@jsverse/transloco";
+import {APP_LANG_DEFS, DEFAULT_LANG} from "../../../src/app/utils/constants/i18n";
+import {isDevMode} from "@angular/core";
+import {TranslocoHttpLoader} from "../../../src/app/transloco-loader";
+import {translocoProvider} from "../../../src/app/app.config";
 
 describe('TourEditorStore', ()=> {
     useCleanBrowserState();
@@ -53,12 +63,12 @@ describe('TourEditorStore', ()=> {
         let tourEditorStore = app.get(TourEditorStore);
         tourEditorStore.selectTrip(IDS.TRIP_A);
         tourEditorStore.removeRoom(IDS.ROOM_A1_FULL);
+        app.tick();
         app.restart();
         tourEditorStore = app.get(TourEditorStore);
-        app.tick();
-        console.log('current tripId', tourEditorStore.selectedTripId());
         tourEditorStore.selectTrip(IDS.TRIP_A);
-        console.log('roomsDraft',tourEditorStore.RoomsDraft()[IDS.TRIP_A]);
+
+        app.tick();
         expect.assert.isTrue(tourEditorStore.RoomsDraft()[IDS.TRIP_A].deleted.includes(IDS.ROOM_A1_FULL))
         expect(tourEditorStore.MergedRooms()[IDS.TRIP_A][IDS.ROOM_A1_FULL]).toBe(undefined);
         tourEditorStore.removeRoom(IDS.ROOM_A2_PARTIAL);
@@ -104,10 +114,11 @@ describe('TourEditorStore', ()=> {
     it('remove member from a room and restore editor store, still can read the room members', ()=> {
 
         let tourEditorStore = app.get(TourEditorStore);
-
         tourEditorStore.selectTrip(IDS.TRIP_A);
         app.tick();
+
         tourEditorStore.removeRoomMember(IDS.ROOM_A1_FULL, [IDS.M1]);
+        app.tick();
         app.restart();
         tourEditorStore =  app.get(TourEditorStore);
         tourEditorStore.selectTrip(IDS.TRIP_A);
@@ -298,6 +309,71 @@ describe('TourEditorStore', ()=> {
 
     })
 
+    it('tour A editor closed before save, open tour B editor and expect tour A draft not load from localStorage for tour B', async  () => {
+        let tourEditorStore = app.get(TourEditorStore);
+        tourEditorStore.selectTrip(IDS.TRIP_A);
+        app.tick();
+        tourEditorStore.updateTrip({location: 'location trip A changed', id: IDS.TRIP_A})
+        app.tick();
+        let tripsDraft = tourEditorStore.TripsDraft().updated[IDS.TRIP_A];
+        expect(tripsDraft.location).toEqual('location trip A changed');
+
+        app.restart();
+        preselect(IDS.G1, IDS.T2)
+        tourEditorStore = app.get(TourEditorStore);
+        app.tick();
+        expect(tourEditorStore.IsModified()).toBe(false);
+        expect(Object.values(tourEditorStore.TripsDraft().updated).length).toBe(0);
+        expect(Object.values(tourEditorStore.TripsDraft().added).length).toBe(0);
+        expect(tourEditorStore.TripsDraft().deleted.length).toBe(0);
+
+    })
+
+    it('opens different Tour editor getting fresh draft store instead of previous Tour', async  ()=> {
+        preselect(IDS.G1, IDS.T1);
+        TestBed.configureTestingModule(
+            {providers: [
+                    provideRouter(TOUR_ROUTES),
+                    {provide: GroupRepo, useClass: FakeGroupRepo},
+                    {provide: TourRepo, useClass: FakeTourRepo},
+                    {provide: TripRepo, useClass: FakeTripRepo},
+                    translocoProvider
+                ]
+            }
+        );
+        TestBed.overrideComponent(TourEditor, {set: {template: ''}})
+        TestBed.overrideComponent(TourBrowse, {set: {template: ''}})
+
+        const routingHarness = await RouterTestingHarness.create();
+        await  routingHarness.navigateByUrl('tours/trips');
+        let storeEditorT1 = routingHarness.routeDebugElement!.injector.get(TourEditorStore);
+        storeEditorT1.updateTrip({id: IDS.TRIP_A, location: 'new location'});
+
+        await routingHarness.navigateByUrl('tours');
+        const storeT1 = routingHarness.routeDebugElement!.injector.get(TourStore);
+        storeT1.setSelectedEntityId(IDS.T2);
+
+        await routingHarness.navigateByUrl('tours/trips');
+        const storeEditorT2 = routingHarness.routeDebugElement!.injector.get(TourEditorStore);
+
+        expect(isEqual(storeEditorT1, storeEditorT2)).toBe(false);
+        expect(storeEditorT2.TripsDraft()).toEqual(emptyDraft<Trip>());
+
+        await routingHarness.navigateByUrl('tours');
+        storeT1.setSelectedEntityId(IDS.T1);
+
+        await  routingHarness.navigateByUrl('tours/trips');
+        storeEditorT1 = routingHarness.routeDebugElement!.injector.get(TourEditorStore);
+
+        expect(storeEditorT1.TripsDraft().updated[IDS.TRIP_A].location).toEqual('new location')
+
+
+
+
+
+
+
+    })
     
 
 

@@ -102,13 +102,10 @@ export const TourEditorStore = signalStore(
                 name: store.Name(), status: store.Status()
             };
             const original: EditorCheckState = store.OriginalState();
-            console.log(`check data ${JSON.stringify(original)}`)
-            console.log(`original data ${JSON.stringify(checkData)}`)
 
             let editedRooms = Object.values( store.RoomsDraft()).filter(dr=> dr.deleted.length !== 0 || !isEqual(dr.added, {}) || !isEqual(dr.updated, {}));
             let editedTrips = store.TripsDraft();
-            console.log(`rooms draft ${JSON.stringify(editedRooms)}`)
-            console.log(`trips draft ${JSON.stringify(editedTrips)}`)
+
             return !isEqual(checkData, original)
                     || editedRooms.length !==0
                     || editedTrips.deleted.length !== 0
@@ -515,37 +512,51 @@ export const TourEditorStore = signalStore(
            store.loadAllTrips(store.CurrentTourId);
            store.loadAllRooms(store.selectedTripId);
            store.inferTour(store.CurrentTour);
-           const tripJson = localStorage.getItem('tripsDraft');
-           const roomJson = localStorage.getItem('roomsJson');
+           const tourId =store.CurrentTourId();
+           if (tourId) {
+               console.log('loading from localStorage')
+               const tripJson = localStorage.getItem(`tripsDraftOf${tourId}`);
+               const roomJson = localStorage.getItem(`roomsDraftOf${tourId}`);
+               console.log(`saved rooms draft json ${roomJson}`)
+               if (tripJson) {
+                   try {
+                       const tripsDraft = JSON.parse(tripJson) as DraftSlice<Trip>;
+                       patchState(store, {TripsDraft: tripsDraft})
+                   } catch (e) {
+                       console.log(e)
+                   }
+               }
+               if (roomJson) {
+                   try {
+                       const roomsDraft =  JSON.parse(roomJson) as Record<string, DraftSlice<Room>>;
+                       patchState(store, {RoomsDraft: roomsDraft})
+                   } catch (e) {
+                       console.log(e)
+                   }
+               }
+           }
 
-           if (tripJson) {
-               try {
-                   const tripsDraft = JSON.parse(tripJson) as DraftSlice<Trip>;
-                   patchState(store, {TripsDraft: tripsDraft})
-               } catch (e) {
-                   console.log(e)
-               }
-           }
-           if (roomJson) {
-               console.log('has room saved');
-               try {
-                   const roomsDraft =  JSON.parse(roomJson) as Record<string, DraftSlice<Room>>;
-                   patchState(store, {RoomsDraft: roomsDraft})
-               } catch (e) {
-                   console.log(e)
-               }
-           }
+
 
        },
         onDestroy: (store) => {
-           console.log('destroy store')
-           const tripsDraft = store.TripsDraft();
-           const tripJson = JSON.stringify(tripsDraft);
-           const roomsDraft = store.RoomsDraft();
-            const roomJson = JSON.stringify(roomsDraft);
-           console.log('before save room draft', roomJson)
-           localStorage.setItem('tripsDraft', tripJson);
-           localStorage.setItem('roomsJson', roomJson);
+            const tourId = store.CurrentTourId();
+            if (!tourId) return;
+            if (store.IsModified()) {
+                const tripsDraft = store.TripsDraft();
+                const tripJson = JSON.stringify(tripsDraft);
+                const roomsDraft = store.RoomsDraft();
+                const roomJson = JSON.stringify(roomsDraft);
+                console.log('before save room draft', roomJson)
+                localStorage.setItem(`tripsDraftOf${tourId}`, tripJson);
+                localStorage.setItem(`roomsDraftOf${tourId}`, roomJson);
+                return;
+            }
+            localStorage.removeItem(`tripsDraftOf${tourId}`);
+            localStorage.removeItem(`roomsDraftOf${tourId}`);
+
+
+
 
         }
     })
