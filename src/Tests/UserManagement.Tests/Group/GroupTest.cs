@@ -85,7 +85,7 @@ public class GroupTest(TestFactory app) : DbTestBase(app)
                     await AssertResourceCreated(resP, dataP, isExceed);
 
 
-                    await foreach(var resR in PostAsyc(client,$"/api/Tour/${dataG.Id}/${dataT.Id}", maxRooms, (count)=> new RoomCreateDto($"Room {count} of Trip {dataP!.Id}", [])
+                    await foreach(var resR in PostAsyc(client,$"/api/Tour/${dataG.Id}/${dataT.Id}/${dataP!.Id}", maxRooms, (count)=> new RoomCreateDto($"Room {count} of Trip {dataP!.Id}", [])
                     ))
                     {
                     var dataR = await resR.Content.ReadFromJsonAsync<RoomReadDto>();
