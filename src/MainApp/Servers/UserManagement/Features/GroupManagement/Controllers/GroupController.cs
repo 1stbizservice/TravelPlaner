@@ -17,20 +17,20 @@ public class GroupController(ISender sender) : ControllerBase
 {
     [HttpGet("", Name = "Many")]
     [Authorize(Policy = Policies.SOFT)]
-    public async Task<ActionResult<PageResultDto<GroupDto>>> GetGroups(int PageNumber, int PageSize, [FromQuery] IReadOnlyList<SortTerm>? Sorts, [FromQuery] GetGroupQueryFilter Filter, CancellationToken ct)
+    public async Task<ActionResult<PageResultDto<GroupReadDto>>> GetGroups(int PageNumber, int PageSize, [FromQuery] IReadOnlyList<SortTerm>? Sorts, [FromQuery] GetGroupQueryFilter Filter, CancellationToken ct)
     {
         return await sender.Send(new GetGroupQuery(PageNumber, PageSize, Sorts ?? [], Filter ), ct);
     }
      [HttpGet("Stat", Name = "GroupStat")]
     [Authorize(Policy = Policies.SOFT)]
-    public async Task<ActionResult<GroupStatDto>> GetGroupStat(CancellationToken ct)
+    public async Task<ActionResult<GroupReadStatDto>> GetGroupStat(CancellationToken ct)
     {
         return await sender.Send(new GetGroupStatQuery(), ct);;
     }
     [HttpGet("{GroupId:guid}", Name = "Single")]
     [Authorize(Policy = Policies.SOFT)]
     [GroupScoped]
-    public async Task<ActionResult<GroupDto>> GetGroupWithId(CancellationToken ct)
+    public async Task<ActionResult<GroupReadDto>> GetGroupWithId(CancellationToken ct)
     {
         var result =  await sender.Send(new GetGroupQuery(1, 10,  [], new GetGroupQueryFilter(null, null, null) ), ct);
        return result.Payload.FirstOrDefault() ?? throw new NotFoundException("Group is deleted or modified");
@@ -39,7 +39,7 @@ public class GroupController(ISender sender) : ControllerBase
     [HttpGet("{GroupId:guid}/Members")]
     [Authorize(Policy = Policies.SOFT)]
     [GroupScoped]
-    public async Task<ActionResult<PageResultDto<GroupMemberDto>>> GetGroupMembers(int PageNumber, int PageSize, [FromQuery] IReadOnlyList<SortTerm>? Sorts, [FromQuery] GetGroupMemberQueryFilter Filter, CancellationToken ct)
+    public async Task<ActionResult<PageResultDto<GroupMemberReadDto>>> GetGroupMembers(int PageNumber, int PageSize, [FromQuery] IReadOnlyList<SortTerm>? Sorts, [FromQuery] GetGroupMemberQueryFilter Filter, CancellationToken ct)
     {
         return await sender.Send(new GetGroupMemberQuery(PageNumber, PageSize, Sorts ?? [], Filter), ct);
     }

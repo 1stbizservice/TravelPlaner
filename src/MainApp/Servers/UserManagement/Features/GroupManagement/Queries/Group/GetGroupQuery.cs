@@ -15,7 +15,7 @@ using TP.EF.OrderExtension.Types;
 
 namespace Tp.GroupManagement.Cqrs.Queries;
 
-public record GetGroupQuery(int PageNumber, int PageSize, IReadOnlyList<SortTerm> SortTerms, GetGroupQueryFilter Filter ) : IQueryPage, IQuerySort<AppGroup>, IRequest<PageResultDto<GroupDto>>
+public record GetGroupQuery(int PageNumber, int PageSize, IReadOnlyList<SortTerm> SortTerms, GetGroupQueryFilter Filter ) : IQueryPage, IQuerySort<AppGroup>, IRequest<PageResultDto<GroupReadDto>>
 {
     private static readonly IReadOnlyDictionary<string, ISortSpec<AppGroup>> Maps = new Dictionary<string,  ISortSpec<AppGroup>>
     {
@@ -34,9 +34,9 @@ public class GetGroupQueryValidator : AbstractValidator<GetGroupQuery>
         Include(new QuerySortValidator<AppGroup>());
     }
 }
-public class GetGroupQueryHandler(GroupDbContext dbContext, ICurrentUser currentUser, IGSContext gsContext) : IRequestHandler<GetGroupQuery, PageResultDto<GroupDto>>
+public class GetGroupQueryHandler(GroupDbContext dbContext, ICurrentUser currentUser, IGSContext gsContext) : IRequestHandler<GetGroupQuery, PageResultDto<GroupReadDto>>
 {
-    public async Task<PageResultDto<GroupDto>> Handle(GetGroupQuery request, CancellationToken cancellationToken)
+    public async Task<PageResultDto<GroupReadDto>> Handle(GetGroupQuery request, CancellationToken cancellationToken)
     {
         var query = dbContext.Groups.Where(g=>g.OwnerId == currentUser.Id || g.Members.Any(m=>m.UserId == currentUser.Id));
         var filterName = request.Filter.Name;
@@ -50,6 +50,6 @@ public class GetGroupQueryHandler(GroupDbContext dbContext, ICurrentUser current
         if (filterCreatedAtFrom is not null) query = query.Where(g=> g.CreatedAt >= filterCreatedAtFrom);
         if (filterCreatedAtTo is not null) query = query.Where(g=> g.CreatedAt < filterCreatedAtTo);
         query = query.ApplySort(request.SortTerms, request.SortMaps, (g)=> g.CreatedAt);
-        return await query.Select(g=> new GroupDto(g.Id, g.Name, g.Description, g.Members.Count(), g.CreatedAt )).ToPageResultAsync(request.PageNumber, request.PageSize, cancellationToken);
+        return await query.Select(g=> new GroupReadDto(g.Id, g.Name, g.Description, g.Members.Count(), g.CreatedAt )).ToPageResultAsync(request.PageNumber, request.PageSize, cancellationToken);
     }
 }

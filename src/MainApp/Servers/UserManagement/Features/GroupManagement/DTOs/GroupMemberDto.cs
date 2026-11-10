@@ -2,8 +2,9 @@ using Tp.Contracts;
 
 namespace Tp.GroupManagement.Dto;
 
-public record GroupMemberDto(Guid Id, Guid GroupId, string Name, AppMemberRole Role, int? UserId);
+public record GroupMemberReadDto(Guid Id, Guid GroupId, string Name, AppMemberRole Role, int? UserId);
 
+public record GroupMemberCreateDto(string Name, AppMemberRole Role, string Email);
 public record UserGroupMemberDto(Guid Id, Guid GroupId, string Name, AppMemberRole Role, bool IsOwner);
 
 

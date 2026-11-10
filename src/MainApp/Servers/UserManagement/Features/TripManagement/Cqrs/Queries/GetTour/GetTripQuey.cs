@@ -17,7 +17,7 @@ namespace Tp.TripManagement.Cqrs.Queries;
 
 public record GetTripsFilter(Guid? TripId, string? Location, DateOnly? DateFrom, DateOnly? DateTo);
 public record GetTripQuery( Guid TourId, GetTripsFilter? Filter, int PageNumber, int PageSize, IReadOnlyList<SortTerm> SortTerms)
-    :   IQueryPage, IQuerySort<Trip>, IRequest<PageResultDto<TripDto>>
+    :   IQueryPage, IQuerySort<Trip>, IRequest<PageResultDto<TripReadDto>>
 {
     private readonly IReadOnlyDictionary<string, ISortSpec<Trip>> Maps = new Dictionary<string, ISortSpec<Trip>>
     {
@@ -35,9 +35,9 @@ public class GetTripsQueryValidator : AbstractValidator<GetTripQuery>
         Include(new QuerySortValidator<Trip>());
     }
 }
-public class GetTripsQueryHandler(TripDbContext dbContext) : IRequestHandler<GetTripQuery, PageResultDto<TripDto>>
+public class GetTripsQueryHandler(TripDbContext dbContext) : IRequestHandler<GetTripQuery, PageResultDto<TripReadDto>>
 {
-    public async Task<PageResultDto<TripDto>> Handle(GetTripQuery request, CancellationToken cancellationToken)
+    public async Task<PageResultDto<TripReadDto>> Handle(GetTripQuery request, CancellationToken cancellationToken)
     {
 
         var filterTripId = request.Filter?.TripId;
@@ -52,7 +52,7 @@ public class GetTripsQueryHandler(TripDbContext dbContext) : IRequestHandler<Get
         if (filterDateFrom is not null) query = query.Where(t=>t.DateFrom >= filterDateFrom);
         if (filterDateTo is not null) query = query.Where(t=>t.DateTo <= filterDateTo);
 
-        var join = query.ApplySort<Trip, Guid>(request.SortTerms, request.SortMaps, (t)=> t.Id).Select(trip => new TripDto(
+        var join = query.ApplySort<Trip, Guid>(request.SortTerms, request.SortMaps, (t)=> t.Id).Select(trip => new TripReadDto(
             trip.Id, trip.Location, trip.DateFrom, trip.DateTo, new TripAllocSummaryDto(trip.Id
                 , trip.Rooms.Count(), trip.Rooms.Sum(room => room.Members.Count)) )
         );

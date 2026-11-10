@@ -267,18 +267,18 @@ public class GroupScopedTest(TestFactory app, ITestOutputHelper output) : DbTest
         switch (name)
         {
             case "BrowseSingleGroup":
-                var groupDto = await resA1.Content.ReadFromJsonAsync<GroupDto>();
+                var groupDto = await resA1.Content.ReadFromJsonAsync<GroupReadDto>();
                 Assert.Equal(groupA1.Id, groupDto?.Id);
-                groupDto =  await resA2.Content.ReadFromJsonAsync<GroupDto>();
+                groupDto =  await resA2.Content.ReadFromJsonAsync<GroupReadDto>();
                 Assert.Equal(groupA2.Id, groupDto?.Id);
                 break;
             case "BrowseMembers":
-                var memberDtos = (await resA1.Content.ReadFromJsonAsync<PageResultDto<GroupMemberDto>>())?.Payload;
+                var memberDtos = (await resA1.Content.ReadFromJsonAsync<PageResultDto<GroupMemberReadDto>>())?.Payload;
                 Assert.NotNull(memberDtos);
                 Assert.Single(memberDtos);
                 Assert.Equal(memberA1.Id, memberDtos[0].Id);
 
-                memberDtos = (await resA2.Content.ReadFromJsonAsync<PageResultDto<GroupMemberDto>>())?.Payload;
+                memberDtos = (await resA2.Content.ReadFromJsonAsync<PageResultDto<GroupMemberReadDto>>())?.Payload;
                 Assert.NotNull(memberDtos);
                 Assert.Single(memberDtos);
                 Assert.Equal(memberA2.Id, memberDtos[0].Id);
@@ -293,13 +293,13 @@ public class GroupScopedTest(TestFactory app, ITestOutputHelper output) : DbTest
                 Assert.Equal(memberA2.Id, userMemberDto?.Id);
                 break;
             case "BrowseTours":
-                var tourDtos = (await resA1.Content.ReadFromJsonAsync<PageResultDto<TourDto>>(ApiHelper.JsonEnumOptions()))?.Payload;
+                var tourDtos = (await resA1.Content.ReadFromJsonAsync<PageResultDto<TourReadDto>>(ApiHelper.JsonEnumOptions()))?.Payload;
                 Assert.NotNull(tourDtos);
                 Assert.Single(tourDtos);
                 var tour = tourDtos[0];
                 Assert.Equal(tourA1.Id, tour.Id);
 
-                tourDtos = (await resA2.Content.ReadFromJsonAsync<PageResultDto<TourDto>>(ApiHelper.JsonEnumOptions()))?.Payload;
+                tourDtos = (await resA2.Content.ReadFromJsonAsync<PageResultDto<TourReadDto>>(ApiHelper.JsonEnumOptions()))?.Payload;
                 Assert.NotNull(tourDtos);
                 Assert.Single(tourDtos);
                 tour = tourDtos[0];
@@ -318,36 +318,36 @@ public class GroupScopedTest(TestFactory app, ITestOutputHelper output) : DbTest
                 Assert.Equal(tourA2.CreatedAt, tourStatDto.LastAdded!.Value, ms);
                 break;
             case "BrowseTrips":
-                var tripDtos = (await resA1.Content.ReadFromJsonAsync<PageResultDto<TripDto>>())?.Payload;
+                var tripDtos = (await resA1.Content.ReadFromJsonAsync<PageResultDto<TripReadDto>>())?.Payload;
                 Assert.NotNull(tripDtos);
                 Assert.Single(tripDtos);
                 var trip = tripDtos[0];
                 Assert.Equal(tripA1.Id, trip.Id);
 
-                tripDtos = (await resA2.Content.ReadFromJsonAsync<PageResultDto<TripDto>>())?.Payload;
+                tripDtos = (await resA2.Content.ReadFromJsonAsync<PageResultDto<TripReadDto>>())?.Payload;
                 Assert.NotNull(tripDtos);
                 Assert.Single(tripDtos);
                 trip = tripDtos[0];
                 Assert.Equal(tripA2.Id, trip.Id);
 
-                tripDtos = (await resA12.Content.ReadFromJsonAsync<PageResultDto<TripDto>>())?.Payload;
+                tripDtos = (await resA12.Content.ReadFromJsonAsync<PageResultDto<TripReadDto>>())?.Payload;
                 Assert.NotNull(tripDtos);
                 Assert.Empty(tripDtos);
                 break;
             case "BrowseRooms":
-                var roomDtos = (await resA1.Content.ReadFromJsonAsync<PageResultDto<RoomDto>>())?.Payload;
+                var roomDtos = (await resA1.Content.ReadFromJsonAsync<PageResultDto<RoomReadDto>>())?.Payload;
                 Assert.NotNull(roomDtos);
                 Assert.Single(roomDtos);
                 var room = roomDtos[0];
                 Assert.Equal(roomA1.Id, room.Id);
 
-                roomDtos = (await resA2.Content.ReadFromJsonAsync<PageResultDto<RoomDto>>())?.Payload;
+                roomDtos = (await resA2.Content.ReadFromJsonAsync<PageResultDto<RoomReadDto>>())?.Payload;
                 Assert.NotNull(roomDtos);
                 Assert.Single(roomDtos);
                 room = roomDtos[0];
                 Assert.Equal(roomA2.Id, room.Id);
 
-                roomDtos = (await resA12.Content.ReadFromJsonAsync<PageResultDto<RoomDto>>())?.Payload;
+                roomDtos = (await resA12.Content.ReadFromJsonAsync<PageResultDto<RoomReadDto>>())?.Payload;
                 Assert.NotNull(roomDtos);
                 Assert.Empty(roomDtos);
                 break;
@@ -378,7 +378,7 @@ public class GroupScopedTest(TestFactory app, ITestOutputHelper output) : DbTest
 
         var req = new HttpRequestMessage(HttpMethod.Get, $"/api/Group?PageNumber=1&PageSize=10");
         var res = await client.SendAsync(req);
-        var page = await res.Content.ReadFromJsonAsync<PageResultDto<GroupDto>>();
+        var page = await res.Content.ReadFromJsonAsync<PageResultDto<GroupReadDto>>();
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.Equal(0, page?.Total);

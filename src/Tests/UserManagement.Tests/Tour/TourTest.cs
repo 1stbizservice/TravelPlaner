@@ -174,7 +174,7 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
         var uri =  $"/api/Tour/{group.Id}/Trip/{tripA.Id}?PageNumber=1&PageSize=10";
         var req = new HttpRequestMessage(HttpMethod.Get, uri);
         var res = await client.SendAsync(req);
-        var page = await res.Content.ReadFromJsonAsync<PageResultDto<RoomDto>>();
+        var page = await res.Content.ReadFromJsonAsync<PageResultDto<RoomReadDto>>();
         Assert.NotNull(page);
         Assert.NotEqual(0, page.Total);
         Assert.All(page.Payload, (room)=>
@@ -264,7 +264,7 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
 
         var uri = $"/api/Tour/{group.Id}?pageSize=50&pageNumber=1&CreatedTo={dateToStr}";
         var res = await client.GetAsync(uri);
-        var page = await res.Content.ReadFromJsonAsync<PageResultDto<TourDto>>(ApiHelper.JsonEnumOptions());
+        var page = await res.Content.ReadFromJsonAsync<PageResultDto<TourReadDto>>(ApiHelper.JsonEnumOptions());
         Assert.NotNull(page);
         Assert.Single(page.Payload);
         Assert.Equal(tour1.Id, page.Payload[0].Id);
@@ -293,7 +293,7 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
         var uri = $"/api/Tour/{group.Id}/{tour.Id}?pageSize=50&pageNumber=1&sort={sortBy}";
         var res = await client.GetAsync(uri);
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
-        var page = await res.Content.ReadFromJsonAsync<PageResultDto<TripDto>>();
+        var page = await res.Content.ReadFromJsonAsync<PageResultDto<TripReadDto>>();
         Assert.NotNull(page);
          if (expectedOrder == "trip2,trip1")
         {

@@ -15,7 +15,7 @@ using TP.EF.OrderExtension.Types;
 namespace Tp.TripManagement.Cqrs.Queries;
 
 public record GetRoomQuery(Guid TripId, int PageNumber, int PageSize, IReadOnlyList<SortTerm> SortTerms, GetRoomFilter Filter)
-    :  IQueryPage, IQuerySort<Room>, IRequest<PageResultDto<RoomDto>>
+    :  IQueryPage, IQuerySort<Room>, IRequest<PageResultDto<RoomReadDto>>
 {
     private static readonly IReadOnlyDictionary<string, ISortSpec<Room>> Maps = new Dictionary<string, ISortSpec<Room>>
     {
@@ -35,9 +35,9 @@ public class GetRoomQueryValidator : AbstractValidator<GetRoomQuery>
     }
 }
 
-public sealed class GetRoomQueryHandler(TripDbContext dbContext) : IRequestHandler<GetRoomQuery, PageResultDto<RoomDto>>
+public sealed class GetRoomQueryHandler(TripDbContext dbContext) : IRequestHandler<GetRoomQuery, PageResultDto<RoomReadDto>>
 {
-    public async Task<PageResultDto<RoomDto>> Handle(GetRoomQuery request, CancellationToken cancellationToken)
+    public async Task<PageResultDto<RoomReadDto>> Handle(GetRoomQuery request, CancellationToken cancellationToken)
     {
         var tripId = request.TripId;
         var query = dbContext.Rooms.Where(r=> r.TripId ==tripId);
@@ -48,7 +48,7 @@ public sealed class GetRoomQueryHandler(TripDbContext dbContext) : IRequestHandl
 
         query = query.ApplySort(request.SortTerms, request.SortMaps, (r)=> r.Name);
 
-        return await query.Select(r=> new RoomDto(r.Id, r.Name, r.Members.Select(m=> m.GroupMemberId)))
+        return await query.Select(r=> new RoomReadDto(r.Id, r.Name, r.Members.Select(m=> m.GroupMemberId)))
             .ToPageResultAsync(request.PageNumber, request.PageSize, cancellationToken);
     }
 }
