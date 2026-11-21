@@ -66,6 +66,12 @@ namespace UserManagement.Features.GroupManagement.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("GroupId")
                         .HasColumnType("uuid");
 
@@ -77,6 +83,12 @@ namespace UserManagement.Features.GroupManagement.Data.Migrations
                     b.Property<string>("InvitedEmail")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ModifiedBy")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Name")
                         .IsRequired()

@@ -42,14 +42,6 @@ public class TourController(ICurrentUser currentUser, ISender sender) : Controll
     {
         return await sender.Send(new GetTripQuery( TourId, filter, pageNumber, pageSize, sort ?? [] ), ct);
     }
-    // [HttpPut("/{TourId:guid}")]
-    // [Authorize(Policy = Policies.STRICT)]
-
-    // [HttpDelete("/{TourId:guid}")]
-    // [Authorize(Policy = Policies.STRICT)]
-
-    // [HttpPost("")]
-    // [Authorize(Policy = Policies.STRICT)]
 
 
     //api/Tour/{GroupId}/Trip/{TripId}
@@ -59,30 +51,30 @@ public class TourController(ICurrentUser currentUser, ISender sender) : Controll
     {
         return await sender.Send(new GetRoomQuery(TripId, pageNumber, pageSize, sort ?? [], filter), ct);
     }
-    // [HttpPut("/Trip/{TripId:guid}")]
-    // [Authorize(Policy = Policies.STRICT)]
-
-    // [HttpDelete("/Trip/{TripId:guid}")]
-    // [Authorize(Policy = Policies.STRICT)]
-
-    // [HttpPost("/Trip")]
-    // [Authorize(Policy = Policies.STRICT)]
 
 
-    [HttpPost("AddNewGroup")]
+    [HttpPost("", Name = "CreateTour")]
     [Authorize(Policy = Policies.STRICT)]
-    public StatusCodeHttpResult AddNewGroup()
+    public async Task<Created<CreatedDto>> Create([FromBody] TourWriteDto payload, CancellationToken ct)
     {
-
-        return TypedResults.StatusCode(StatusCodes.Status201Created);
+        //only Added has value, Updated and Deleted must be empty
+        throw new NotImplementedException();
     }
-    [HttpGet("TestType")]
-    public IActionResult TestType([FromQuery] List<SortTerm>? query)
+
+    [HttpPatch("", Name = "UpdateTour")]
+    [Authorize(Policy = Policies.STRICT)]
+    [GroupScoped()]
+    public async Task<NoContent> Update([FromBody] TourWriteDto payload, CancellationToken ct)
     {
-        if (query is  null) return BadRequest();
-        Console.WriteLine(query?.GetType());
-        query?.ForEach(x=> Console.WriteLine(x));
-        return Ok(query);
+        throw new NotImplementedException();
+    }
+
+    [HttpDelete("",  Name = "DeleteTour")]
+    [Authorize(Policy = Policies.STRICT)]
+    [GroupScoped()]
+    public async Task<NoContent> Delete( CancellationToken ct)
+    {
+        throw new NotImplementedException();
     }
 }
 

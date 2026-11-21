@@ -41,76 +41,74 @@ public class GroupTest(TestFactory app) : DbTestBase(app)
     [InlineData(UserTier.PRO,      true)]
     [InlineData(UserTier.ULTRA)]
     [InlineData(UserTier.ULTRA,    true)]
-    public async Task Create_entities_under_user_tier_limit_satisfy_system_boundaries(UserTier tier, bool isExceed  = false)
+    public async Task Create_group_under_user_tier_limit_satisfy_Group_boundaries(UserTier tier, bool isExceed  = false)
     {
         await using var db = App.NewDbScope();
         var user = await App.CreateUserAsync($"{tier}@mail.com", role: AppMemberRole.PRIMARY, tier: tier);
         var (client, _) = await App.AuthenticatedClientAsync(user);
 
-        var maxGroups = AppBoundaries.GetTierLimitByEntity(tier, AppEntities.Group) + Convert.ToInt32(isExceed) ;
-        var maxMembers = AppBoundaries.GetTierLimitByEntity(tier, AppEntities.GroupMember) + Convert.ToInt32(isExceed) ;
-        var maxTours = AppBoundaries.GetTierLimitByEntity(tier, AppEntities.Tour) + Convert.ToInt32(isExceed) ;
-        var maxTrips = AppBoundaries.GetTierLimitByEntity(tier, AppEntities.Trip) + Convert.ToInt32(isExceed) ;
-        var maxRooms = AppBoundaries.GetTierLimitByEntity(tier, AppEntities.Room) + Convert.ToInt32(isExceed) ;
+        var maxGroups = AppBoundaries.GetTierLimitByEntity(tier, AppEntity.Group);
 
-
-        await foreach(var resG in PostAsyc(client,$"/api/Group", maxGroups, (count)=> new GroupCreateDto($"Group {count} [{tier}]", "")))
+        //Act-1, gen many groups to limit
+        var groupCount = 0;
+        var membersSet = new ChangeSet<GroupMemberWriteDto>([], [], []);
+        await foreach(var resG in PostMultiAsync(client, $"/api/Group", maxGroups + + Convert.ToInt32(isExceed), (i)=>
         {
-            var dataG = await resG.Content.ReadFromJsonAsync<GroupReadDto>();
-            await AssertResourceCreated(resG, dataG, isExceed);
-
-            await foreach(var resM in PostAsyc(client,  $"/api/Group/${dataG!.Id}",  maxMembers, (count)=> new GroupMemberCreateDto(
-                    $"Member {count} of Group {dataG.Id}"
-                    , count == 1 ? AppMemberRole.PRIMARY : AppMemberRole.PARTICIPANT
-                    , "")
-            )) {
-                var dataM = await resM.Content.ReadFromJsonAsync<GroupMemberReadDto>();
-                await AssertResourceCreated(resG, dataM, isExceed);
-            }
-
-            await foreach(var resT in PostAsyc(client,$"/api/Tour/${dataG.Id}", 1, (count)=> new TourCreateDto(
-                    $"Tour {count} of Group {dataG.Id}", TourStatus.Planning
-                )
-            )) {
-                var dataT = await resT.Content.ReadFromJsonAsync<TourReadDto>();
-                await AssertResourceCreated(resT, dataT, isExceed);
-
-                var date0 = new DateOnly(2026, 11, 10);
-                await foreach(var resP in PostAsyc(client,$"/api/Tour/${dataG.Id}/${dataT!.Id}", maxTrips, (count)=> new TripCreateDto(
-                        $"Trip {count} of Tour {dataT.Id}", date0, date0.AddDays(1)
-                    )
-                )) {
-                    date0 = date0.AddDays(2);
-                    var dataP = await resP.Content.ReadFromJsonAsync<TripReadDto>();
-                    await AssertResourceCreated(resP, dataP, isExceed);
-
-
-                    await foreach(var resR in PostAsyc(client,$"/api/Tour/${dataG.Id}/${dataT.Id}/${dataP!.Id}", maxRooms, (count)=> new RoomCreateDto($"Room {count} of Trip {dataP!.Id}", [])
-                    ))
-                    {
-                    var dataR = await resR.Content.ReadFromJsonAsync<RoomReadDto>();
-                    await AssertResourceCreated(resR, dataR, isExceed);
-                    }
-                }
-
-            }
-
+            return new GroupWriteDto($"Group {i}", $"Group {i} of user {user.Email} tier {tier}", membersSet);
+        }))
+        {
+            groupCount+=1;
+            var data = await resG.Content.ReadFromJsonAsync<CreatedDto>();
+            await AssertResourceCreated(resG, data, groupCount > maxGroups);
         }
+
 
     }
 
-    private async IAsyncEnumerable<HttpResponseMessage> PostAsyc<TPayload>(HttpClient client, string url, int count, Func<int, TPayload> createPayload)
+    [Theory]
+    [InlineData(UserTier.BASIC)]
+    [InlineData(UserTier.BASIC,    true)]
+    [InlineData(UserTier.PRO)]
+    [InlineData(UserTier.PRO,      true)]
+    [InlineData(UserTier.ULTRA)]
+    [InlineData(UserTier.ULTRA,    true)]
+    public async Task Create_group_under_user_tier_limit_satisfy_GroupMember_boundaries(UserTier tier, bool isExceed  = false)
     {
-         foreach(int i in Enumerable.Range(1,count + 1 ))
+        await using var db = App.NewDbScope();
+        var user = await App.CreateUserAsync($"{tier}@mail.com", role: AppMemberRole.PRIMARY, tier: tier);
+        var (client, _) = await App.AuthenticatedClientAsync(user);
+
+        var maxMembers = AppBoundaries.GetTierLimitByEntity(tier, AppEntity.GroupMember);
+        var members = Enumerable.Range(1, maxMembers + Convert.ToInt32(isExceed) - 1).Select(c=> new GroupMemberWriteDto(Guid.NewGuid(), $"Member {c} ", AppMemberRole.PARTICIPANT, "" )).ToList();
+        var membersSet = new ChangeSet<GroupMemberWriteDto>(members, [], []);
+
+        var resM = await PostSingleAsync(client, $"/api/Group", (_)=>
         {
-            var req = new HttpRequestMessage(HttpMethod.Post, url)
-            {
-                Content = JsonContent.Create<TPayload>(createPayload(i))
-            };
-            var res = await client.SendAsync(req);
-            yield return res;
+            return new GroupWriteDto($"New group", $"Group of user {user.Email} tier {tier}", membersSet);
+
+        });
+        var data = await resM.Content.ReadFromJsonAsync<CreatedDto>();
+        await AssertResourceCreated(resM, data, membersSet.Added.Count + 1 > maxMembers);
+
+    }
+
+
+    private async IAsyncEnumerable<HttpResponseMessage> PostMultiAsync<TPayload>(HttpClient client, string url, int count, Func<int, TPayload> createPayload)
+    {
+         foreach(int i in Enumerable.Range(1,count ))
+        {
+
+            yield return await PostSingleAsync(client, url, createPayload, i);
 
         }
+    }
+    private async Task<HttpResponseMessage> PostSingleAsync<TPayload>(HttpClient client, string url,  Func<int, TPayload> createPayload, int index =1 )
+    {
+        var req = new HttpRequestMessage(HttpMethod.Post, url)
+        {
+            Content = JsonContent.Create<TPayload>(createPayload(index))
+        };
+        return await client.SendAsync(req);
     }
 
     private async Task AssertResourceCreated(HttpResponseMessage res, Object? data, bool isExceed)

@@ -9,4 +9,4 @@ public interface IGSQueryProvider
 }
 
 public record UserGroup(Guid GroupId, int OwnerId, string GroupName, string GroupDescription);
-public record UserGroupMember(Guid MemberId, Guid GroupId, int UserId, string MemberName, AppMemberRole GroupRole );
+public record UserGroupMember(Guid MemberId, Guid GroupId, int UserId, string MemberName, AppMemberRole GroupRole, bool IsOwner );

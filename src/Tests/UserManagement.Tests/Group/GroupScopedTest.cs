@@ -29,12 +29,7 @@ namespace Tp.UserManagement.Tests.GroupManagement;
 public class GroupScopedTest(TestFactory app, ITestOutputHelper output) : DbTestBase(app)
 {
     private readonly ITestOutputHelper _output = output;
-    public static Guid SetNewGroupScope(DbScope db)
-    {
-        var groupId = Guid.NewGuid();
-        db.AsMember(groupId, Guid.NewGuid());
-        return groupId;
-    }
+
     public static async Task<bool> AssertGroupScopedEntitiesExists(TripDbContext dbContext, Tour tour, Trip trip, Room room)
     {
         var hasRowTour = await dbContext.Tours.Where(t => t.Id == tour.Id).AnyAsync();
@@ -64,7 +59,7 @@ public class GroupScopedTest(TestFactory app, ITestOutputHelper output) : DbTest
         //Act-2, set group scope and save;
         if (setScope)
         {
-            var groupId1 = SetNewGroupScope(db);
+            var groupId1 = db.AsMember(Guid.NewGuid(), Guid.NewGuid(), 1, GroupActorRole.Owner);
         }
         if (isAsync) await dbContext.SaveChangesAsync();
         else dbContext.SaveChanges();
@@ -83,7 +78,7 @@ public class GroupScopedTest(TestFactory app, ITestOutputHelper output) : DbTest
         var ( dbContext, tour,  trip, room) = await ArrangeScopedEntities(db);
 
         //Act-3, set groupScopedId to groupId2, modify Tour, Trip, Room (scoped to groupId1), expect to throw
-        var groupId2 = SetNewGroupScope(db);
+        var groupId2 = db.AsMember(Guid.NewGuid(), Guid.NewGuid(), 1, GroupActorRole.Owner);
         var initTourName = tour.Name; var initTripLocation = trip.Location; var initRoomName = room.Name;
         ModifyTourEntities(dbContext, tour, trip, room);
 
@@ -107,7 +102,8 @@ public class GroupScopedTest(TestFactory app, ITestOutputHelper output) : DbTest
         var ( dbContext, tour,  trip, room) = await ArrangeScopedEntities(db,true);
 
         //Act-3, set groupScopedId to groupId2, modify Tour, Trip, Room (scoped to groupId1), expect to throw
-        var groupId2 = SetNewGroupScope(db);
+        var groupId2 = db.AsMember(Guid.NewGuid(), Guid.NewGuid(), 1, GroupActorRole.Owner);
+
         var initTourName = tour.Name; var initTripLocation = trip.Location; var initRoomName = room.Name;
 
         ModifyTourEntities(dbContext, tour, trip, room);
@@ -132,7 +128,7 @@ public class GroupScopedTest(TestFactory app, ITestOutputHelper output) : DbTest
         var ( dbContext, tour,  trip, room) = await ArrangeScopedEntities(db);
 
         //Act-3, set groupScopedId to groupId2, delete Tour, Trip, Room (scoped to groupId1), expect to throw
-        var groupId2 = SetNewGroupScope(db);
+        var groupId2 = db.AsMember(Guid.NewGuid(), Guid.NewGuid(), 1, GroupActorRole.Owner);
         DeleteTourEntities(dbContext, tour, trip, room);
 
         var ex =  Assert.Throws<InvalidOperationException>( () =>
@@ -154,7 +150,7 @@ public class GroupScopedTest(TestFactory app, ITestOutputHelper output) : DbTest
         var ( dbContext, tour,  trip, room) = await ArrangeScopedEntities(db,true);
 
         //Act-3, set groupScopedId to groupId2, delete Tour, Trip, Room (scoped to groupId1), expect to throw
-        var groupId2 = SetNewGroupScope(db);
+        var groupId2 = db.AsMember(Guid.NewGuid(), Guid.NewGuid(), 1, GroupActorRole.Owner);
         DeleteTourEntities(dbContext, tour, trip, room);
 
          var ex =  await Assert.ThrowsAsync<InvalidOperationException>(async () =>
@@ -222,14 +218,14 @@ public class GroupScopedTest(TestFactory app, ITestOutputHelper output) : DbTest
         var memberA2 = groupA2.Members[0];
 
         var (tourA1, tripA1, roomA1) = TourHelper.InitTourEntities();
-        db.AsMember(groupA1.Id, memberA1.Id);
+        db.AsMember(groupA1.Id, memberA1.Id, userA.Id, GroupActorRole.Owner);
         db.TripDb.Tours.Add(tourA1);
         db.TripDb.Trips.Add(tripA1);
         db.TripDb.Rooms.Add(roomA1);
         await db.TripDb.SaveChangesAsync();
 
         var (tourA2, tripA2, roomA2) = TourHelper.InitTourEntities();
-        db.AsMember(groupA2.Id, memberA2.Id);
+        db.AsMember(groupA2.Id, memberA2.Id,  userA.Id, GroupActorRole.Owner);
         db.TripDb.Tours.Add(tourA2);
         db.TripDb.Trips.Add(tripA2);
         db.TripDb.Rooms.Add(roomA2);

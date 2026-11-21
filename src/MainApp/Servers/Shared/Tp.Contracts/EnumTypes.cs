@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Text.Json.Serialization;
 
 namespace Tp.Contracts;
@@ -11,46 +12,52 @@ public enum AppMemberRole
 {
     PRIMARY=1, PARTICIPANT=0
 }
-public enum AppEntities
+
+public enum AppEntity
     {
         Group, GroupMember, Tour, Trip, Room
     }
+public static class AppLockKey
+{
+    public const int GroupOwner = 1001;
+    public static FormattableString GetXactLockQuery(int key1, int key2) => $"SELECT pg_advisory_xact_lock({key1}, {key2})";
+}
 public static class AppBoundaries
 {
 
-    public static readonly IReadOnlyDictionary<AppEntities, int> AppEntitiesLimit = new  Dictionary<AppEntities, int>
+    public static readonly IReadOnlyDictionary<AppEntity, int> AppEntitiesLimit = new  Dictionary<AppEntity, int>
     {
-        {AppEntities.Group, 100},
-        {AppEntities.GroupMember, 1000},
-        {AppEntities.Tour, 100},
-        {AppEntities.Trip, 20},
-        {AppEntities.Room, 1000},
+        {AppEntity.Group, 100},
+        {AppEntity.GroupMember, 1000},
+        {AppEntity.Tour, 1},
+        {AppEntity.Trip, 20},
+        {AppEntity.Room, 1000},
 
     }.AsReadOnly();
 
-    public static readonly IReadOnlyDictionary<AppEntities, int> AppEntitiesLimitBasic = new  Dictionary<AppEntities, int>
+    public static readonly IReadOnlyDictionary<AppEntity, int> AppEntitiesLimitBasic = new  Dictionary<AppEntity, int>
     {
-        {AppEntities.Group, 5},
-        {AppEntities.GroupMember, 10},
-        {AppEntities.Tour, 5},
-        {AppEntities.Trip, 5},
-        {AppEntities.Room, 5},
+        {AppEntity.Group, 5},
+        {AppEntity.GroupMember, 10},
+        {AppEntity.Tour, 1},
+        {AppEntity.Trip, 5},
+        {AppEntity.Room, 5},
 
     }.AsReadOnly();
 
-    public static readonly IReadOnlyDictionary<AppEntities, int> AppEntitiesLimitPro = new  Dictionary<AppEntities, int>
+    public static readonly IReadOnlyDictionary<AppEntity, int> AppEntitiesLimitPro = new  Dictionary<AppEntity, int>
     {
-        {AppEntities.Group, 50},
-        {AppEntities.GroupMember, 100},
-        {AppEntities.Tour, 50},
-        {AppEntities.Trip, 20},
-        {AppEntities.Room, 50},
+        {AppEntity.Group, 50},
+        {AppEntity.GroupMember, 100},
+        {AppEntity.Tour, 1},
+        {AppEntity.Trip, 20},
+        {AppEntity.Room, 50},
 
     }.AsReadOnly();
 
-    public static readonly IReadOnlyDictionary<AppEntities, int> AppEntitiesLimitUltra = AppEntitiesLimit;
+    public static readonly IReadOnlyDictionary<AppEntity, int> AppEntitiesLimitUltra = AppEntitiesLimit;
 
-    public static IReadOnlyDictionary<AppEntities, int> GetTierLimit(UserTier tier)
+    public static IReadOnlyDictionary<AppEntity, int> GetTierLimit(UserTier tier)
     {
         return tier switch
         {
@@ -59,8 +66,19 @@ public static class AppBoundaries
             _ => AppEntitiesLimitBasic,
         };
     }
-    public static int GetTierLimitByEntity(UserTier tier, AppEntities entity)
+    public static int GetTierLimitByEntity(UserTier tier, AppEntity entity)
     {
         return GetTierLimit(tier)[entity];
     }
+    public static void EnsureWithInLitmit(UserTier tier, AppEntity entity, int current, int added, int deleted)
+    {
+        if (added == 0) return;
+        var limit = GetTierLimitByEntity(tier, entity);
+        Console.WriteLine($"Current: {current}, Lim: {limit}, Add: {added}, Type: {entity}");
+
+        if (entity == AppEntity.GroupMember && current == 0) limit -=1;
+        if (current + added - deleted > limit) throw new TierLimitedException(tier, entity);
+
+    }
+
 }

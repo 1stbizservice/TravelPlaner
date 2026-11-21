@@ -3,8 +3,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Tp.AuthenScheme.Policies;
+using Tp.Contracts;
 using Tp.Cqrs.Common.Queries;
 using Tp.GlobalExceptionHandler;
+using Tp.GroupManagement.Cqrs.Commands;
 using Tp.GroupManagement.Cqrs.Queries;
 using Tp.GroupManagement.Dto;
 using Tp.GroupManagement.GroupScoped;
@@ -43,7 +45,7 @@ public class GroupController(ISender sender) : ControllerBase
     {
         return await sender.Send(new GetGroupMemberQuery(PageNumber, PageSize, Sorts ?? [], Filter), ct);
     }
-    [HttpGet("{GroupId}/Member", Name = "CurrentMember")]
+    [HttpGet("{GroupId:guid}/Member", Name = "CurrentMember")]
     [Authorize(Policy = Policies.SOFT)]
     [GroupScoped]
     public async Task<ActionResult<UserGroupMemberDto>> GetUserMember(CancellationToken ct)
@@ -52,12 +54,30 @@ public class GroupController(ISender sender) : ControllerBase
     }
 
 
-
-    [HttpPost("AddNewGroup")]
+    [HttpPost("", Name = "CreateGroup")]
     [Authorize(Policy = Policies.STRICT)]
-    public StatusCodeHttpResult AddNewGroup()
+    public async Task<ActionResult<CreatedDto>> Create([FromBody] GroupWriteDto payload, CancellationToken ct)
     {
-
-        return TypedResults.StatusCode(StatusCodes.Status201Created);
+        //only Added has value, Updated and Deleted must be empty
+        var result =  await sender.Send(new CreateGroupCommand(payload), ct);
+        return CreatedAtAction(nameof(GetGroupWithId), new {GroupId = result.Id }, result);
     }
+
+    [HttpPatch("{GroupId:guid}", Name = "UpdateGroup")]
+    [Authorize(Policy = Policies.STRICT)]
+    [GroupScoped]
+    public async Task<ActionResult> Update([FromBody] GroupWriteDto payload, Guid GroupId, CancellationToken ct)
+    {
+        var result =  await sender.Send(new UpdateGroupCommand(payload), ct);
+        return NoContent();
+    }
+
+    [HttpDelete("{GroupId:guid}",  Name = "DeleteGroup")]
+    [Authorize(Policy = Policies.STRICT)]
+    [GroupScoped()]
+    public async Task<NoContent> Delete(Guid GroupId, CancellationToken ct)
+    {
+        throw new NotImplementedException();
+    }
+
 }

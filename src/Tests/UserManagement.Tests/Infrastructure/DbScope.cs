@@ -2,6 +2,7 @@
 using GroupManagement.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
+using Tp.Contracts;
 using Tp.GroupManagement.GroupScoped;
 using Tp.TripManagement.Data;
 using Tp.UserManagement.Data;
@@ -33,9 +34,9 @@ public sealed class DbScope(IServiceProvider root) : IAsyncDisposable
     /// TripDbContext's query filters and GroupScopeInterceptor read. Without it, queries on
     /// group-scoped entities return nothing and saves are stamped with Guid.Empty.
     /// </summary>
-    public DbScope AsMember(Guid groupId, Guid memberId)
+    public DbScope AsMember(Guid groupId, Guid memberId, int userId, GroupActorRole groupRole)
     {
-        Services.GetRequiredService<IGSContext>().Set(groupId, memberId);
+        Services.GetRequiredService<IGSContext>().Set(groupId, memberId,userId, groupRole);
         return this;
     }
 

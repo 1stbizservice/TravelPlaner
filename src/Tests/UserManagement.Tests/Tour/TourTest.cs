@@ -34,7 +34,7 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
         var group = await App.CreateAndInsertGroupAsync(user);
         var (tour, trip, _) = TourHelper.InitTourEntities();
         var room = new Room("Room 1", trip.Id, -1);
-        db.AsMember(group.Id, group.Members[0].Id);
+        db.AsMember(group.Id, group.Members[0].Id, user.Id, GroupActorRole.Owner);
         var exp = await Assert.ThrowsAsync<DbUpdateException>(async () =>
         {
            TourHelper.AddTourEntities(db.TripDb, tour, trip, room);
@@ -71,7 +71,7 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
         var group = new AppGroup() {Id = groupId, Name = "Test group", OwnerId = user.Id};
         var owner = new AppGroupMember() {GroupId = groupId, UserId = user.Id, Name = user.UserName?? "Group owner", GroupRole = AppMemberRole.PRIMARY};
         var participant = new AppGroupMember() {GroupId = groupId, Name = user.UserName?? "Participant 1", GroupRole = AppMemberRole.PARTICIPANT};
-        db.AsMember(groupId, owner.Id);
+        db.AsMember(groupId, owner.Id, user.Id, GroupActorRole.Owner);
         db.GroupDb.Groups.Add(group);
         db.GroupDb.Members.AddRange(owner, participant);
         await db.GroupDb.SaveChangesAsync();
@@ -134,7 +134,7 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
         await db.TripDb.SaveChangesAsync();
 
         await using var checkDb = App.NewDbScope();
-        checkDb.AsMember(group.Id, userMember.Id);
+        checkDb.AsMember(group.Id, userMember.Id, user.Id, GroupActorRole.Owner);
         roomMember =  await checkDb.TripDb.MemberRooms.AsNoTracking().Where(m=> m.GroupMemberId == participant.Id).SingleAsync();
         Assert.Equal(roomMember.RoomId, roomA2.Id);
 
@@ -250,7 +250,7 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
         var (client, _) = await App.AuthenticatedClientAsync(user);
         var group = await App.CreateAndInsertGroupAsync(user);
         await using var db = App.NewDbScope();
-        db.AsMember(group.Id, group.Members[0].Id);
+        db.AsMember(group.Id, group.Members[0].Id, user.Id, GroupActorRole.Owner);
 
         var tour1 = new Tour("tour 1");
         var tour2 = new Tour("tour 2");
@@ -311,7 +311,7 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
         var group = await App.CreateAndInsertGroupAsync(user, participants);
         var owerMember = group.Members.First();
         var (tour, trip, room) = TourHelper.InitTourEntities();
-        db.AsMember(group.Id, owerMember.Id);
+        db.AsMember(group.Id, owerMember.Id, user.Id, GroupActorRole.Owner);
 
         db.TripDb.Tours.Add(tour);
         db.TripDb.Trips.Add(trip);

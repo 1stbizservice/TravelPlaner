@@ -13,6 +13,8 @@ public sealed class ForbiddenGlobalExceptionHandler(ILogger<ForbiddenGlobalExcep
 {
     protected override IEnumerable<AppError> GetAppErrors(ForbiddenException exception)
     {
+        if (exception is TierLimitedException tierException )
+            return [new AppError("TIER_LIMIT_REACHED", tierException.Message, tierException.AtEntity.ToString())];
         return [new AppError("Forbidden", "")];
     }
     protected override ErrorCodeStatus GetErrorCodeStatus()

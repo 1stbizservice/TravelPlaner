@@ -10,5 +10,12 @@ public interface ICurrentUser
     UserTier Tier {get;}
     bool IsAuthenticated { get; }
     string? DeviceId {get;}
+
+    string? Name {get;}
 }
+
+public record ChangeSet<TEntity>(
+    IReadOnlyList<TEntity> Added,  IReadOnlyList<TEntity> Updated, IReadOnlyList<Guid> Deleted
+);
+public record CreatedDto(Guid Id);
 
