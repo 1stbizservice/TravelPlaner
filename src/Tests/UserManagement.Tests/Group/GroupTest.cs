@@ -20,7 +20,7 @@ namespace Tp.UserManagement.Tests.GroupManagement;
 [Trait("Category", "GroupTest")]
 public class GroupTest(TestFactory app) : DbTestBase(app)
 {
-    [Fact(Skip = "T")]
+    [Fact]
     public async Task Insert_2_members_same_user_of_1_group_expect_throw_constraint_err()
     {
         var owner = await App.CreateUserAsync("owner@mail.com");
@@ -37,7 +37,7 @@ public class GroupTest(TestFactory app) : DbTestBase(app)
         Assert.Equal("IX_Members_UserId_GroupId", pg.ConstraintName);
 
     }
-    [Theory(Skip = "T")]
+    [Theory]
     [InlineData(UserTier.BASIC)]
     [InlineData(UserTier.BASIC,    true)]
     [InlineData(UserTier.PRO)]
@@ -68,7 +68,7 @@ public class GroupTest(TestFactory app) : DbTestBase(app)
 
     }
 
-    [Theory(Skip = "T")]
+    [Theory]
     [InlineData(UserTier.BASIC)]
     [InlineData(UserTier.BASIC,    true)]
     [InlineData(UserTier.PRO)]
