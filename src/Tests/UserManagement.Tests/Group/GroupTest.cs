@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Tp.Contracts;
+using Tp.Cqrs.Common.Queries;
 using Tp.GroupManagement.Dto;
 using Tp.GroupManagement.Models.Group;
 using Tp.TripManagement.Cqrs.Dtos;
@@ -140,23 +141,26 @@ public class GroupTest(TestFactory app) : DbTestBase(app)
         var (client, _) = await App.AuthenticatedClientAsync(owner);
 
         var primaryMember = new GroupMemberWriteDto(Guid.NewGuid(), "Primary 1", AppMemberRole.PRIMARY, "primary@mail.com");
-        var participantMember = new GroupMemberWriteDto(Guid.NewGuid(), "Participant 1", AppMemberRole.PARTICIPANT, "participant@mail.com");
+        var participantMember1 = new GroupMemberWriteDto(Guid.NewGuid(), "Participant 1", AppMemberRole.PARTICIPANT, "participant@mail.com");
         var primaryAnother =   new GroupMemberWriteDto(Guid.NewGuid(), "Primary 2", AppMemberRole.PRIMARY, "");
-        var members = new List<GroupMemberWriteDto>
+        var participantMember2 =  new GroupMemberWriteDto(Guid.NewGuid(), "Participant 2", AppMemberRole.PARTICIPANT, "");
+        var members = new Dictionary<Guid, GroupMemberWriteDto>
         {
-            primaryMember,
-            primaryAnother,
-            participantMember,
-            new(Guid.NewGuid(), "Participant 2", AppMemberRole.PARTICIPANT, ""),
+            [primaryMember.Id] = primaryMember,
+            [primaryAnother.Id] = primaryAnother,
+            [participantMember1.Id] = participantMember1,
+            [participantMember2.Id] = participantMember2
+
+
         };
 
-        var resG = await SendSingleAsync(client, $"/api/Group", (_)=> new GroupWriteDto("Group 1", "", new ChangeSet<GroupMemberWriteDto>(members, [], [])));
+        var resG = await SendSingleAsync(client, $"/api/Group", (_)=> new GroupWriteDto("Group 1", "", new ChangeSet<GroupMemberWriteDto>([.. members.Values], [], [])));
         var data = await resG.Content.ReadFromJsonAsync<CreatedDto>();
         await AssertResourceCreated(resG, data, false);
 
         var updated = await db.GroupDb.Members.Where(m=> m.Id == primaryMember.Id).ExecuteUpdateAsync(m=> m.SetProperty(p=> p.UserId, primary.Id));
         Assert.Equal(1, updated);
-        updated = await db.GroupDb.Members.Where(m=> m.Id == participantMember.Id).ExecuteUpdateAsync(m=> m.SetProperty(p=> p.UserId, participant.Id));
+        updated = await db.GroupDb.Members.Where(m=> m.Id == participantMember1.Id).ExecuteUpdateAsync(m=> m.SetProperty(p=> p.UserId, participant.Id));
         Assert.Equal(1, updated);
         //Act-1, participant cannot edit
         (client, _) = await App.AuthenticatedClientAsync(participant);
@@ -168,7 +172,7 @@ public class GroupTest(TestFactory app) : DbTestBase(app)
         //Act-2, primary cannot add another primary
         (client, _) = await App.AuthenticatedClientAsync(primary);
         resG = await SendSingleAsync(client, $"/api/Group/{data!.Id}", (_)=> new GroupWriteDto("Group 1 (edit)", "", new ChangeSet<GroupMemberWriteDto>([
-            new GroupMemberWriteDto(Guid.NewGuid(), "Another Priamry", AppMemberRole.PRIMARY, "")
+            new GroupMemberWriteDto(Guid.NewGuid(), "Another Primary", AppMemberRole.PRIMARY, "")
         ], [], [])), 1, false);
         Assert.Equal(HttpStatusCode.Forbidden, resG.StatusCode);
         dataStr = await  resG.Content.ReadFromJsonAsync<ProblemDetails>();
@@ -183,7 +187,7 @@ public class GroupTest(TestFactory app) : DbTestBase(app)
 
         //Act-3, primary cannot delete participant created by another primary
         resG = await SendSingleAsync(client, $"/api/Group/{data!.Id}", (_)=> new GroupWriteDto("Group 1 (edit)", "",
-            new ChangeSet<GroupMemberWriteDto>([], [], [participantMember.Id])), 1, false);
+            new ChangeSet<GroupMemberWriteDto>([], [], [participantMember1.Id])), 1, false);
         Assert.Equal(HttpStatusCode.Forbidden, resG.StatusCode);
         dataStr = await  resG.Content.ReadFromJsonAsync<ProblemDetails>();
         Assert.Contains("cannot delete member", dataStr?.Extensions?["Errors"]?.ToString());
@@ -191,14 +195,14 @@ public class GroupTest(TestFactory app) : DbTestBase(app)
         //Act-3, non-owner primary cannot change role
         resG = await SendSingleAsync(client, $"/api/Group/{data!.Id}", (_)=> new GroupWriteDto("Group 1 (edit)", "",
             new ChangeSet<GroupMemberWriteDto>([], [
-                new GroupMemberWriteDto(participantMember.Id, participantMember.Name, AppMemberRole.PRIMARY, participantMember.Email)
+                new GroupMemberWriteDto(participantMember1.Id, participantMember1.Name, AppMemberRole.PRIMARY, participantMember1.Email)
             ], [])), 1, false);
         Assert.Equal(HttpStatusCode.Forbidden, resG.StatusCode);
         dataStr = await  resG.Content.ReadFromJsonAsync<ProblemDetails>();
         Assert.Contains("cannot change role", dataStr?.Extensions?["Errors"]?.ToString());
 
         var memberOfPrimary1 = new GroupMemberWriteDto(Guid.NewGuid(), "Member created by Primary 1", AppMemberRole.PARTICIPANT, "");
-
+        members[memberOfPrimary1.Id] = memberOfPrimary1;
         resG = await SendSingleAsync(client, $"/api/Group/{data!.Id}", (_)=> new GroupWriteDto("Group 1 (edit)", "",
             new ChangeSet<GroupMemberWriteDto>([memberOfPrimary1], [], [])), 1, false);
         await AssertResourceUpdated(resG, false);
@@ -213,11 +217,13 @@ public class GroupTest(TestFactory app) : DbTestBase(app)
 
 
         //Act-4, non-owner primary can change name but cannot change role of their participant
+        memberOfPrimary1 = new GroupMemberWriteDto(memberOfPrimary1.Id, memberOfPrimary1.Name + " (edit)", AppMemberRole.PARTICIPANT, memberOfPrimary1.Email);
         resG = await SendSingleAsync(client, $"/api/Group/{data!.Id}", (_)=> new GroupWriteDto("Group 1 (edit)", "",
             new ChangeSet<GroupMemberWriteDto>([], [
-                new GroupMemberWriteDto(memberOfPrimary1.Id, memberOfPrimary1.Name + " (edit)", AppMemberRole.PARTICIPANT, memberOfPrimary1.Email)
-            ], [])), 1, false);
+                memberOfPrimary1
+        ], [])), 1, false);
         Assert.Equal(HttpStatusCode.NoContent, resG.StatusCode);
+        members[memberOfPrimary1.Id] = memberOfPrimary1;
 
         resG = await SendSingleAsync(client, $"/api/Group/{data!.Id}", (_)=> new GroupWriteDto("Group 1 (edit)", "",
             new ChangeSet<GroupMemberWriteDto>([], [
@@ -230,14 +236,14 @@ public class GroupTest(TestFactory app) : DbTestBase(app)
         //Act-5, non-owner primary cannot change name or role of participant from another primary
         resG = await SendSingleAsync(client, $"/api/Group/{data!.Id}", (_)=> new GroupWriteDto("Group 1 (edit)", "",
             new ChangeSet<GroupMemberWriteDto>([], [
-                new GroupMemberWriteDto(participantMember.Id, participantMember.Name + " (edit)", AppMemberRole.PARTICIPANT, participantMember.Email)
+                new GroupMemberWriteDto(participantMember1.Id, participantMember1.Name + " (edit)", AppMemberRole.PARTICIPANT, participantMember1.Email)
             ], [])), 1, false);
         Assert.Equal(HttpStatusCode.Forbidden, resG.StatusCode);
           dataStr = await  resG.Content.ReadFromJsonAsync<ProblemDetails>();
         Assert.Contains("cannot change name", dataStr?.Extensions?["Errors"]?.ToString());
         resG = await SendSingleAsync(client, $"/api/Group/{data!.Id}", (_)=> new GroupWriteDto("Group 1 (edit)", "",
             new ChangeSet<GroupMemberWriteDto>([], [
-                new GroupMemberWriteDto(participantMember.Id, participantMember.Name, AppMemberRole.PRIMARY, participantMember.Email)
+                new GroupMemberWriteDto(participantMember1.Id, participantMember1.Name, AppMemberRole.PRIMARY, participantMember1.Email)
             ], [])), 1, false);
         Assert.Equal(HttpStatusCode.Forbidden, resG.StatusCode);
           dataStr = await  resG.Content.ReadFromJsonAsync<ProblemDetails>();
@@ -245,21 +251,51 @@ public class GroupTest(TestFactory app) : DbTestBase(app)
 
         //Act-6, owner can change name, role, delete, add member (all roles) and group data of their group;
         (client, _ ) = await App.AuthenticatedClientAsync(owner);
-        resG = await SendSingleAsync(client, $"/api/Group/{data!.Id}", (_)=> new GroupWriteDto("Group 1 (edit)", "",
+        var participantMember3 = new GroupMemberWriteDto(Guid.NewGuid(), "New participant", AppMemberRole.PARTICIPANT, "");
+        var primaryMember3 = new GroupMemberWriteDto(Guid.NewGuid(), "New primary", AppMemberRole.PRIMARY, "");
+        members[participantMember3.Id] = participantMember3;
+        members[primaryMember3.Id] = primaryMember3;
+        members[participantMember1.Id] = new GroupMemberWriteDto(participantMember1.Id, participantMember1.Name + "(edit2)", AppMemberRole.PRIMARY, participantMember1.Email);
+        members[memberOfPrimary1.Id] = new GroupMemberWriteDto(memberOfPrimary1.Id, memberOfPrimary1.Name + "(edit2)", AppMemberRole.PRIMARY, memberOfPrimary1.Email);
+        members.Remove(primaryMember.Id);
+        resG = await SendSingleAsync(client, $"/api/Group/{data!.Id}", (_)=> new GroupWriteDto("Group 1 (edit)", "Group 1 description (edit)",
             new ChangeSet<GroupMemberWriteDto>(
                 [
-                    new GroupMemberWriteDto(Guid.NewGuid(), "New primary", AppMemberRole.PRIMARY, ""),
-                    new GroupMemberWriteDto(Guid.NewGuid(), "New participant", AppMemberRole.PARTICIPANT, ""),
+                    participantMember3,
+                    primaryMember3,
                 ],
                 [
-                    new GroupMemberWriteDto(participantMember.Id, participantMember.Name + "(edit)", AppMemberRole.PRIMARY, participantMember.Email),
-                    new GroupMemberWriteDto(memberOfPrimary1.Id, memberOfPrimary1.Name + "(edit)", AppMemberRole.PRIMARY, memberOfPrimary1.Email)
-
+                    members[participantMember1.Id],
+                    members[memberOfPrimary1.Id]
                 ],
                 [
                     primaryMember.Id
                 ])), 1, false);
+
         Assert.Equal(HttpStatusCode.NoContent, resG.StatusCode);
+
+        var req = new HttpRequestMessage(HttpMethod.Get, $"/api/Group/{data!.Id}");
+        resG = await client.SendAsync(req);
+        Assert.Equal(HttpStatusCode.OK, resG.StatusCode);
+        var groupData = await resG.Content.ReadFromJsonAsync<GroupReadDto>();
+        Assert.NotNull(groupData);
+        Assert.Equal("Group 1 (edit)", groupData.Name);
+        Assert.Equal("Group 1 description (edit)", groupData.Description);
+
+        req = new HttpRequestMessage(HttpMethod.Get, $"/api/Group/{data!.Id}/Members?PageNumber=1&PageSize=50" );
+        resG = await client.SendAsync(req);
+        Assert.Equal(HttpStatusCode.OK, resG.StatusCode);
+        var membersData = await resG.Content.ReadFromJsonAsync<PageResultDto<GroupMemberReadDto>>();
+        Assert.NotNull(membersData);
+        var userIdDict = new Dictionary<Guid, int>()
+        {
+            [primaryMember.Id] = primary.Id,
+            [participantMember1.Id] = participant.Id
+        };
+        var expectedMembers = members.Values.Select(m=> new GroupMemberReadDto(m.Id, data!.Id, m.Name, m.Role,userIdDict.TryGetValue(m.Id, out int userId) ? userId : null ));
+         var t = await resG.Content.ReadAsStringAsync();
+        Console.WriteLine($"Bugs: {t}");
+        Assert.Equivalent(expectedMembers, membersData.Payload);
 
 
 
