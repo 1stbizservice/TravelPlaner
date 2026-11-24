@@ -16,7 +16,7 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, ICurrent
 {
     public async Task<CreatedDto> Handle(UpdateGroupCommand request, CancellationToken cancellationToken)
     {
-        if (!GroupPermission.CanEditGroup(gsContext.GroupActor)) throw new ForbiddenException();
+        if (!GroupPermission.CanEditGroup(gsContext.GroupActor)) throw new ForbiddenException("User cannot edit group");
         var payload = request.payload;
         var groupId = gsContext.GroupId;
 
@@ -39,7 +39,7 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, ICurrent
         {
             var current = members[deleteId];
             var memberTarget = new MemberTarget(current.Id, current.GroupRole, current.CreatedBy, group.OwnerId == current.UserId);
-            if (!GroupPermission.CanDeleteMember(gsContext.GroupActor, memberTarget)) throw new ForbiddenException();
+            if (!GroupPermission.CanDeleteMember(gsContext.GroupActor, memberTarget)) throw new ForbiddenException("cannot delete member");
             dbContext.Members.Remove(current);
         }
 
@@ -49,9 +49,9 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, ICurrent
             var current = members[update.Id];
             var memberTarget = new MemberTarget(current.Id, current.GroupRole, current.CreatedBy, group.OwnerId == current.UserId);
             if (current.Name != update.Name && !GroupPermission.CanChangeName(gsContext.GroupActor, memberTarget))
-                throw new ForbiddenException();
+                throw new ForbiddenException("cannot change name");
             if (current.GroupRole != update.Role && !GroupPermission.CanChangeRole(gsContext.GroupActor, memberTarget))
-                throw new ForbiddenException();
+                throw new ForbiddenException("cannot change role");
             members[current.Id].Name = update.Name;
             members[current.Id].GroupRole = update.Role;
         }
@@ -60,8 +60,8 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, ICurrent
         foreach(var added in changes.Added)
         {
             if (!GroupPermission.CanAddMember(gsContext.GroupActor, added.Role))
-                throw new ForbiddenException();
-            dbContext.Members.Add(new AppGroupMember() {Name = added.Name, InvitedEmail = added.Email, GroupRole = added.Role});
+                throw new ForbiddenException("cannot add primary");
+            dbContext.Members.Add(new AppGroupMember() {Id = added.Id, GroupId = groupId, Name = added.Name, InvitedEmail = added.Email, GroupRole = added.Role});
 
         }
 

@@ -6,7 +6,7 @@ public sealed class EnumerableException<T>(IEnumerable<T> Errors) : Exception {
 }
 public sealed record AppError(string Code, string Message, string? Field = null);
 
-public class ForbiddenException : Exception
+public class ForbiddenException(string msg = "") : Exception(msg)
 {
 }
 

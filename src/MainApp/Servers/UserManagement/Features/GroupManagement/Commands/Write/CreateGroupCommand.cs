@@ -48,6 +48,7 @@ public sealed class CreateGroupCommandHandler(GroupDbContext dbContext, ICurrent
         };
         var addedMembers =  payload.Members.Added.Select(m=>
             new AppGroupMember() {
+                Id = m.Id,
                 GroupId = newGroup.Id,
                 InvitedEmail = m.Email,
                 GroupRole = m.Role,
