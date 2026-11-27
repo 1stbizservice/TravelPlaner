@@ -11,7 +11,7 @@ public static class GroupPermission
 {
     public static bool CanEditGroup(Actor a) => a.Role is GroupActorRole.Primary || a.Role is GroupActorRole.Owner;
     public static bool CanDeleteGroup(Actor a) => a.Role is GroupActorRole.Owner;
-    public static bool CanWriteTour(Actor a) => a.Role is GroupActorRole.Owner;
+    public static bool CanWriteTour(Actor a) => a.Role is GroupActorRole.Owner || a.Role is GroupActorRole.Primary;
     public static bool CanAddMember(Actor a, AppMemberRole r) => a.Role is GroupActorRole.Owner || (a.Role is GroupActorRole.Primary && r is AppMemberRole.PARTICIPANT);
     public static bool CanChangeRole(Actor a, MemberTarget t) => a.Role is GroupActorRole.Owner && !t.IsOwner;
     public static bool CanChangeName(Actor a , MemberTarget t) => IsOwnParticipant(a,t);

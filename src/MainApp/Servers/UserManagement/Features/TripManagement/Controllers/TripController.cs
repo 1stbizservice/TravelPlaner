@@ -63,7 +63,6 @@ public class TourController(ICurrentUser currentUser, ISender sender) : Controll
 
     [HttpPatch("", Name = "UpdateTour")]
     [Authorize(Policy = Policies.STRICT)]
-    [GroupScoped()]
     public async Task<NoContent> Update([FromBody] TourWriteDto payload, CancellationToken ct)
     {
         throw new NotImplementedException();
@@ -71,7 +70,6 @@ public class TourController(ICurrentUser currentUser, ISender sender) : Controll
 
     [HttpDelete("",  Name = "DeleteTour")]
     [Authorize(Policy = Policies.STRICT)]
-    [GroupScoped()]
     public async Task<NoContent> Delete( CancellationToken ct)
     {
         throw new NotImplementedException();

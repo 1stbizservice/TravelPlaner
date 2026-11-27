@@ -1,3 +1,5 @@
+using System.Data;
+using FluentValidation;
 using GroupManagement.Data;
 using MediatR;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -11,14 +13,21 @@ using Tp.GroupManagement.Models.Group;
 
 namespace Tp.GroupManagement.Cqrs.Commands;
 
-public record CreateGroupCommand(GroupWriteDto payload) : WriteGroupCommand(payload);
+public record CreateGroupCommand(GroupWriteDto Payload) : WriteGroupCommand(Payload);
+public sealed class CreateGroupCommandValidator : WriteGroupCommandValidator<CreateGroupCommand>
+{
+    public CreateGroupCommandValidator()
+    {
+        RuleFor(c=>c.Payload.Members.Updated).Empty();
+        RuleFor(c=>c.Payload.Members.Deleted).Empty();
+    }
+}
+
 public sealed class CreateGroupCommandHandler(GroupDbContext dbContext, ICurrentUser user) : IRequestHandler<CreateGroupCommand, CreatedDto>
 {
     public async Task<CreatedDto> Handle(CreateGroupCommand request, CancellationToken cancellationToken)
     {
-        var payload = request.payload;
-        if (payload.Members.Updated.Count != 0 || request.payload.Members.Deleted.Count != 0)
-            throw new ForbiddenException();
+        var payload = request.Payload;
 
         await using var tx = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
@@ -35,7 +44,9 @@ public sealed class CreateGroupCommandHandler(GroupDbContext dbContext, ICurrent
         {
             OwnerId = user.Id,
             Name = payload.Name,
-            Description = payload.Description
+            Description = payload.Description,
+            Tier = user.Tier
+
         };
 
         dbContext.Groups.Add(newGroup);
@@ -52,8 +63,8 @@ public sealed class CreateGroupCommandHandler(GroupDbContext dbContext, ICurrent
                 GroupId = newGroup.Id,
                 InvitedEmail = m.Email,
                 GroupRole = m.Role,
-                Name = m.Name})
-            .Append(userMember);
+                Name = m.Name});
+
         await dbContext.Members.AddRangeAsync(addedMembers, cancellationToken);
 
         dbContext.Members.Add(userMember);
