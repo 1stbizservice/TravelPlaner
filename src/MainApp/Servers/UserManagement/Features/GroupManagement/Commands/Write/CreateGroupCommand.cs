@@ -14,12 +14,14 @@ using Tp.GroupManagement.Models.Group;
 namespace Tp.GroupManagement.Cqrs.Commands;
 
 public record CreateGroupCommand(GroupWriteDto Payload) : WriteGroupCommand(Payload);
-public sealed class CreateGroupCommandValidator : WriteGroupCommandValidator<CreateGroupCommand>
+public sealed class CreateGroupCommandValidator : AbstractValidator<CreateGroupCommand>
 {
     public CreateGroupCommandValidator()
     {
         RuleFor(c=>c.Payload.Members.Updated).Empty();
         RuleFor(c=>c.Payload.Members.Deleted).Empty();
+
+
     }
 }
 
@@ -28,6 +30,34 @@ public sealed class CreateGroupCommandHandler(GroupDbContext dbContext, ICurrent
     public async Task<CreatedDto> Handle(CreateGroupCommand request, CancellationToken cancellationToken)
     {
         var payload = request.Payload;
+         var newGroup = new AppGroup
+        {
+            OwnerId = user.Id,
+            Name = payload.Name,
+            Description = payload.Description,
+            Tier = user.Tier,
+            Id = Guid.NewGuid()
+        };
+         var userMember = new AppGroupMember
+        {
+            GroupId = newGroup.Id,
+            UserId = user.Id,
+            GroupRole = AppMemberRole.PRIMARY,
+            Name = user.Name ?? user.Email ?? "",
+            Id = Guid.NewGuid()
+        };
+        var addedMembers =  payload.Members.Added.Select(m=>
+            new AppGroupMember() {
+                  Id = Guid.NewGuid(),
+                GroupId = newGroup.Id,
+                InvitedEmail = m.Email,
+                GroupRole = m.Role,
+                Name = m.Name}
+        ).Append(userMember);
+        var addedMemberNames = addedMembers.Select(m=> m.Name);
+        var invalidNames = MemberNamePolicy.FindInvalidNames(addedMemberNames);
+        if (invalidNames.Count > 0) throw new ValidationException($"Names invalids {String.Join(",", invalidNames)}");
+
 
         await using var tx = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
@@ -40,34 +70,14 @@ public sealed class CreateGroupCommandHandler(GroupDbContext dbContext, ICurrent
         AppBoundaries.EnsureWithInLitmit(user.Tier, AppEntity.GroupMember, 0, payload.Members.Added.Count, 0);
 
 
-        var newGroup = new AppGroup
-        {
-            OwnerId = user.Id,
-            Name = payload.Name,
-            Description = payload.Description,
-            Tier = user.Tier
 
-        };
 
         dbContext.Groups.Add(newGroup);
-        var userMember = new AppGroupMember
-        {
-            GroupId = newGroup.Id,
-            UserId = user.Id,
-            GroupRole = AppMemberRole.PRIMARY,
-            Name = user.Name ?? user.Email ?? ""
-        };
-        var addedMembers =  payload.Members.Added.Select(m=>
-            new AppGroupMember() {
-                Id = m.Id,
-                GroupId = newGroup.Id,
-                InvitedEmail = m.Email,
-                GroupRole = m.Role,
-                Name = m.Name});
+
+
 
         await dbContext.Members.AddRangeAsync(addedMembers, cancellationToken);
 
-        dbContext.Members.Add(userMember);
 
         await dbContext.SaveChangesAsync(cancellationToken);
         await tx.CommitAsync(cancellationToken);

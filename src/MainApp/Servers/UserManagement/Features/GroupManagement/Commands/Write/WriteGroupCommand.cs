@@ -8,24 +8,35 @@ namespace Tp.GroupManagement.Cqrs.Commands;
 
 public record WriteGroupCommand(GroupWriteDto Payload) : IRequest<CreatedDto>;
 
-public abstract class WriteGroupCommandValidator<TCmd> : AbstractValidator<TCmd> where TCmd : WriteGroupCommand
-{
-    public WriteGroupCommandValidator()
-    {
-        RuleFor(x=> x.Payload.Members).NotNull().SetValidator(new ChangeSetValidator<GroupMemberWriteDto>());
-        RuleFor(x=> x.Payload.Members).Custom((cs, ctx)=>
-        {
-           var mergedNames = cs.Added.Select(a=> a.Name).Concat(cs.Updated.Select(u=> u.Name));
-           var dupNames = MemberNamePolicy.FindDuplicates(mergedNames);
-           if (dupNames.Count > 0) ctx.AddFailure($"Names duplicated {String.Join(",", dupNames)}");
-        });
-
-    }
-}
 public static class MemberNamePolicy
 {
     public static IReadOnlyList<string> FindDuplicates(IEnumerable<string> names)
     {
         return ChangeSetHelper.FindDuplicates(names, StringComparer.OrdinalIgnoreCase);
+    }
+    public static IReadOnlyList<string> FindInvalidNames(IEnumerable<string> names, int maxLength = 40, IEqualityComparer<string>? comparer = null )
+    {
+        comparer ??= StringComparer.OrdinalIgnoreCase;
+        var seen = new HashSet<string> ();
+        var invalids = new List<string>();
+        foreach(var name in names)
+        {
+            if(String.IsNullOrWhiteSpace(name))
+            {
+                invalids.Add(name);
+                continue;
+            }
+            if(name.Length > maxLength)
+            {
+                invalids.Add(name);
+                continue;
+            }
+            if (!seen.Add(name))
+            {
+                invalids.Add(name);
+                continue;
+            }
+        }
+        return invalids;
     }
 }

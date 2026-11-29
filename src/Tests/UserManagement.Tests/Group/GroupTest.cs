@@ -97,7 +97,7 @@ public class GroupTest(TestFactory app) : DbTestBase(app)
 
     }
 
-    [Theory(Skip = "T")]
+    [Theory]
     [InlineData(UserTier.BASIC)]
     [InlineData(UserTier.BASIC,    true)]
     [InlineData(UserTier.PRO)]
