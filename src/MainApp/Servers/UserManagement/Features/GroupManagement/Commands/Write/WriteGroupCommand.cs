@@ -10,14 +10,11 @@ public record WriteGroupCommand(GroupWriteDto Payload) : IRequest<CreatedDto>;
 
 public static class MemberNamePolicy
 {
-    public static IReadOnlyList<string> FindDuplicates(IEnumerable<string> names)
-    {
-        return ChangeSetHelper.FindDuplicates(names, StringComparer.OrdinalIgnoreCase);
-    }
+
     public static IReadOnlyList<string> FindInvalidNames(IEnumerable<string> names, int maxLength = 40, IEqualityComparer<string>? comparer = null )
     {
         comparer ??= StringComparer.OrdinalIgnoreCase;
-        var seen = new HashSet<string> ();
+        var seen = new HashSet<string> (comparer);
         var invalids = new List<string>();
         foreach(var name in names)
         {
