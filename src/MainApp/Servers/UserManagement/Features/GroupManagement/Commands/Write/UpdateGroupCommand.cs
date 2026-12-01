@@ -29,8 +29,8 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
 
         var group = await dbContext.Groups.FromSql<AppGroup>($"""SELECT * FROM appgroup."Groups" WHERE "Id" = {groupId} FOR UPDATE""").Include(g=> g.Members).SingleOrDefaultAsync(cancellationToken)
             ?? throw new ForbiddenException();
-        group.Name = payload.Name;
-        group.Description = payload.Description;
+        group.Name = payload.Name ?? group.Name;
+        group.Description = payload.Description ?? group.Description;
 
         var members = group.Members.ToDictionary(m=>m.Id);
         var changes = payload.Members;
@@ -50,7 +50,7 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
         var invalidNames = MemberNamePolicy.FindInvalidNames(mergedMembers.Select(m=> m.Name));
         if (invalidNames.Count > 0) throw new ValidationException([new ValidationFailure("Members", $"Names invalids {String.Join(",", invalidNames)}") ]);
 
-        AppBoundaries.EnsureWithInLitmit(group.Tier, AppEntity.GroupMember, members.Count, changes.Added.Count, changes.Deleted.Count);
+        AppBoundaries.EnsureWithInLimit(group.Tier, AppEntity.GroupMember, members.Count, changes.Added.Count, changes.Deleted.Count);
 
         foreach(var deleteId in changes.Deleted)
         {

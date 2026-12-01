@@ -15,26 +15,27 @@ namespace Tp.UserManagement.Tests.GroupManagement;
 public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
 {
     private const string Desc = "Description";
-    private record World(Guid GroupId, List<GroupMemberReadDto> Members, GroupMemberReadDto OwnerMember, Dictionary<string, HttpClient> Clients);
-    private static GroupMemberReadDto MemberOfName(IEnumerable<GroupMemberReadDto> Members, string Name) => Members.Single(m=> m.Name == Name);
-    private static GroupMemberWriteDto EditMember(GroupMemberReadDto Member, string? Name=null, AppMemberRole? Role = null, string? Email = null ) => new(Member.Id, Name ?? Member.Name, Role ?? Member.Role, Email ?? Member.Email);
+    private sealed record GroupMemberRow(Guid Id, Guid GroupId, string Name, AppMemberRole Role, int? UserId, string Email);
+    private record World(Guid GroupId, List<GroupMemberRow> Members, GroupMemberRow OwnerMember, Dictionary<string, HttpClient> Clients);
+    private static GroupMemberRow MemberOfName(IEnumerable<GroupMemberRow> Members, string Name) => Members.Single(m=> m.Name == Name);
+    private static GroupMemberWriteDto EditMember(GroupMemberRow Member, string? Name=null, AppMemberRole? Role = null, string? Email = null ) => new(Member.Id, Name ?? Member.Name, Role ?? Member.Role, Email ?? Member.Email);
     private static GroupMemberWriteDto NewMemberByName(string Name) => new(Guid.NewGuid(), Name, AppMemberRole.PARTICIPANT, "");
     private static ChangeSet<GroupMemberWriteDto> CastChangeSet(GroupMemberWriteDto[]? added = null, GroupMemberWriteDto[]? updated = null, Guid[]? deleted = null)
         => new(added ?? [], updated ?? [], deleted ?? []);
     private static Task<HttpResponseMessage> PostGroupAsync(HttpClient client, ChangeSet<GroupMemberWriteDto> cs,
         string name = "Group", string desc = Desc)
-        => client.PostAsJsonAsync("/api/Group", new GroupWriteDto(name, desc, cs));
+        => client.PostAsJsonAsync("/api/Group", new GroupWriteDto(cs, name, desc));
      private static Task<HttpResponseMessage> PatchGroupAsync(HttpClient client, Guid groupId, ChangeSet<GroupMemberWriteDto> cs,
         string name = "Group", string desc = Desc)
-        => client.PatchAsJsonAsync($"/api/Group/{groupId}", new GroupWriteDto(name, desc, cs));
+        => client.PatchAsJsonAsync($"/api/Group/{groupId}", new GroupWriteDto(cs, name, desc));
 
      /// <summary>Reads members from a NEW scope, so we see the database, not EF's change tracker.</summary>
-    private async Task<List<GroupMemberReadDto>> MembersInDbAsync(Guid groupId)
+    private async Task<List<GroupMemberRow>> MembersInDbAsync(Guid groupId)
     {
         await using var db = App.NewDbScope();
         var members = await db.GroupDb.Members.AsNoTracking()
             .Where(m => m.GroupId == groupId).OrderBy(m => m.Name).ToListAsync();
-        return [.. members.Select(m => new GroupMemberReadDto(m.Id, m.GroupId,  m.Name, m.GroupRole, m.UserId, m.InvitedEmail))];
+        return [.. members.Select(m => new GroupMemberRow(m.Id, m.GroupId,  m.Name, m.GroupRole, m.UserId, m.InvitedEmail))];
     }
     private async Task<int> GroupsOwnedInDbAsync(int ownerId)
     {
@@ -42,7 +43,7 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
         return await db.GroupDb.Groups.CountAsync(g => g.OwnerId == ownerId);
     }
      /// <summary>Owner (DisplayName "Test user") creates a group through the API with the given member names.</summary>
-    private async Task<(AppUser owner, HttpClient client, Guid groupId, List<GroupMemberReadDto> members)> OwnerWithGroupAsync(
+    private async Task<(AppUser owner, HttpClient client, Guid groupId, List<GroupMemberRow> members)> OwnerWithGroupAsync(
         string[] names, UserTier tier = UserTier.BASIC, string email = "owner@mail.com")
     {
         var owner = await App.CreateUserAsync(email, role: AppMemberRole.PRIMARY, tier: tier);
@@ -285,7 +286,7 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
     {
         var (_, client, groupId, rows) = await OwnerWithGroupAsync(["Ann"]);
 
-        var res = await PatchGroupAsync(client, groupId, CastChangeSet(added: [NewMemberByName("X"), NewMemberByName("Y")]));   // both Guid.Empty
+        var res = await PatchGroupAsync(client, groupId, CastChangeSet(added: [NewMemberByName("X") with {Id = Guid.Empty}, NewMemberByName("Y") with {Id = Guid.Empty}]));   // both Guid.Empty
 
         Assert.Equal(HttpStatusCode.NoContent, res.StatusCode);
         var after = await MembersInDbAsync(groupId);

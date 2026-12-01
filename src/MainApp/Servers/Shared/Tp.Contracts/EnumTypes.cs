@@ -73,7 +73,7 @@ public static class AppBoundaries
     {
         return GetTierLimit(tier)[entity];
     }
-    public static void EnsureWithInLitmit(UserTier tier, AppEntity entity, int current, int added, int deleted)
+    public static void  EnsureWithInLimit(UserTier tier, AppEntity entity, int current, int added, int deleted)
     {
         if (added == 0) return;
         var limit = GetTierLimitByEntity(tier, entity);

@@ -21,6 +21,8 @@ public sealed class CreateGroupCommandValidator : WriteGroupCommandValidator<Cre
     {
         RuleFor(c=>c.Payload.Members.Updated).Empty();
         RuleFor(c=>c.Payload.Members.Deleted).Empty();
+        RuleFor(c=>c.Payload.Name).NotNull().NotEmpty();
+        RuleFor(c=>c.Payload.Description).NotNull().NotEmpty();
     }
 }
 
@@ -32,8 +34,8 @@ public sealed class CreateGroupCommandHandler(GroupDbContext dbContext, ICurrent
          var newGroup = new AppGroup
         {
             OwnerId = user.Id,
-            Name = payload.Name,
-            Description = payload.Description,
+            Name = payload.Name!,
+            Description = payload.Description! ,
             Tier = user.Tier,
             Id = Guid.NewGuid()
         };
@@ -65,8 +67,8 @@ public sealed class CreateGroupCommandHandler(GroupDbContext dbContext, ICurrent
 
 
         var current = await dbContext.Groups.Where(g=> g.OwnerId == user.Id).CountAsync(cancellationToken);
-        AppBoundaries.EnsureWithInLitmit(user.Tier, AppEntity.Group, current, 1, 0);
-        AppBoundaries.EnsureWithInLitmit(user.Tier, AppEntity.GroupMember, 0, payload.Members.Added.Count, 0);
+        AppBoundaries.EnsureWithInLimit(user.Tier, AppEntity.Group, current, 1, 0);
+        AppBoundaries.EnsureWithInLimit(user.Tier, AppEntity.GroupMember, 0, payload.Members.Added.Count, 0);
 
 
 
