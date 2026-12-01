@@ -15,15 +15,7 @@ using Tp.GroupManagement.Models.Group;
 namespace Tp.GroupManagement.Cqrs.Commands;
 
 public record UpdateGroupCommand(GroupWriteDto payload) : WriteGroupCommand(payload);
-public sealed class UpdateGroupCommandValidator : AbstractValidator<UpdateGroupCommand>
-{
-    public UpdateGroupCommandValidator()
-    {
-        RuleFor(x=> x.payload.Name).NotEmpty().MaximumLength(AppBoundaries.GroupNameLimit);
-        RuleFor(x=>x.payload.Description).NotEmpty().MaximumLength(AppBoundaries.GroupDescriptionLimit);
-    }
-}
-
+public sealed class UpdateGroupCommandValidator : WriteGroupCommandValidator<UpdateGroupCommand>{}
 public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSContext gsContext ) : IRequestHandler<UpdateGroupCommand, CreatedDto>
 {
     public async Task<CreatedDto> Handle(UpdateGroupCommand request, CancellationToken cancellationToken)

@@ -8,6 +8,15 @@ namespace Tp.GroupManagement.Cqrs.Commands;
 
 public record WriteGroupCommand(GroupWriteDto Payload) : IRequest<CreatedDto>;
 
+public class WriteGroupCommandValidator<T> : AbstractValidator<T> where T: WriteGroupCommand
+{
+    public WriteGroupCommandValidator()
+    {
+        RuleFor(x=> x.Payload.Name).NotEmpty().MaximumLength(AppBoundaries.GroupNameLimit);
+        RuleFor(x=>x.Payload.Description).NotEmpty().MaximumLength(AppBoundaries.GroupDescriptionLimit);
+    }
+}
+
 public static class MemberNamePolicy
 {
 

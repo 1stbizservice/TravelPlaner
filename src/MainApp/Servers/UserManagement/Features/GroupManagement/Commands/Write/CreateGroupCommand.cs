@@ -15,16 +15,12 @@ using Tp.GroupManagement.Models.Group;
 namespace Tp.GroupManagement.Cqrs.Commands;
 
 public record CreateGroupCommand(GroupWriteDto Payload) : WriteGroupCommand(Payload);
-public sealed class CreateGroupCommandValidator : AbstractValidator<CreateGroupCommand>
+public sealed class CreateGroupCommandValidator : WriteGroupCommandValidator<CreateGroupCommand>
 {
     public CreateGroupCommandValidator()
     {
         RuleFor(c=>c.Payload.Members.Updated).Empty();
         RuleFor(c=>c.Payload.Members.Deleted).Empty();
-        RuleFor(c=> c.Payload.Name).NotEmpty().MaximumLength(AppBoundaries.GroupNameLimit);
-        RuleFor(c=>c.Payload.Description).NotEmpty().MaximumLength(AppBoundaries.GroupDescriptionLimit);
-
-
     }
 }
 
