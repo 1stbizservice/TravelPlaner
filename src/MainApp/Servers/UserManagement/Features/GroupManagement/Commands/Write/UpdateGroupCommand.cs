@@ -64,14 +64,15 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
         foreach(var update in changes.Updated)
         {
             var current = members[update.Id];
+            var updatedName = update.Name.Trim();
             var memberTarget = new MemberTarget(current.Id, current.GroupRole, current.CreatedBy, group.OwnerId == current.UserId);
-            if (current.Name != update.Name && !GroupPermission.CanChangeName(gsContext.GroupActor, memberTarget))
+            if (current.Name != updatedName && !GroupPermission.CanChangeName(gsContext.GroupActor, memberTarget))
                 throw new ForbiddenException("cannot change name");
             if (current.GroupRole != update.Role && !GroupPermission.CanChangeRole(gsContext.GroupActor, memberTarget))
                 throw new ForbiddenException("cannot change role");
-            if (current.UserId is not null && update.Email != current.InvitedEmail)
+            if (current.UserId is not null &&update.Email is not null && update.Email != current.InvitedEmail)
                 throw new ForbiddenException("cannot change member email");
-            current.Name =  update.Name;
+            current.Name =  updatedName;
             current.GroupRole = update.Role;
             current.InvitedEmail = update.Email ?? current.InvitedEmail;
         }
@@ -80,7 +81,7 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
         {
             if (!GroupPermission.CanAddMember(gsContext.GroupActor, added.Role))
                 throw new ForbiddenException("cannot add primary");
-            var newMember = new AppGroupMember() {Id = Guid.NewGuid(), GroupId = groupId, Name = added.Name, InvitedEmail = added.Email ?? "", GroupRole = added.Role};
+            var newMember = new AppGroupMember() {Id = Guid.NewGuid(), GroupId = groupId, Name = added.Name.Trim(), InvitedEmail = added.Email ?? "", GroupRole = added.Role};
             dbContext.Members.Add(newMember);
         }
 

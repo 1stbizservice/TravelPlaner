@@ -252,6 +252,7 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
     [Theory]
     [InlineData("name-null")]
     [InlineData("desc-null")]
+    [InlineData("email-null")]
     public async Task Update_null_group_fields_not_overwrite_existing(string field)
     {
         var owner = await App.CreateUserAsync("owner@mail.com", role: AppMemberRole.PRIMARY);
@@ -263,28 +264,52 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
         var data = await res.Content.ReadFromJsonAsync<CreatedDto>();
         Assert.NotNull(data);
         var groupId = data.Id;
-        string? name;
-        string? desc;
-        if (field == "name-null")
+        const string defaultEmail = "default@mail.com";
+        string? name = "Group Edit";
+        string? desc = "Description Edit";
+        string? email = defaultEmail;
+        switch (field)
         {
-            name = null; desc = "Description Edit";
-        } else
-        {
-            name = "Group Edit"; desc = null;
+            case "name-null":
+                name = null;
+                break;
+            case "desc-null":
+                desc = null;
+                break;
+            case "email-null":
+                email = null;
+                break;
         }
-        res = await PatchGroupAsync(client, groupId, CastChangeSet([NewMemberByName("Ann")]), name, desc);
-        Console.WriteLine($"Bugs: {await res.Content.ReadAsStringAsync()}");
+
+        res = await PatchGroupAsync(client, groupId, CastChangeSet([NewMemberByName("Ann") with {Email = defaultEmail}, NewMemberByName("Bob")]), name, desc);
         Assert.Equal(HttpStatusCode.NoContent, res.StatusCode);
         var group = await GroupInDbAsync(groupId);
-        if (field == "name-null")
+        var members = await MembersInDbAsync(groupId);
+        res =  await PatchGroupAsync(client, groupId, CastChangeSet(updated: [EditMember(MemberOfName(members, "Ann"), Email: email), EditMember(MemberOfName(members, "Bob"), Email: defaultEmail)]), null, null);
+        Assert.Equal(HttpStatusCode.NoContent, res.StatusCode);
+        members = await MembersInDbAsync(groupId);
+        var ann = MemberOfName(members, "Ann");
+        var bob = MemberOfName(members, "Bob");
+        Assert.Equal(defaultEmail, bob.Email);
+        switch (field)
         {
-            Assert.Equal(desc, group.Description);
-            Assert.Equal("Group", group.Name);
-        } else
-        {
-            Assert.Equal(Desc, group.Description);
-            Assert.Equal(name, group.Name);
+            case "name-null":
+                Assert.Equal("Group", group.Name);
+                Assert.Equal(desc, group.Description);
+                Assert.Equal(email, ann.Email);
+                break;
+            case "desc-null":
+                Assert.Equal(name, group.Name);
+                Assert.Equal(Desc, group.Description);
+                Assert.Equal(email, ann.Email);
+                break;
+            case "email-null":
+                Assert.Equal(name, group.Name);
+                Assert.Equal(desc, group.Description);
+                Assert.Equal(defaultEmail, ann.Email);
+                break;
         }
+
 
 
     }
