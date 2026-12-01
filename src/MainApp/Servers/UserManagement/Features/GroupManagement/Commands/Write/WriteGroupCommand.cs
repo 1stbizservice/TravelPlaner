@@ -12,8 +12,8 @@ public class WriteGroupCommandValidator<T> : AbstractValidator<T> where T: Write
 {
     public WriteGroupCommandValidator()
     {
-        RuleFor(x=> x.Payload.Name).NotEmpty().MaximumLength(AppBoundaries.GroupNameLimit);
-        RuleFor(x=>x.Payload.Description).NotEmpty().MaximumLength(AppBoundaries.GroupDescriptionLimit);
+        RuleFor(x=> x.Payload.Name).NotEmpty().MaximumLength(AppBoundaries.GroupNameLimit).When(x=> x.Payload.Name is not null);
+        RuleFor(x=>x.Payload.Description).NotEmpty().MaximumLength(AppBoundaries.GroupDescriptionLimit).When(x=> x.Payload.Description is not null);
     }
 }
 
@@ -33,7 +33,7 @@ public static class MemberNamePolicy
                 invalids.Add(name);
                 continue;
             }
-            if(name.Length > maxLength)
+            if(trimmed.Length > maxLength)
             {
                 invalids.Add(name);
                 continue;

@@ -77,9 +77,6 @@ public static class AppBoundaries
     {
         if (added == 0) return;
         var limit = GetTierLimitByEntity(tier, entity);
-        Console.WriteLine($"Current: {current}, Lim: {limit}, Add: {added}, Type: {entity}");
-
-        if (entity == AppEntity.GroupMember && current == 0) limit -=1;
         if (current + added - deleted > limit) throw new TierLimitedException(tier, entity);
 
     }

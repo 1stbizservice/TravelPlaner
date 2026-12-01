@@ -47,7 +47,7 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
 
         var mergedMembers = ChangeSetHelper.Merge(group.Members.Select(m=> new GroupMemberWriteDto(m.Id, m.Name, m.GroupRole, m.InvitedEmail) ), changes);
         //Check invalid Names in members (under 40 chars, not-empty, not duplicated)
-        var invalidNames = MemberNamePolicy.FindInvalidNames(mergedMembers.Select(m=> m.Name));
+        var invalidNames = MemberNamePolicy.FindInvalidNames(mergedMembers.Select(m=> m.Name!));
         if (invalidNames.Count > 0) throw new ValidationException([new ValidationFailure("Members", $"Names invalids {String.Join(",", invalidNames)}") ]);
 
         AppBoundaries.EnsureWithInLimit(group.Tier, AppEntity.GroupMember, members.Count, changes.Added.Count, changes.Deleted.Count);
@@ -73,14 +73,14 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
                 throw new ForbiddenException("cannot change member email");
             current.Name =  update.Name;
             current.GroupRole = update.Role;
-            current.InvitedEmail = update.Email;
+            current.InvitedEmail = update.Email ?? current.InvitedEmail;
         }
 
         foreach(var added in changes.Added)
         {
             if (!GroupPermission.CanAddMember(gsContext.GroupActor, added.Role))
                 throw new ForbiddenException("cannot add primary");
-            var newMember = new AppGroupMember() {Id = Guid.NewGuid(), GroupId = groupId, Name = added.Name, InvitedEmail = added.Email, GroupRole = added.Role};
+            var newMember = new AppGroupMember() {Id = Guid.NewGuid(), GroupId = groupId, Name = added.Name, InvitedEmail = added.Email ?? "", GroupRole = added.Role};
             dbContext.Members.Add(newMember);
         }
 

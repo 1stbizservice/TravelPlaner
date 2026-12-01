@@ -51,9 +51,9 @@ public sealed class CreateGroupCommandHandler(GroupDbContext dbContext, ICurrent
             new AppGroupMember() {
                   Id = Guid.NewGuid(),
                 GroupId = newGroup.Id,
-                InvitedEmail = m.Email,
+                InvitedEmail = m.Email ?? "",
                 GroupRole = m.Role,
-                Name = m.Name}
+                Name = m.Name.Trim()}
         ).Append(userMember).ToList();
         var addedMemberNames = addedMembers.Select(m=> m.Name);
         var invalidNames = MemberNamePolicy.FindInvalidNames(addedMemberNames);
@@ -68,7 +68,7 @@ public sealed class CreateGroupCommandHandler(GroupDbContext dbContext, ICurrent
 
         var current = await dbContext.Groups.Where(g=> g.OwnerId == user.Id).CountAsync(cancellationToken);
         AppBoundaries.EnsureWithInLimit(user.Tier, AppEntity.Group, current, 1, 0);
-        AppBoundaries.EnsureWithInLimit(user.Tier, AppEntity.GroupMember, 0, payload.Members.Added.Count, 0);
+        AppBoundaries.EnsureWithInLimit(user.Tier, AppEntity.GroupMember, 0, addedMembers.Count, 0);
 
 
 
