@@ -21,6 +21,8 @@ public sealed class CreateGroupCommandValidator : AbstractValidator<CreateGroupC
     {
         RuleFor(c=>c.Payload.Members.Updated).Empty();
         RuleFor(c=>c.Payload.Members.Deleted).Empty();
+        RuleFor(c=> c.Payload.Name).NotEmpty().MaximumLength(AppBoundaries.GroupNameLimit);
+        RuleFor(c=>c.Payload.Description).NotEmpty().MaximumLength(AppBoundaries.GroupDescriptionLimit);
 
 
     }

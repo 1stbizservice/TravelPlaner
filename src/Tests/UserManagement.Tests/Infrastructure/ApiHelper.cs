@@ -19,11 +19,11 @@ public static class ApiHelper
     public const string DefaultPassword = "Test@12345678";
 
     /// <summary>Creates an ACTIVE, email-confirmed user straight through UserManager (no HTTP, no email flow).</summary>
-    public static async Task<AppUser> CreateUserAsync(this TestFactory app, string email = "user@mail.com", string password = DefaultPassword, bool active = true, AppMemberRole role = AppMemberRole.PARTICIPANT, UserTier tier = UserTier.BASIC)
+    public static async Task<AppUser> CreateUserAsync(this TestFactory app, string email = "user@mail.com", string password = DefaultPassword, bool active = true, AppMemberRole role = AppMemberRole.PARTICIPANT, UserTier tier = UserTier.BASIC, string name = "Test user")
     {
 
         await using var db = app.NewDbScope();
-        var  user = new AppUser() { EmailConfirmed = true, DisplayName = "Test user", UserName=email, Tier = tier, Email = email, Status = active ? Contracts.AppUserStatus.ACTIVE : Contracts.AppUserStatus.PENDING};
+        var  user = new AppUser() { EmailConfirmed = true, DisplayName = name, UserName=email, Tier = tier, Email = email, Status = active ? Contracts.AppUserStatus.ACTIVE : Contracts.AppUserStatus.PENDING};
         var userResult = await db.UserManager.CreateAsync(user, password);
         if (!userResult.Succeeded) throw new InvalidOperationException(string.Join(", ", userResult.Errors.Select(e => e.Description)));
         userResult =  await db.UserManager.AddToRoleAsync(user, role.ToString());

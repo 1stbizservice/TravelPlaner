@@ -43,6 +43,6 @@ public class GetGroupMemberQueryHandler(GroupDbContext dbContext, IGSContext gro
         if (filterRole is not null) query = query.Where(m=>m.GroupRole == filterRole);
 
         query = query.ApplySort(request.SortTerms, request.SortMaps, (m)=> m.Name);
-        return await query.Select(m=> new GroupMemberReadDto(m.Id, m.GroupId, m.Name, m.GroupRole, m.UserId)).ToPageResultAsync(request.PageNumber, request.PageSize, cancellationToken);
+        return await query.Select(m=> new GroupMemberReadDto(m.Id, m.GroupId, m.Name, m.GroupRole, m.UserId, m.InvitedEmail)).ToPageResultAsync(request.PageNumber, request.PageSize, cancellationToken);
     }
 }
