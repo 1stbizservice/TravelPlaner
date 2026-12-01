@@ -25,6 +25,7 @@ public static class IdentityExtentions
                 opt.User.RequireUniqueEmail = true;
 
 
+
                 // SignIn — your activation rule
                 opt.SignIn.RequireConfirmedEmail = false;
                 opt.SignIn.RequireConfirmedAccount = false;

@@ -1,5 +1,6 @@
 using System.Data;
 using FluentValidation;
+using FluentValidation.Results;
 using GroupManagement.Data;
 using MediatR;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -53,10 +54,10 @@ public sealed class CreateGroupCommandHandler(GroupDbContext dbContext, ICurrent
                 InvitedEmail = m.Email,
                 GroupRole = m.Role,
                 Name = m.Name}
-        ).Append(userMember);
+        ).Append(userMember).ToList();
         var addedMemberNames = addedMembers.Select(m=> m.Name);
         var invalidNames = MemberNamePolicy.FindInvalidNames(addedMemberNames);
-        if (invalidNames.Count > 0) throw new ValidationException($"Names invalids {String.Join(",", invalidNames)}");
+        if (invalidNames.Count > 0) throw new ValidationException([new ValidationFailure("Members", $"Names invalids {String.Join(",", invalidNames)}")]);
 
 
         await using var tx = await dbContext.Database.BeginTransactionAsync(cancellationToken);

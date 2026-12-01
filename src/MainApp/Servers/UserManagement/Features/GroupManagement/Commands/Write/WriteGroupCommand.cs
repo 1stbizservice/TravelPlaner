@@ -11,14 +11,15 @@ public record WriteGroupCommand(GroupWriteDto Payload) : IRequest<CreatedDto>;
 public static class MemberNamePolicy
 {
 
-    public static IReadOnlyList<string> FindInvalidNames(IEnumerable<string> names, int maxLength = 40, IEqualityComparer<string>? comparer = null )
+    public static IReadOnlyList<string> FindInvalidNames(IEnumerable<string> names, int maxLength = AppBoundaries.UserNameLimit, IEqualityComparer<string>? comparer = null )
     {
         comparer ??= StringComparer.OrdinalIgnoreCase;
         var seen = new HashSet<string> (comparer);
         var invalids = new List<string>();
         foreach(var name in names)
         {
-            if(String.IsNullOrWhiteSpace(name))
+            var trimmed = name.Trim();
+            if(String.IsNullOrWhiteSpace(trimmed))
             {
                 invalids.Add(name);
                 continue;
@@ -28,7 +29,7 @@ public static class MemberNamePolicy
                 invalids.Add(name);
                 continue;
             }
-            if (!seen.Add(name))
+            if (!seen.Add(trimmed))
             {
                 invalids.Add(name);
                 continue;

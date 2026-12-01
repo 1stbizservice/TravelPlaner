@@ -24,6 +24,9 @@ public static class AppLockKey
 }
 public static class AppBoundaries
 {
+    public const int UserNameLimit = 40;
+    public const int GroupNameLimit = 100;
+    public const int GroupDescriptionLimit = 500;
 
     public static readonly IReadOnlyDictionary<AppEntity, int> AppEntitiesLimit = new  Dictionary<AppEntity, int>
     {
