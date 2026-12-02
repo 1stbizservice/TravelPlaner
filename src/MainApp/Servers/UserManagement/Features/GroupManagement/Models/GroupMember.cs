@@ -1,7 +1,7 @@
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Tp.Contracts;
+using Tp.Policies;
 using Tp.EF.AuditingConfig;
 using Tp.GroupManagement.GroupScoped;
 using Tp.UserManagement.Models.App;

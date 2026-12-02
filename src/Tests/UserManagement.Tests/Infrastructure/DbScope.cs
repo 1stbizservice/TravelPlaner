@@ -1,9 +1,9 @@
-// [Claude.Agent] TP-47 template. Plumbing only — complete.
 using GroupManagement.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Tp.Contracts;
 using Tp.GroupManagement.GroupScoped;
+using Tp.Policies;
 using Tp.TripManagement.Data;
 using Tp.UserManagement.Data;
 using Tp.UserManagement.Models.App;

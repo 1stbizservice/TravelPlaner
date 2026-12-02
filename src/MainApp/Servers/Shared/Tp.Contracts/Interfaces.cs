@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq.Expressions;
 using System.Runtime.InteropServices;
 using FluentValidation;
+using Tp.Policies;
 
 namespace Tp.Contracts;
 public interface ICurrentUser
@@ -23,6 +24,11 @@ public interface IHasId
 public record ChangeSet<TEntity>(
     IReadOnlyList<TEntity> Added,  IReadOnlyList<TEntity> Updated, IReadOnlyList<Guid> Deleted
 ) where TEntity : IHasId;
+
+public static class AppLockKey
+{    public static FormattableString GetXactLockQuery(int key1, int key2) => $"SELECT pg_advisory_xact_lock({key1}, {key2})";
+}
+
 public static class ChangeSetHelper {
     public static List<T> FindDuplicates<T>(IEnumerable<T> target, IEqualityComparer<T>? comparer = null)
     {

@@ -1,6 +1,6 @@
 using System.Net;
 using Tp.UserManagement.Tests.Infrastructure;
-using Tp.Contracts;
+using Tp.Policies;
 namespace Tp.UserManagement.Tests.Examples;
 
 [Collection(ApiCollection.Name)]

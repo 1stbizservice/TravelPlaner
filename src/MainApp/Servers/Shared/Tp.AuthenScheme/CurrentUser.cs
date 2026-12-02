@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Tp.Contracts;
 using System.IdentityModel.Tokens.Jwt;
+using Tp.Policies;
 
 namespace Tp.AuthenScheme;
 public sealed class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser

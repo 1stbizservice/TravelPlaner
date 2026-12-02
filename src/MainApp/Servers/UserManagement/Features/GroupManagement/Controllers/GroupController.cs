@@ -18,19 +18,19 @@ namespace Tp.GroupManagement.Controllers;
 public class GroupController(ISender sender) : ControllerBase
 {
     [HttpGet("", Name = "Many")]
-    [Authorize(Policy = Policies.SOFT)]
+    [Authorize(Policy = AuthenOpt.SOFT)]
     public async Task<ActionResult<PageResultDto<GroupReadDto>>> GetGroups(int PageNumber, int PageSize, [FromQuery] IReadOnlyList<SortTerm>? Sorts, [FromQuery] GetGroupQueryFilter Filter, CancellationToken ct)
     {
         return await sender.Send(new GetGroupQuery(PageNumber, PageSize, Sorts ?? [], Filter ), ct);
     }
      [HttpGet("Stat", Name = "GroupStat")]
-    [Authorize(Policy = Policies.SOFT)]
+    [Authorize(Policy = AuthenOpt.SOFT)]
     public async Task<ActionResult<GroupReadStatDto>> GetGroupStat(CancellationToken ct)
     {
         return await sender.Send(new GetGroupStatQuery(), ct);;
     }
     [HttpGet("{GroupId:guid}", Name = "Single")]
-    [Authorize(Policy = Policies.SOFT)]
+    [Authorize(Policy = AuthenOpt.SOFT)]
     [GroupScoped]
     public async Task<ActionResult<GroupReadDto>> GetGroupWithId(CancellationToken ct)
     {
@@ -39,14 +39,14 @@ public class GroupController(ISender sender) : ControllerBase
     }
 
     [HttpGet("{GroupId:guid}/Members")]
-    [Authorize(Policy = Policies.SOFT)]
+    [Authorize(Policy = AuthenOpt.SOFT)]
     [GroupScoped]
     public async Task<ActionResult<PageResultDto<GroupMemberReadDto>>> GetGroupMembers(int PageNumber, int PageSize, [FromQuery] IReadOnlyList<SortTerm>? Sorts, [FromQuery] GetGroupMemberQueryFilter Filter, CancellationToken ct)
     {
         return await sender.Send(new GetGroupMemberQuery(PageNumber, PageSize, Sorts ?? [], Filter), ct);
     }
     [HttpGet("{GroupId:guid}/Member", Name = "CurrentMember")]
-    [Authorize(Policy = Policies.SOFT)]
+    [Authorize(Policy = AuthenOpt.SOFT)]
     [GroupScoped]
     public async Task<ActionResult<UserGroupMemberDto>> GetUserMember(CancellationToken ct)
     {
@@ -55,7 +55,7 @@ public class GroupController(ISender sender) : ControllerBase
 
 
     [HttpPost("", Name = "CreateGroup")]
-    [Authorize(Policy = Policies.STRICT)]
+    [Authorize(Policy = AuthenOpt.STRICT)]
     public async Task<ActionResult<CreatedDto>> Create([FromBody] GroupWriteDto payload, CancellationToken ct)
     {
         //only Added has value, Updated and Deleted must be empty
@@ -64,7 +64,7 @@ public class GroupController(ISender sender) : ControllerBase
     }
 
     [HttpPatch("{GroupId:guid}", Name = "UpdateGroup")]
-    [Authorize(Policy = Policies.STRICT)]
+    [Authorize(Policy = AuthenOpt.STRICT)]
     [GroupScoped]
     public async Task<ActionResult> Update([FromBody] GroupWriteDto payload, Guid GroupId, CancellationToken ct)
     {
@@ -73,7 +73,7 @@ public class GroupController(ISender sender) : ControllerBase
     }
 
     [HttpDelete("{GroupId:guid}",  Name = "DeleteGroup")]
-    [Authorize(Policy = Policies.STRICT)]
+    [Authorize(Policy = AuthenOpt.STRICT)]
     [GroupScoped()]
     public async Task<NoContent> Delete(Guid GroupId, CancellationToken ct)
     {

@@ -4,7 +4,7 @@ using Npgsql;
 using Tp.GroupManagement.Models.Group;
 using Tp.TripManagement.Models;
 using Tp.UserManagement.Models.App;
-using Tp.Contracts;
+using Tp.Policies;
 namespace Tp.UserManagement.Tests.Infrastructure;
 
 /// <param name="Id">Group id.</param>

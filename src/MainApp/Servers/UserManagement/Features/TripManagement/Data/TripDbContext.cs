@@ -7,7 +7,6 @@ using Tp.Contracts;
 using Tp.EF.AuditingConfig;
 using Tp.EF.DatetimeConfig;
 using Tp.GroupManagement.GroupScoped;
-using Tp.GroupManagement.GroupScoped;
 using Tp.TripManagement.Models;
 
 namespace Tp.TripManagement.Data;

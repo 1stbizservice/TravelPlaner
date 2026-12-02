@@ -22,14 +22,14 @@ public class TourController(ICurrentUser currentUser, ISender sender) : Controll
 {
     //api/Tour/{GroupId}
     [HttpGet("", Name = "TourMany")]
-    [Authorize(Policy = Policies.SOFT)]
+    [Authorize(Policy = AuthenOpt.SOFT)]
     public async Task<ActionResult<PageResultDto<TourReadDto>>> BrowseTour(Guid GroupId, [FromQuery] int pageSize,[FromQuery]  int pageNumber, [FromQuery] List<SortTerm>?  sort, [FromQuery] GetToursFilter filter, CancellationToken ct )
     {
         return await sender.Send(new GetToursQuery(currentUser.Id, GroupId, pageNumber, pageSize, filter, sort ?? []  ), ct);
 
     }
     [HttpGet("Stat", Name = "TourStat")]
-    [Authorize(Policy = Policies.SOFT)]
+    [Authorize(Policy = AuthenOpt.SOFT)]
     public async Task<ActionResult<TourStatDto>> GetTourStat(CancellationToken ct)
     {
         return await sender.Send(new GetTourStatQuery(), ct);
@@ -37,7 +37,7 @@ public class TourController(ICurrentUser currentUser, ISender sender) : Controll
 
     //api/Tour/{GroupId}/{TourId}/
     [HttpGet("{TourId:guid}", Name = "Trips")]
-    [Authorize(Policy = Policies.SOFT)]
+    [Authorize(Policy = AuthenOpt.SOFT)]
     public async Task<ActionResult<PageResultDto<TripReadDto>>> BrowseTrip(Guid TourId, [FromQuery] int pageSize,[FromQuery]  int pageNumber, [FromQuery] List<SortTerm>?  sort, [FromQuery] GetTripsFilter filter, CancellationToken ct)
     {
         return await sender.Send(new GetTripQuery( TourId, filter, pageNumber, pageSize, sort ?? [] ), ct);
@@ -46,7 +46,7 @@ public class TourController(ICurrentUser currentUser, ISender sender) : Controll
 
     //api/Tour/{GroupId}/Trip/{TripId}
     [HttpGet("Trip/{TripId:guid}", Name = "Trip")]
-    [Authorize(Policy = Policies.SOFT)]
+    [Authorize(Policy = AuthenOpt.SOFT)]
     public async Task<ActionResult<PageResultDto<RoomReadDto>>> BrowseRoom(Guid TripId, [FromQuery] int pageSize,[FromQuery]  int pageNumber, [FromQuery] List<SortTerm>?  sort, [FromQuery] GetRoomFilter filter, CancellationToken ct)
     {
         return await sender.Send(new GetRoomQuery(TripId, pageNumber, pageSize, sort ?? [], filter), ct);
@@ -54,7 +54,7 @@ public class TourController(ICurrentUser currentUser, ISender sender) : Controll
 
 
     [HttpPost("", Name = "CreateTour")]
-    [Authorize(Policy = Policies.STRICT)]
+    [Authorize(Policy = AuthenOpt.STRICT)]
     public async Task<Created<CreatedDto>> Create([FromBody] TourWriteDto payload, CancellationToken ct)
     {
         //only Added has value, Updated and Deleted must be empty
@@ -62,14 +62,14 @@ public class TourController(ICurrentUser currentUser, ISender sender) : Controll
     }
 
     [HttpPatch("", Name = "UpdateTour")]
-    [Authorize(Policy = Policies.STRICT)]
+    [Authorize(Policy = AuthenOpt.STRICT)]
     public async Task<NoContent> Update([FromBody] TourWriteDto payload, CancellationToken ct)
     {
         throw new NotImplementedException();
     }
 
     [HttpDelete("",  Name = "DeleteTour")]
-    [Authorize(Policy = Policies.STRICT)]
+    [Authorize(Policy = AuthenOpt.STRICT)]
     public async Task<NoContent> Delete( CancellationToken ct)
     {
         throw new NotImplementedException();

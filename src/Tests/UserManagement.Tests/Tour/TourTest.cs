@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Npgsql;
 using Tp.AuthenScheme.Services;
-using Tp.Contracts;
+using Tp.Policies;
 using Tp.Cqrs.Common.Queries;
 using Tp.GroupManagement.Models.Group;
 using Tp.TripManagement.Cqrs.Dtos;

@@ -2,7 +2,7 @@ using Newtonsoft.Json;
 using Npgsql;
 using Tp.UserManagement.Models.App;
 using Tp.UserManagement.Tests.Infrastructure;
-using Tp.Contracts;
+using Tp.Policies;
 using Tp.GroupManagement.Models.Group;
 
 namespace Tp.UserManagement.Tests.Examples;

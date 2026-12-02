@@ -1,4 +1,5 @@
-using Tp.Contracts;
+
+using Tp.Policies;
 
 namespace Tp.GroupManagement.GroupScoped;
 

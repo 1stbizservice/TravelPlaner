@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
-using Tp.Contracts;
+using Tp.GlobalExceptionHandler;
 using Tp.UserManagement.Cqrs.DTOs;
 using Tp.UserManagement.Models.App;
 

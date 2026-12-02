@@ -6,7 +6,7 @@ namespace Tp.AuthenScheme.Policies;
 public enum AuthenPolicy {STRICT, SOFT}
 
 
-public static class Policies
+public static class AuthenOpt
 {
     public const string STRICT = "Strict";
     public const string SOFT = "Soft";

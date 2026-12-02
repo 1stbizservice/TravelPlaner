@@ -46,7 +46,7 @@ public class UserController(ISender sender, AuthCookieService cookieService, ICu
         return TypedResults.StatusCode(StatusCodes.Status200OK);
     }
     [HttpGet("Info")]
-    [Authorize(Policy = Policies.STRICT)]
+    [Authorize(Policy = AuthenOpt.STRICT)]
     public async Task<ActionResult<UserSummaryDto>> GetUserInfo( CancellationToken ct)
     {
         return await _sender.Send(new GetUserSummaryQuery(_currentUser.Email!), ct);

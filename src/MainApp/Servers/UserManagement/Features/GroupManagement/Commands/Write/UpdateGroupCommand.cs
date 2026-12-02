@@ -11,6 +11,7 @@ using Tp.GlobalExceptionHandler;
 using Tp.GroupManagement.Dto;
 using Tp.GroupManagement.GroupScoped;
 using Tp.GroupManagement.Models.Group;
+using Tp.Policies;
 
 namespace Tp.GroupManagement.Cqrs.Commands;
 
@@ -50,7 +51,7 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
         var invalidNames = MemberNamePolicy.FindInvalidNames(mergedMembers.Select(m=> m.Name!));
         if (invalidNames.Count > 0) throw new ValidationException([new ValidationFailure("Members", $"Names invalids {String.Join(",", invalidNames)}") ]);
 
-        AppBoundaries.EnsureWithInLimit(group.Tier, AppEntity.GroupMember, members.Count, changes.Added.Count, changes.Deleted.Count);
+        TierLimit.EnsureWithInLimit(group.Tier, AppEntity.GroupMember, members.Count, changes.Added.Count, changes.Deleted.Count);
 
         foreach(var deleteId in changes.Deleted)
         {

@@ -18,4 +18,8 @@
 
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="../Tp.Policies/Tp.Policies.csproj" />
+  </ItemGroup>
+
 </Project>

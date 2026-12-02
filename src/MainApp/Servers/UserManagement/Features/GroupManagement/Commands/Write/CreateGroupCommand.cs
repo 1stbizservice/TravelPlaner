@@ -11,6 +11,7 @@ using Tp.GlobalExceptionHandler;
 using Tp.GroupManagement.Dto;
 using Tp.GroupManagement.GroupScoped;
 using Tp.GroupManagement.Models.Group;
+using Tp.Policies;
 
 namespace Tp.GroupManagement.Cqrs.Commands;
 
@@ -44,9 +45,9 @@ public sealed class CreateGroupCommandHandler(GroupDbContext dbContext, ICurrent
         {
             userMemberName = user.Email!.Split('@')[0];
         }
-        if (userMemberName.Length > AppBoundaries.UserNameLimit )
+        if (userMemberName.Length > SystemLimit.UserNameLimit )
         {
-            userMemberName = userMemberName[..AppBoundaries.UserNameLimit];
+            userMemberName = userMemberName[..SystemLimit.UserNameLimit];
         }
 
 
@@ -74,12 +75,12 @@ public sealed class CreateGroupCommandHandler(GroupDbContext dbContext, ICurrent
         await using var tx = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
         await dbContext.Database.ExecuteSqlInterpolatedAsync(
-            AppLockKey.GetXactLockQuery(AppLockKey.GroupOwner, user.Id), cancellationToken);
+            AppLockKey.GetXactLockQuery(1001, user.Id), cancellationToken);
 
 
         var current = await dbContext.Groups.Where(g=> g.OwnerId == user.Id).CountAsync(cancellationToken);
-        AppBoundaries.EnsureWithInLimit(user.Tier, AppEntity.Group, current, 1, 0);
-        AppBoundaries.EnsureWithInLimit(user.Tier, AppEntity.GroupMember, 0, addedMembers.Count, 0);
+        TierLimit.EnsureWithInLimit(user.Tier, AppEntity.Group, current, 1, 0);
+        TierLimit.EnsureWithInLimit(user.Tier, AppEntity.GroupMember, 0, addedMembers.Count, 0);
 
 
 

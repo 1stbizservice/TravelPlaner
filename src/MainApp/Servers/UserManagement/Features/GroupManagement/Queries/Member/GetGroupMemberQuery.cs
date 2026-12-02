@@ -9,7 +9,7 @@ using Tp.GroupManagement.Dto;
 using Tp.GroupManagement.Models.Group;
 using Tp.GroupManagement.GroupScoped;
 using TP.EF.OrderExtension.Types;
-using Tp.Contracts;
+using Tp.Policies;
 
 namespace Tp.GroupManagement.Cqrs.Queries;
 

@@ -2,6 +2,7 @@ using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Tp.Contracts;
+using Tp.Policies;
 using Tp.GroupManagement.Dto;
 
 namespace Tp.GroupManagement.Cqrs.Commands;
@@ -12,15 +13,15 @@ public class WriteGroupCommandValidator<T> : AbstractValidator<T> where T: Write
 {
     public WriteGroupCommandValidator()
     {
-        RuleFor(x=> x.Payload.Name).NotEmpty().MaximumLength(AppBoundaries.GroupNameLimit).When(x=> x.Payload.Name is not null);
-        RuleFor(x=>x.Payload.Description).NotEmpty().MaximumLength(AppBoundaries.GroupDescriptionLimit).When(x=> x.Payload.Description is not null);
+        RuleFor(x=> x.Payload.Name).NotEmpty().MaximumLength(SystemLimit.GroupNameLimit).When(x=> x.Payload.Name is not null);
+        RuleFor(x=>x.Payload.Description).NotEmpty().MaximumLength(SystemLimit.GroupDescriptionLimit).When(x=> x.Payload.Description is not null);
     }
 }
 
 public static class MemberNamePolicy
 {
 
-    public static IReadOnlyList<string> FindInvalidNames(IEnumerable<string> names, int maxLength = AppBoundaries.UserNameLimit, IEqualityComparer<string>? comparer = null )
+    public static IReadOnlyList<string> FindInvalidNames(IEnumerable<string> names, int maxLength = SystemLimit.UserNameLimit, IEqualityComparer<string>? comparer = null )
     {
         comparer ??= StringComparer.OrdinalIgnoreCase;
         var seen = new HashSet<string> (comparer);

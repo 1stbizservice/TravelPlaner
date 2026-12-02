@@ -22,6 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../MainApp/Servers/Shared/Tp.Policies/Tp.Policies.csproj" />
     <ProjectReference Include="..\..\MainApp\Servers\UserManagement\UserManagement.csproj" />
   </ItemGroup>
 

@@ -1,6 +1,6 @@
 using MediatR;
 using Tp.Contracts;
-using Tp.UserManagement.Cqrs.DTOs;
+using Tp.Policies;
 
 namespace Tp.UserManagement.Cqrs.Commands.Update;
 public record UpdateUserDisplayNameCommand(int Id, string DisplayName) : UpdateUserCommand(Id);

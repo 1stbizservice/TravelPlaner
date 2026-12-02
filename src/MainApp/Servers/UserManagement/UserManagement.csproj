@@ -28,6 +28,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../Shared/Tp.GroupScoped/Tp.GroupScoped.csproj" />
+    <ProjectReference Include="../Shared/Tp.Policies/Tp.Policies.csproj" />
     <ProjectReference Include="..\Shared\Tp.GlobalExceptionHandler\Tp.GlobalExceptionHandler.csproj" />
     <ProjectReference Include="..\Shared\Tp.AuthenScheme\Tp.AuthenScheme.csproj" />
     <ProjectReference Include="..\Shared\Tp.EF.AuditingConfig\Tp.EF.AuditingConfig.csproj" />
