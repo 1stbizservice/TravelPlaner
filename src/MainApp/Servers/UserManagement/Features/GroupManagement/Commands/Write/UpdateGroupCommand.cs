@@ -73,7 +73,7 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
             if (current.GroupRole != update.Role && !GroupPermission.CanChangeRole(gsContext.GroupActor, memberTarget))
                 throw new ForbiddenException("cannot change role");
             if (current.UserId is not null &&update.Email is not null && update.Email != current.InvitedEmail)
-                throw new ForbiddenException("cannot change member email");
+                throw new ForbiddenException("user already accepted");
             current.Name =  updatedName;
             current.GroupRole = update.Role;
             current.InvitedEmail = update.Email ?? current.InvitedEmail;

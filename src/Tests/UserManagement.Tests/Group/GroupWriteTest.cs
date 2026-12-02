@@ -317,7 +317,7 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
     [Fact]
     public async Task User_without_name_still_can_create_and_update_group()
     {
-        var user = await App.CreateUserAsync(name: "", email: (new string('x', 40) ) + "@mail.com");
+        var user = await App.CreateUserAsync(name: "", email: (new string('x', 50) ) + "@mail.com");
         var (client,_) = await App.AuthenticatedClientAsync(user);
         var res = await PostGroupAsync(client, CastChangeSet(added: [NewMemberByName("Test member")]));
         Assert.Equal(HttpStatusCode.Created, res.StatusCode);
@@ -325,7 +325,7 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
         Assert.NotNull(data);
         var members = await MembersInDbAsync(data.Id);
         var userMember = members.Single(m=> m.UserId == user.Id);
-        Assert.Equal(user.Email?.Split('@')[0], userMember.Name);
+        Assert.Equal(user.Email?.Split('@')[0][..AppBoundaries.UserNameLimit], userMember.Name);
     }
 
     [Theory]
