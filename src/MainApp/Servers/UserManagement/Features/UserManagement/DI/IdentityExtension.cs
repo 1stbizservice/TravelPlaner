@@ -25,13 +25,13 @@ public static class IdentityExtentions
                 opt.User.RequireUniqueEmail = true;
 
 
-
                 // SignIn — your activation rule
                 opt.SignIn.RequireConfirmedEmail = false;
                 opt.SignIn.RequireConfirmedAccount = false;
                 opt.SignIn.RequireConfirmedPhoneNumber = false;
 
                 opt.Tokens.EmailConfirmationTokenProvider = TokenOptions.DefaultEmailProvider;
+
 
             }
         ).AddEntityFrameworkStores<UserDbContext>()

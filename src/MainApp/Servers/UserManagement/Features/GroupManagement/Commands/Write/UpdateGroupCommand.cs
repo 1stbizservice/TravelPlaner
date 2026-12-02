@@ -66,7 +66,7 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
             var current = members[update.Id];
             var updatedName = update.Name.Trim();
             var memberTarget = new MemberTarget(current.Id, current.GroupRole, current.CreatedBy, group.OwnerId == current.UserId);
-            if (current.Name != updatedName && !GroupPermission.CanChangeName(gsContext.GroupActor, memberTarget))
+            if ( (current.Name != updatedName  || current.InvitedEmail != update.Email ) && !GroupPermission.CanChangeName(gsContext.GroupActor, memberTarget))
                 throw new ForbiddenException("cannot change name");
             if (current.GroupRole != update.Role && !GroupPermission.CanChangeRole(gsContext.GroupActor, memberTarget))
                 throw new ForbiddenException("cannot change role");

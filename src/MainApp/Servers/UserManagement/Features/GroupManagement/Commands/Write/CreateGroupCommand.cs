@@ -44,7 +44,7 @@ public sealed class CreateGroupCommandHandler(GroupDbContext dbContext, ICurrent
             GroupId = newGroup.Id,
             UserId = user.Id,
             GroupRole = AppMemberRole.PRIMARY,
-            Name = user.Name ?? user.Email ?? "",
+            Name = !String.IsNullOrEmpty(user.Name) ? user.Name : user.Email!,
             Id = Guid.NewGuid()
         };
         var addedMembers =  payload.Members.Added.Select(m=>

@@ -314,7 +314,19 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
 
     }
 
-
+    [Fact]
+    public async Task User_without_name_still_can_create_and_update_group()
+    {
+        var user = await App.CreateUserAsync(name: "");
+        var (client,_) = await App.AuthenticatedClientAsync(user);
+        var res = await PostGroupAsync(client, CastChangeSet(added: [NewMemberByName("Test member")]));
+        Assert.Equal(HttpStatusCode.Created, res.StatusCode);
+        var data =  await res.Content.ReadFromJsonAsync<CreatedDto>();
+        Assert.NotNull(data);
+        var members = await MembersInDbAsync(data.Id);
+        var userMember = members.Single(m=> m.UserId == user.Id);
+        Assert.Equal(user.Email, userMember.Name);
+    }
 
     [Theory]
     [InlineData("deleted-twice")]
@@ -466,6 +478,7 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
     [InlineData("owner",       "add-pri", "-",         HttpStatusCode.NoContent)]
     [InlineData("owner",       "delete",  "owner",     HttpStatusCode.Forbidden)]   // owner row protected
     [InlineData("owner",       "demote",  "owner",     HttpStatusCode.Forbidden)]
+    [InlineData("primary",      "change-mail",  "Par",     HttpStatusCode.Forbidden)]
     public async Task Update_member_permissions_match_role_rules(string actor, string op, string target, HttpStatusCode expected)
     {
         var world = await PermissionWorldAsync();
@@ -482,6 +495,7 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
             "demote"  => CastChangeSet(updated: [EditMember(beUpdated!, Role: AppMemberRole.PARTICIPANT)]),
             "delete"  => CastChangeSet(deleted: [beUpdated!.Id]),
             "add-pri" => CastChangeSet(added: [NewMemberByName("NewOne") with {Role = AppMemberRole.PRIMARY}]),
+            "change-mail" => CastChangeSet(updated: [EditMember(beUpdated!, Email: "newMail@mail.com")]),
             _         => CastChangeSet(added: [NewMemberByName("NewOne")]),
         };
         var res = await PatchGroupAsync(world.Clients[actor], world.GroupId, cs);
