@@ -317,7 +317,7 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
     [Fact]
     public async Task User_without_name_still_can_create_and_update_group()
     {
-        var user = await App.CreateUserAsync(name: "");
+        var user = await App.CreateUserAsync(name: "", email: (new string('x', 40) ) + "@mail.com");
         var (client,_) = await App.AuthenticatedClientAsync(user);
         var res = await PostGroupAsync(client, CastChangeSet(added: [NewMemberByName("Test member")]));
         Assert.Equal(HttpStatusCode.Created, res.StatusCode);
@@ -325,7 +325,7 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
         Assert.NotNull(data);
         var members = await MembersInDbAsync(data.Id);
         var userMember = members.Single(m=> m.UserId == user.Id);
-        Assert.Equal(user.Email, userMember.Name);
+        Assert.Equal(user.Email?.Split('@')[0], userMember.Name);
     }
 
     [Theory]
@@ -478,7 +478,7 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
     [InlineData("owner",       "add-pri", "-",         HttpStatusCode.NoContent)]
     [InlineData("owner",       "delete",  "owner",     HttpStatusCode.Forbidden)]   // owner row protected
     [InlineData("owner",       "demote",  "owner",     HttpStatusCode.Forbidden)]
-    [InlineData("primary",      "change-mail",  "Par",     HttpStatusCode.Forbidden)]
+    [InlineData("primary",      "change-mail",  "OPar",     HttpStatusCode.Forbidden)]
     public async Task Update_member_permissions_match_role_rules(string actor, string op, string target, HttpStatusCode expected)
     {
         var world = await PermissionWorldAsync();

@@ -39,12 +39,23 @@ public sealed class CreateGroupCommandHandler(GroupDbContext dbContext, ICurrent
             Tier = user.Tier,
             Id = Guid.NewGuid()
         };
-         var userMember = new AppGroupMember
+        var userMemberName =  user.Name?.Trim();
+        if (String.IsNullOrWhiteSpace(userMemberName))
+        {
+            userMemberName = user.Email!.Split('@')[0];
+        }
+        if (userMemberName.Length > AppBoundaries.UserNameLimit )
+        {
+            userMemberName = userMemberName[..AppBoundaries.UserNameLimit];
+        }
+
+
+        var userMember = new AppGroupMember
         {
             GroupId = newGroup.Id,
             UserId = user.Id,
             GroupRole = AppMemberRole.PRIMARY,
-            Name = !String.IsNullOrEmpty(user.Name) ? user.Name : user.Email!,
+            Name =userMemberName,
             Id = Guid.NewGuid()
         };
         var addedMembers =  payload.Members.Added.Select(m=>

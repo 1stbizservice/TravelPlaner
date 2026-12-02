@@ -45,21 +45,7 @@ public static class ChangeSetHelper {
         ];
     }
 }
-public class ChangeSetValidator<T> : AbstractValidator<ChangeSet<T>> where T : IHasId
-{
-    public ChangeSetValidator()
-    {
-        RuleFor(cs=> cs).Custom((cs, ctx)=>
-        {
-            var added = cs.Added.Select(a=> a.Id) ?? [];
-            var updated = cs.Updated.Select(u=> u.Id) ?? [];
-            var deleted = cs.Deleted ?? [];
-            var mergedIds = added.Concat(updated).Concat(deleted);
-            var dupIds = ChangeSetHelper.FindDuplicates(mergedIds);
-            if (dupIds.Count>0) ctx.AddFailure($"Ids duplicated: {String.Join(",", dupIds)}");
-        });
-    }
-}
+
 
 
 public record CreatedDto(Guid Id);
