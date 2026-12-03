@@ -15,7 +15,7 @@ public class AppUser : IdentityUser<int>, IAuditable
     public DateTime ModifiedAt {get;set;}
     public int ModifiedBy {get;set;}
     [Required]
-    [MaxLength(SystemLimit.UserNameLimit, ErrorMessage = $"Exceed display name limit")]
+    [MaxLength(AppLimit.UserNameLimit, ErrorMessage = $"Exceed display name limit")]
     public string DisplayName {get;set;} = string.Empty;
     public AppUserStatus Status {get;set;}
     public UserTier Tier {get;set;}
@@ -36,6 +36,6 @@ public class AppUserEntityConfig : IEntityTypeConfiguration<AppUser>
     public void Configure(EntityTypeBuilder<AppUser> builder)
     {
         builder.Property(x=>x.Status).HasDefaultValue(AppUserStatus.PENDING);
-        builder.Property(x=>x.DisplayName).HasMaxLength(SystemLimit.UserNameLimit);
+        builder.Property(x=>x.DisplayName).HasMaxLength(AppLimit.UserNameLimit);
     }
 }

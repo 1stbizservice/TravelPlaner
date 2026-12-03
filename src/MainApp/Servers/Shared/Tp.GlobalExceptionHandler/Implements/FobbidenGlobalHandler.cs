@@ -4,8 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using Tp.Contracts;
-using Tp.GlobalExceptionHandler;
+
 
 namespace Tp.GlobalExceptionHandler;
 
@@ -16,8 +15,6 @@ public sealed class ForbiddenGlobalExceptionHandler(ILogger<ForbiddenGlobalExcep
 {
     protected override IEnumerable<AppError> GetAppErrors(ForbiddenException exception)
     {
-        // if (exception is TierLimitedException tierException )
-        //     return [new AppError("TIER_LIMIT_REACHED", tierException.Message, tierException.AtEntity.ToString())];
         return [new AppError("Forbidden", exception.Message)];
     }
     protected override ErrorCodeStatus GetErrorCodeStatus()

@@ -10,11 +10,14 @@
 
       <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.17" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <ProjectReference Include="../Tp.Policies/Tp.Policies.csproj" />
-        <ProjectReference Include="..\Tp.GlobalExceptionHandler\Tp.GlobalExceptionHandler.csproj" />
+    <ProjectReference Include="..\Tp.GlobalExceptionHandler\Tp.GlobalExceptionHandler.csproj" />
 
 
 
   </ItemGroup>
+
+   <ItemGroup>
+     <ProjectReference Include="..\Tp.Contracts\Tp.Contracts.csproj" />
+   </ItemGroup>
 
 </Project>

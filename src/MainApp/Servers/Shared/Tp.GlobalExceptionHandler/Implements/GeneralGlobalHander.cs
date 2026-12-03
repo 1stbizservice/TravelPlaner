@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Logging;
-using Tp.Contracts;
 
 namespace Tp.GlobalExceptionHandler
 {

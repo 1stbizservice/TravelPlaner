@@ -1,4 +1,7 @@
 ﻿
+
+using Tp.GlobalExceptionHandler;
+
 namespace Tp.Policies;
 
 public enum UserTier {BASIC, PRO, ULTRA}
@@ -43,7 +46,7 @@ public static class TierLimit
         {
             UserTier.PRO => AppEntitiesLimitPro,
             UserTier.ULTRA => AppEntitiesLimitUltra,
-            _ => AppEntitiesLimitBasic,
+            UserTier.BASIC => AppEntitiesLimitBasic,
         };
     }
     public static int GetTierLimitByEntity(UserTier tier, AppEntity entity)
@@ -61,10 +64,10 @@ public static class TierLimit
 }
 
 
-public class TierLimitedException(UserTier tier, AppEntity entity) : Exception()
+public class TierLimitedException(UserTier tier, AppEntity entity) : ForbiddenException(
+    $"[TIER_LIMIT_REACHED]: {tier} User reached max {entity} limit ({TierLimit.GetTierLimitByEntity(tier, entity)})"
+)
 {
-    public override string Message => $"{tier} User reached max {entity} limit ({TierLimit.GetTierLimitByEntity(tier, entity)})";
-
     public AppEntity AtEntity => entity;
 
 }

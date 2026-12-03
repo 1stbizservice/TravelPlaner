@@ -45,9 +45,9 @@ public sealed class CreateGroupCommandHandler(GroupDbContext dbContext, ICurrent
         {
             userMemberName = user.Email!.Split('@')[0];
         }
-        if (userMemberName.Length > SystemLimit.UserNameLimit )
+        if (userMemberName.Length > AppLimit.UserNameLimit )
         {
-            userMemberName = userMemberName[..SystemLimit.UserNameLimit];
+            userMemberName = userMemberName[..AppLimit.UserNameLimit];
         }
 
 
@@ -68,7 +68,7 @@ public sealed class CreateGroupCommandHandler(GroupDbContext dbContext, ICurrent
                 Name = m.Name.Trim()}
         ).Append(userMember).ToList();
         var addedMemberNames = addedMembers.Select(m=> m.Name);
-        var invalidNames = MemberNamePolicy.FindInvalidNames(addedMemberNames);
+        var invalidNames = UserNamePolicy.FindInvalidNames(addedMemberNames);
         if (invalidNames.Count > 0) throw new ValidationException([new ValidationFailure("Members", $"Names invalids {String.Join(",", invalidNames)}")]);
 
 

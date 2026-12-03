@@ -68,6 +68,7 @@ public class GroupController(ISender sender) : ControllerBase
     [GroupScoped]
     public async Task<ActionResult> Update([FromBody] GroupWriteDto payload, Guid GroupId, CancellationToken ct)
     {
+        //await Task.Delay(TimeSpan.FromSeconds(5), ct);
         var result =  await sender.Send(new UpdateGroupCommand(payload), ct);
         return NoContent();
     }

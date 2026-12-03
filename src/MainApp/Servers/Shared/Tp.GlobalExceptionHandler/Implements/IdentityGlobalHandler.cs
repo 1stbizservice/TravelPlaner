@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using Tp.Contracts;
+
 using Tp.GlobalExceptionHandler;
 
 namespace Tp.AuthenGlobalHandler;

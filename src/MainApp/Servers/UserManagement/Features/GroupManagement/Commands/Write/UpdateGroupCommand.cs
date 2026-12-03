@@ -25,16 +25,21 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
         var payload = request.Payload;
         var groupId = gsContext.GroupId;
 
-
         await using var tx = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
-        var group = await dbContext.Groups.FromSql<AppGroup>($"""SELECT * FROM appgroup."Groups" WHERE "Id" = {groupId} FOR UPDATE""").Include(g=> g.Members).SingleOrDefaultAsync(cancellationToken)
+        await dbContext.Database.ExecuteSqlInterpolatedAsync($"""SELECT * FROM appgroup."Groups" WHERE "Id" = {groupId} FOR UPDATE""", cancellationToken);
+
+        var group = await dbContext.Groups.Include(g=> g.Members).SingleOrDefaultAsync(g=> g.Id == groupId, cancellationToken)
             ?? throw new ForbiddenException();
+        //await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
         group.Name = payload.Name ?? group.Name;
         group.Description = payload.Description ?? group.Description;
 
         var members = group.Members.ToDictionary(m=>m.Id);
         var changes = payload.Members;
+
+        TierLimit.EnsureWithInLimit(group.Tier, AppEntity.GroupMember, members.Count, changes.Added.Count, changes.Deleted.Count);
+
 
         //Check dup Ids in join set of updated and deleted, prevent updating a deleted entities
         var touched = changes.Deleted.Concat(changes.Updated.Select(u=> u.Id));
@@ -48,10 +53,9 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
 
         var mergedMembers = ChangeSetHelper.Merge(group.Members.Select(m=> new GroupMemberWriteDto(m.Id, m.Name, m.GroupRole, m.InvitedEmail) ), changes);
         //Check invalid Names in members (under 40 chars, not-empty, not duplicated)
-        var invalidNames = MemberNamePolicy.FindInvalidNames(mergedMembers.Select(m=> m.Name!));
+        var invalidNames = UserNamePolicy.FindInvalidNames(mergedMembers.Select(m=> m.Name!));
         if (invalidNames.Count > 0) throw new ValidationException([new ValidationFailure("Members", $"Names invalids {String.Join(",", invalidNames)}") ]);
 
-        TierLimit.EnsureWithInLimit(group.Tier, AppEntity.GroupMember, members.Count, changes.Added.Count, changes.Deleted.Count);
 
         foreach(var deleteId in changes.Deleted)
         {

@@ -147,7 +147,7 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
             "dup-case" => CastChangeSet(added: [NewMemberByName("Ann"), NewMemberByName("ann")]),
             "dup-trim" => CastChangeSet(added: [NewMemberByName("Ann"), NewMemberByName(" Ann ")]),
             "dup-owner" => CastChangeSet(added: [NewMemberByName("Ann"), NewMemberByName("TEST USER")]),
-            "too-long" =>  CastChangeSet(added: [NewMemberByName(new string('x', SystemLimit.UserNameLimit + 1))]),
+            "too-long" =>  CastChangeSet(added: [NewMemberByName(new string('x', AppLimit.UserNameLimit + 1))]),
             "updated" => CastChangeSet(updated: [NewMemberByName("Ann") with {Id = Guid.NewGuid()}]),
             "deleted" => CastChangeSet(deleted: [Guid.NewGuid()]),
             _ => CastChangeSet(added: [NewMemberByName("Ann"), NewMemberByName("   ")]),
@@ -227,9 +227,9 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
             "name-null"  => (null, Desc),
             "desc-null"  => ("Group", null),
             "name-empty" => ("", Desc),
-            "name-long"  => (new string('n', SystemLimit.GroupNameLimit + 1), Desc),
+            "name-long"  => (new string('n', AppLimit.GroupNameLimit + 1), Desc),
             "desc-empty" => ("Group", ""),
-            _            => ("Group", new string('d', SystemLimit.GroupDescriptionLimit + 1)),
+            _            => ("Group", new string('d', AppLimit.GroupDescriptionLimit + 1)),
         };
         if (isCreate)
         {
@@ -326,7 +326,7 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
         Assert.NotNull(data);
         var members = await MembersInDbAsync(data.Id);
         var userMember = members.Single(m=> m.UserId == user.Id);
-        Assert.Equal(user.Email?.Split('@')[0][..SystemLimit.UserNameLimit], userMember.Name);
+        Assert.Equal(user.Email?.Split('@')[0][..AppLimit.UserNameLimit], userMember.Name);
     }
 
     [Theory]
@@ -393,7 +393,7 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
     public async Task Update_with_invalid_final_names_returns_400_and_writes_nothing(string op, string name)
     {
         var (_, client, groupId, members) = await OwnerWithGroupAsync(["Ann", "Bob"]);
-        if (name == "too-long") name = new string('x', SystemLimit.UserNameLimit + 1);
+        if (name == "too-long") name = new string('x', AppLimit.UserNameLimit + 1);
         var res = await PatchGroupAsync(client, groupId,
             op == "rename" ? CastChangeSet(updated: [EditMember(MemberOfName(members, "Bob"), name)]) : CastChangeSet(added: [NewMemberByName(name)]));
         Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
@@ -552,4 +552,52 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
         Assert.Equal(expected == HttpStatusCode.NoContent ? "new@mail.com" : beUpdated.Email, after.Email);
     }
 
+    [Fact]
+    public async Task Create_in_parallel_at_limit_minus_one_only_one_succeeds()
+    {
+        var user = await App.CreateUserAsync();
+        var (client, _) = await App.AuthenticatedClientAsync(user);
+        foreach(var i in Enumerable.Range(0, 4))
+        {
+            var res = await PostGroupAsync(client, CastChangeSet());
+            Assert.Equal(HttpStatusCode.Created, res.StatusCode);
+        }
+        Assert.Equal(4, await GroupsOwnedInDbAsync(user.Id));
+        var results = await Task.WhenAll(Enumerable.Range(0, 4).Select( i => PostGroupAsync(client, CastChangeSet())));
+        Assert.Single(results, (res)=> res.StatusCode == HttpStatusCode.Created);
+        Assert.All(results.Where(res=> res.StatusCode != HttpStatusCode.Created), (res) => Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode) );
+
+        Assert.Equal(5, await GroupsOwnedInDbAsync(user.Id));
+    }
+
+    [Fact]
+    public async Task Update_in_parallel_at_limit_minus_one_only_one_succeeds()
+    {
+        var (user, client, groupId, members) = await OwnerWithGroupAsync([.. Enumerable.Range(1, 8).Select(i=> $"Member {i}")]);
+
+
+        var results = await Task.WhenAll(Enumerable.Range(1, 5).Select( i => PatchGroupAsync(client, groupId, CastChangeSet(added: [NewMemberByName($"Member Exceed {i}")]), "Edit group", "Edit desc")));
+        Assert.Single(results, r => r.StatusCode == HttpStatusCode.NoContent);
+        Assert.All(results.Where(r=> r.StatusCode != HttpStatusCode.NoContent), async r =>
+        {
+            await AssertTierLimitAsync(r);
+        });
+        Assert.Equal(10, (await MembersInDbAsync(groupId)).Count);
+
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.Forbidden)]
+    public async Task Update_by_non_member_is_rejected_and_writes_nothing(HttpStatusCode expected)
+    {
+        var (_, _, groupId, members) = await OwnerWithGroupAsync(["Ann"]);
+        var outsider = await App.CreateUserAsync("outsider@mail.com", role: AppMemberRole.PRIMARY);
+        var (client, _) = await App.AuthenticatedClientAsync(outsider);
+
+        var res = await PatchGroupAsync(client, groupId, CastChangeSet(added: [NewMemberByName("Intruder")]), "Hacked", null);
+
+        Assert.Equal(expected, res.StatusCode);
+        Assert.Equal(members, await MembersInDbAsync(groupId));
+        Assert.Equal("Group", (await GroupInDbAsync(groupId)).Name);
+    }
 }
