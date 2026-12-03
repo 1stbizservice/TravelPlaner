@@ -186,7 +186,7 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
 
     }
     [Fact]
-    public async Task Unauthorized_user_throw_404_before_payload_check()
+    public async Task Unauthorized_user_throw_403_before_payload_check()
     {
         await using var db = App.NewDbScope();
         var (user, group, userMember, tour, trip, room, _, _) = await InitUserGroupWithScopedTourEntities(db);
@@ -200,7 +200,7 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
 
         var msg = await res.Content.ReadAsStringAsync();
 
-        Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
 
     }
     [Fact]
