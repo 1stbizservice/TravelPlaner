@@ -355,9 +355,9 @@ public class GroupScopedTest(TestFactory app, ITestOutputHelper output) : DbTest
 
         //Act-5, Try get group resources of group 1 while logged as userB (not belong to group 1), expect return 404
         var resB = await clientB.SendAsync(new HttpRequestMessage(HttpMethod.Get, urlA1));
-        Assert.Equal(HttpStatusCode.NotFound, resB.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, resB.StatusCode);
         resB = await clientB.SendAsync(new HttpRequestMessage(HttpMethod.Get, urlA2));
-        Assert.Equal(HttpStatusCode.NotFound, resB.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, resB.StatusCode);
 
 
 
