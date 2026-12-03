@@ -1,8 +1,12 @@
 using System.Linq.Expressions;
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 using Tp.Contracts;
+using Tp.GlobalExceptionHandler;
 using Tp.GroupManagement.Dto;
 using Tp.Policies;
 using Tp.UserManagement.Models.App;
@@ -71,7 +75,17 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
     private static async Task AssertTierLimitAsync(HttpResponseMessage res)
     {
         Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
-        Assert.Contains("TIER_LIMIT_REACHED", await res.Content.ReadAsStringAsync());
+        var error = await res.Content.ReadFromJsonAsync<ProblemDetails>();
+        Assert.NotNull(error);
+
+
+
+        var appErrors = JsonConvert.DeserializeObject<AppError[]>(error.Extensions["Errors"].ToString());
+
+        Assert.NotNull(appErrors);
+
+        Assert.Contains("TIER_LIMIT_REACHED", appErrors.Select(e=> e.Code));
+
     }
 
     /// <summary>
@@ -578,7 +592,7 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
 
         var results = await Task.WhenAll(Enumerable.Range(1, 5).Select( i => PatchGroupAsync(client, groupId, CastChangeSet(added: [NewMemberByName($"Member Exceed {i}")]), "Edit group", "Edit desc")));
         Assert.Single(results, r => r.StatusCode == HttpStatusCode.NoContent);
-        Assert.All(results.Where(r=> r.StatusCode != HttpStatusCode.NoContent), async r =>
+        await Assert.AllAsync(results.Where(r=> r.StatusCode != HttpStatusCode.NoContent), async r =>
         {
             await AssertTierLimitAsync(r);
         });
