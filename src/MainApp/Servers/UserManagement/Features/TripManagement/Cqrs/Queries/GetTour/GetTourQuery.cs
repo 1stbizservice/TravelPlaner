@@ -16,7 +16,7 @@ namespace Tp.TripManagement.Cqrs.Queries;
 
 
 public record GetToursQuery(int UserId, Guid GroupId, int PageNumber, int PageSize, GetToursFilter Filter, IReadOnlyList<SortTerm> SortTerms)
-    :   IQueryPage, IQuerySort<Tour>, IRequest<PageResultDto<TourDto>>
+    :   IQueryPage, IQuerySort<Tour>, IRequest<PageResultDto<TourReadDto>>
 {
     private static IReadOnlyDictionary<string, ISortSpec<Tour>> Maps => new Dictionary<string, ISortSpec<Tour>>
     {
@@ -40,9 +40,9 @@ public record GetToursFilter(Guid? TourId, string? Name, TourStatus? Status, Dat
 
 
 
-public class GetToursHandler(TripDbContext dbContext) : IRequestHandler<GetToursQuery, PageResultDto<TourDto>>
+public class GetToursHandler(TripDbContext dbContext) : IRequestHandler<GetToursQuery, PageResultDto<TourReadDto>>
 {
-    public async Task<PageResultDto<TourDto>> Handle(GetToursQuery request, CancellationToken cancellationToken)
+    public async Task<PageResultDto<TourReadDto>> Handle(GetToursQuery request, CancellationToken cancellationToken)
     {
 
         var tours = dbContext.Tours.AsQueryable().AsNoTracking();
@@ -78,10 +78,10 @@ public class GetToursHandler(TripDbContext dbContext) : IRequestHandler<GetTours
 
 
         return await tours.ApplySort<Tour, Guid>(request.SortTerms, request.SortMaps, (tour) => tour.Id)
-            .Select(a => new TourDto(a.Id,  a.ImageUrl,a.Name, a.Status, a.CreatedAt, a.Trips.Count()
+            .Select(a => new TourReadDto(a.Id,  a.ImageUrl,a.Name, a.Status, a.CreatedAt, a.Trips.Count()
                 , a.Trips.Min(t => (DateOnly?)t.DateFrom), a.Trips.Max(t => (DateOnly?)t.DateTo) )
             )
-            .ToPageResultAsync<TourDto>(request.PageNumber, request.PageSize, cancellationToken);
+            .ToPageResultAsync<TourReadDto>(request.PageNumber, request.PageSize, cancellationToken);
 
 
 

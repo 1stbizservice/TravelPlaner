@@ -7,6 +7,7 @@ using Docker.DotNet.Handler.Abstractions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Mvc.Testing.Handlers;
 using Tp.Contracts;
+using Tp.Policies;
 using Tp.UserManagement.Models.App;
 using Tp.UserManagement.Services;
 
@@ -19,21 +20,11 @@ public static class ApiHelper
     public const string DefaultPassword = "Test@12345678";
 
     /// <summary>Creates an ACTIVE, email-confirmed user straight through UserManager (no HTTP, no email flow).</summary>
-    public static async Task<AppUser> CreateUserAsync(this TestFactory app, string email = "user@mail.com", string password = DefaultPassword, bool active = true, AppMemberRole role = AppMemberRole.PARTICIPANT)
+    public static async Task<AppUser> CreateUserAsync(this TestFactory app, string email = "user@mail.com", string password = DefaultPassword, bool active = true, AppMemberRole role = AppMemberRole.PARTICIPANT, UserTier tier = UserTier.BASIC, string name = "Test user")
     {
-        // TODO(TP-47):
-        // 1. await using var db = app.NewDbScope();
-        // 2. var user = new AppUser { Email = email, UserName = email, DisplayName = email,
-        //                             EmailConfirmed = true, Status = AppUserStatus.ACTIVE };
-        //    (AppUserStatus.PENDING is the enum default; ActiveUserHandler / STRICT policy need ACTIVE.)
-        // 3. var result = await db.UserManager.CreateAsync(user, password);
-        //    if (!result.Succeeded) throw new InvalidOperationException(string.Join(", ", result.Errors.Select(e => e.Description)));
-        // 4. await db.UserManager.AddToRoleAsync(user, "<role>");
-        //    SignInUserPasswordHandler calls roles.First(), so a user with no role can't log in.
-        //    Which role to use is your call (see the TP-24 review: CreateUserHandler gives everyone "PRIMARY").
-        // 5. return new TestUser(user.Id, email, password);
+
         await using var db = app.NewDbScope();
-        var  user = new AppUser() { EmailConfirmed = true, DisplayName = "Test user", UserName=email, Tier = Contracts.UserTier.BASIC, Email = email, Status = active ? Contracts.AppUserStatus.ACTIVE : Contracts.AppUserStatus.PENDING};
+        var  user = new AppUser() { EmailConfirmed = true, DisplayName = name, UserName=email, Tier = tier, Email = email, Status = active ? Contracts.AppUserStatus.ACTIVE : Contracts.AppUserStatus.PENDING};
         var userResult = await db.UserManager.CreateAsync(user, password);
         if (!userResult.Succeeded) throw new InvalidOperationException(string.Join(", ", userResult.Errors.Select(e => e.Description)));
         userResult =  await db.UserManager.AddToRoleAsync(user, role.ToString());

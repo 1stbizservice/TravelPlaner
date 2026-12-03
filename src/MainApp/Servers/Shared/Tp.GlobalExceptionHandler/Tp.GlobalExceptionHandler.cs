@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Tp.AuthenGlobalHandler;
-using Tp.Contracts;
+
 
 namespace Tp.GlobalExceptionHandler;
 
@@ -13,7 +13,7 @@ public static class GlobalExceptionHandler {
     {
         services.AddProblemDetails();
         services.AddExceptionHandler<AuthorGlobalExceptionHandler>();
-         services.AddExceptionHandler<ForbiddenGlobalExceptionHandler>();
+        services.AddExceptionHandler<ForbiddenGlobalExceptionHandler>();
         services.AddExceptionHandler<IdentityGlobalExceptionHandler>();
         services.AddExceptionHandler<PayloadGlobalExceptionHandler>();
         services.AddExceptionHandler<ValidatorGlobaExceptionlHandler>();

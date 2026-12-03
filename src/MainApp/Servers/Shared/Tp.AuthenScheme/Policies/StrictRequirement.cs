@@ -3,6 +3,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
 using Tp.Contracts;
+using Tp.GlobalExceptionHandler;
 
 namespace Tp.AuthenScheme.Policies;
 public class  StrictUserRequirement : IAuthorizationRequirement;

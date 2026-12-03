@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Npgsql;
 using Tp.AuthenScheme.Services;
-using Tp.Contracts;
+using Tp.Policies;
 using Tp.Cqrs.Common.Queries;
 using Tp.GroupManagement.Models.Group;
 using Tp.TripManagement.Cqrs.Dtos;
@@ -34,7 +34,7 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
         var group = await App.CreateAndInsertGroupAsync(user);
         var (tour, trip, _) = TourHelper.InitTourEntities();
         var room = new Room("Room 1", trip.Id, -1);
-        db.AsMember(group.Id, group.Members[0].Id);
+        db.AsMember(group.Id, group.Members[0].Id, user.Id, GroupActorRole.Owner);
         var exp = await Assert.ThrowsAsync<DbUpdateException>(async () =>
         {
            TourHelper.AddTourEntities(db.TripDb, tour, trip, room);
@@ -71,7 +71,7 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
         var group = new AppGroup() {Id = groupId, Name = "Test group", OwnerId = user.Id};
         var owner = new AppGroupMember() {GroupId = groupId, UserId = user.Id, Name = user.UserName?? "Group owner", GroupRole = AppMemberRole.PRIMARY};
         var participant = new AppGroupMember() {GroupId = groupId, Name = user.UserName?? "Participant 1", GroupRole = AppMemberRole.PARTICIPANT};
-        db.AsMember(groupId, owner.Id);
+        db.AsMember(groupId, owner.Id, user.Id, GroupActorRole.Owner);
         db.GroupDb.Groups.Add(group);
         db.GroupDb.Members.AddRange(owner, participant);
         await db.GroupDb.SaveChangesAsync();
@@ -134,7 +134,7 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
         await db.TripDb.SaveChangesAsync();
 
         await using var checkDb = App.NewDbScope();
-        checkDb.AsMember(group.Id, userMember.Id);
+        checkDb.AsMember(group.Id, userMember.Id, user.Id, GroupActorRole.Owner);
         roomMember =  await checkDb.TripDb.MemberRooms.AsNoTracking().Where(m=> m.GroupMemberId == participant.Id).SingleAsync();
         Assert.Equal(roomMember.RoomId, roomA2.Id);
 
@@ -174,7 +174,7 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
         var uri =  $"/api/Tour/{group.Id}/Trip/{tripA.Id}?PageNumber=1&PageSize=10";
         var req = new HttpRequestMessage(HttpMethod.Get, uri);
         var res = await client.SendAsync(req);
-        var page = await res.Content.ReadFromJsonAsync<PageResultDto<RoomDto>>();
+        var page = await res.Content.ReadFromJsonAsync<PageResultDto<RoomReadDto>>();
         Assert.NotNull(page);
         Assert.NotEqual(0, page.Total);
         Assert.All(page.Payload, (room)=>
@@ -186,7 +186,7 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
 
     }
     [Fact]
-    public async Task Unauthorized_user_throw_404_before_payload_check()
+    public async Task Unauthorized_user_throw_403_before_payload_check()
     {
         await using var db = App.NewDbScope();
         var (user, group, userMember, tour, trip, room, _, _) = await InitUserGroupWithScopedTourEntities(db);
@@ -200,7 +200,7 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
 
         var msg = await res.Content.ReadAsStringAsync();
 
-        Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
 
     }
     [Fact]
@@ -250,7 +250,7 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
         var (client, _) = await App.AuthenticatedClientAsync(user);
         var group = await App.CreateAndInsertGroupAsync(user);
         await using var db = App.NewDbScope();
-        db.AsMember(group.Id, group.Members[0].Id);
+        db.AsMember(group.Id, group.Members[0].Id, user.Id, GroupActorRole.Owner);
 
         var tour1 = new Tour("tour 1");
         var tour2 = new Tour("tour 2");
@@ -264,7 +264,7 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
 
         var uri = $"/api/Tour/{group.Id}?pageSize=50&pageNumber=1&CreatedTo={dateToStr}";
         var res = await client.GetAsync(uri);
-        var page = await res.Content.ReadFromJsonAsync<PageResultDto<TourDto>>(ApiHelper.JsonEnumOptions());
+        var page = await res.Content.ReadFromJsonAsync<PageResultDto<TourReadDto>>(ApiHelper.JsonEnumOptions());
         Assert.NotNull(page);
         Assert.Single(page.Payload);
         Assert.Equal(tour1.Id, page.Payload[0].Id);
@@ -293,7 +293,7 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
         var uri = $"/api/Tour/{group.Id}/{tour.Id}?pageSize=50&pageNumber=1&sort={sortBy}";
         var res = await client.GetAsync(uri);
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
-        var page = await res.Content.ReadFromJsonAsync<PageResultDto<TripDto>>();
+        var page = await res.Content.ReadFromJsonAsync<PageResultDto<TripReadDto>>();
         Assert.NotNull(page);
          if (expectedOrder == "trip2,trip1")
         {
@@ -311,7 +311,7 @@ public class TourTest(TestFactory app, ITestOutputHelper output): DbTestBase(app
         var group = await App.CreateAndInsertGroupAsync(user, participants);
         var owerMember = group.Members.First();
         var (tour, trip, room) = TourHelper.InitTourEntities();
-        db.AsMember(group.Id, owerMember.Id);
+        db.AsMember(group.Id, owerMember.Id, user.Id, GroupActorRole.Owner);
 
         db.TripDb.Tours.Add(tour);
         db.TripDb.Trips.Add(trip);

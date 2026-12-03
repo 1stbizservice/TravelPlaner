@@ -22,14 +22,14 @@ public class TourController(ICurrentUser currentUser, ISender sender) : Controll
 {
     //api/Tour/{GroupId}
     [HttpGet("", Name = "TourMany")]
-    [Authorize(Policy = Policies.SOFT)]
-    public async Task<ActionResult<PageResultDto<TourDto>>> BrowseTour(Guid GroupId, [FromQuery] int pageSize,[FromQuery]  int pageNumber, [FromQuery] List<SortTerm>?  sort, [FromQuery] GetToursFilter filter, CancellationToken ct )
+    [Authorize(Policy = AuthenOpt.SOFT)]
+    public async Task<ActionResult<PageResultDto<TourReadDto>>> BrowseTour(Guid GroupId, [FromQuery] int pageSize,[FromQuery]  int pageNumber, [FromQuery] List<SortTerm>?  sort, [FromQuery] GetToursFilter filter, CancellationToken ct )
     {
         return await sender.Send(new GetToursQuery(currentUser.Id, GroupId, pageNumber, pageSize, filter, sort ?? []  ), ct);
 
     }
     [HttpGet("Stat", Name = "TourStat")]
-    [Authorize(Policy = Policies.SOFT)]
+    [Authorize(Policy = AuthenOpt.SOFT)]
     public async Task<ActionResult<TourStatDto>> GetTourStat(CancellationToken ct)
     {
         return await sender.Send(new GetTourStatQuery(), ct);
@@ -37,52 +37,42 @@ public class TourController(ICurrentUser currentUser, ISender sender) : Controll
 
     //api/Tour/{GroupId}/{TourId}/
     [HttpGet("{TourId:guid}", Name = "Trips")]
-    [Authorize(Policy = Policies.SOFT)]
-    public async Task<ActionResult<PageResultDto<TripDto>>> BrowseTrip(Guid TourId, [FromQuery] int pageSize,[FromQuery]  int pageNumber, [FromQuery] List<SortTerm>?  sort, [FromQuery] GetTripsFilter filter, CancellationToken ct)
+    [Authorize(Policy = AuthenOpt.SOFT)]
+    public async Task<ActionResult<PageResultDto<TripReadDto>>> BrowseTrip(Guid TourId, [FromQuery] int pageSize,[FromQuery]  int pageNumber, [FromQuery] List<SortTerm>?  sort, [FromQuery] GetTripsFilter filter, CancellationToken ct)
     {
         return await sender.Send(new GetTripQuery( TourId, filter, pageNumber, pageSize, sort ?? [] ), ct);
     }
-    // [HttpPut("/{TourId:guid}")]
-    // [Authorize(Policy = Policies.STRICT)]
-
-    // [HttpDelete("/{TourId:guid}")]
-    // [Authorize(Policy = Policies.STRICT)]
-
-    // [HttpPost("")]
-    // [Authorize(Policy = Policies.STRICT)]
 
 
     //api/Tour/{GroupId}/Trip/{TripId}
     [HttpGet("Trip/{TripId:guid}", Name = "Trip")]
-    [Authorize(Policy = Policies.SOFT)]
-    public async Task<ActionResult<PageResultDto<RoomDto>>> BrowseRoom(Guid TripId, [FromQuery] int pageSize,[FromQuery]  int pageNumber, [FromQuery] List<SortTerm>?  sort, [FromQuery] GetRoomFilter filter, CancellationToken ct)
+    [Authorize(Policy = AuthenOpt.SOFT)]
+    public async Task<ActionResult<PageResultDto<RoomReadDto>>> BrowseRoom(Guid TripId, [FromQuery] int pageSize,[FromQuery]  int pageNumber, [FromQuery] List<SortTerm>?  sort, [FromQuery] GetRoomFilter filter, CancellationToken ct)
     {
         return await sender.Send(new GetRoomQuery(TripId, pageNumber, pageSize, sort ?? [], filter), ct);
     }
-    // [HttpPut("/Trip/{TripId:guid}")]
-    // [Authorize(Policy = Policies.STRICT)]
-
-    // [HttpDelete("/Trip/{TripId:guid}")]
-    // [Authorize(Policy = Policies.STRICT)]
-
-    // [HttpPost("/Trip")]
-    // [Authorize(Policy = Policies.STRICT)]
 
 
-    [HttpPost("AddNewGroup")]
-    [Authorize(Policy = Policies.STRICT)]
-    public StatusCodeHttpResult AddNewGroup()
+    [HttpPost("", Name = "CreateTour")]
+    [Authorize(Policy = AuthenOpt.STRICT)]
+    public async Task<Created<CreatedDto>> Create([FromBody] TourWriteDto payload, CancellationToken ct)
     {
-
-        return TypedResults.StatusCode(StatusCodes.Status201Created);
+        //only Added has value, Updated and Deleted must be empty
+        throw new NotImplementedException();
     }
-    [HttpGet("TestType")]
-    public IActionResult TestType([FromQuery] List<SortTerm>? query)
+
+    [HttpPatch("", Name = "UpdateTour")]
+    [Authorize(Policy = AuthenOpt.STRICT)]
+    public async Task<NoContent> Update([FromBody] TourWriteDto payload, CancellationToken ct)
     {
-        if (query is  null) return BadRequest();
-        Console.WriteLine(query?.GetType());
-        query?.ForEach(x=> Console.WriteLine(x));
-        return Ok(query);
+        throw new NotImplementedException();
+    }
+
+    [HttpDelete("",  Name = "DeleteTour")]
+    [Authorize(Policy = AuthenOpt.STRICT)]
+    public async Task<NoContent> Delete( CancellationToken ct)
+    {
+        throw new NotImplementedException();
     }
 }
 

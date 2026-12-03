@@ -2,6 +2,8 @@ using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Tp.Contracts;
 using Tp.UserManagement.Models.App;
+using Tp.GlobalExceptionHandler;
+using Tp.Policies;
 
 namespace Tp.UserManagement.Cqrs.Commands.Create;
 

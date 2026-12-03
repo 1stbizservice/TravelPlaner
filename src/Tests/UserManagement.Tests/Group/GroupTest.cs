@@ -1,7 +1,17 @@
+using System.Collections;
+using System.Net;
+using System.Net.Http.Json;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using Tp.Contracts;
+using Tp.Cqrs.Common.Queries;
+using Tp.GroupManagement.Dto;
 using Tp.GroupManagement.Models.Group;
+using Tp.TripManagement.Cqrs.Dtos;
+using Tp.TripManagement.Models;
 using Tp.UserManagement.Tests.Infrastructure;
 
 namespace Tp.UserManagement.Tests.GroupManagement;
@@ -27,4 +37,7 @@ public class GroupTest(TestFactory app) : DbTestBase(app)
         Assert.Equal("IX_Members_UserId_GroupId", pg.ConstraintName);
 
     }
+
+
+
 }

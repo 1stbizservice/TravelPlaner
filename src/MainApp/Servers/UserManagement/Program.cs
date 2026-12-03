@@ -59,7 +59,7 @@ var AllowedOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<stri
 
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy(Policies.CORS_CLIENT_DEV, policy=>
+    options.AddPolicy(AuthenOpt.CORS_CLIENT_DEV, policy=>
 
         policy.WithOrigins(AllowedOrigins).AllowAnyHeader()
               .AllowAnyMethod()
@@ -149,7 +149,7 @@ if (app.Environment.IsDevelopment())
 }
 await SeedData.SeedIdentity(app.Services, app.Configuration);
 app.UseExceptionHandler();
-app.UseCors(Policies.CORS_CLIENT_DEV);
+app.UseCors(AuthenOpt.CORS_CLIENT_DEV);
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();

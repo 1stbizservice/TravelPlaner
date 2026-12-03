@@ -37,6 +37,5 @@ public class MemberRoomConfiguration : IEntityTypeConfiguration<MemberRoom>
         b.ToTable("MemberRoom",TripModel.SCHEMA_NAME);
         b.HasKey(x => new { x.GroupId, x.TripId, x.GroupMemberId });
         b.Property(x=>x.GroupId).ValueGeneratedNever();
-
     }
 }

@@ -9,7 +9,8 @@ public class SqlViewGroupQueryProvider(string connectionString, string schema, s
     public async Task<IEnumerable<UserGroupMember>> GetGroupMembers(Guid GroupId, int UserId, CancellationToken ct)
     {
         var prams = new Dictionary<string, Guid>() {["GroupId"]=GroupId};
-        var res = await GetCmd<UserGroupMember>("\"MemberId\", \"GroupId\", \"UserId\", \"MemberName\", \"GroupRole\"  ", ct,UserId, prams);
+        var res = await GetCmd<UserGroupMember>("\"MemberId\", \"GroupId\", \"UserId\", \"MemberName\", \"GroupRole\",  (\"OwnerId\" =  \"UserId\") AS \"IsOwner\" ", ct,UserId, prams);
+
         return res;
         //public record AppGroupMemberDto(Guid MemberId, Guid GroupId, int UserId, string MemberName, AppMemberRole GroupRole );
 

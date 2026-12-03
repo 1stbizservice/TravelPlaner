@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Identity;
-using Tp.Contracts;
+using Tp.Policies;
 using Tp.UserManagement.Models.App;
 
 namespace Tp.UserManagement.Data;

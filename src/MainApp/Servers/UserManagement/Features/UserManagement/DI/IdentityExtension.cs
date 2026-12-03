@@ -32,6 +32,7 @@ public static class IdentityExtentions
 
                 opt.Tokens.EmailConfirmationTokenProvider = TokenOptions.DefaultEmailProvider;
 
+
             }
         ).AddEntityFrameworkStores<UserDbContext>()
         .AddDefaultTokenProviders();

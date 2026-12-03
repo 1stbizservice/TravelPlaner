@@ -1,4 +1,4 @@
-using Tp.Contracts;
+using Tp.Policies;
 using Tp.EF.AuditingConfig;
 using Tp.GroupManagement.GroupScoped;
 
