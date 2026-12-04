@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using Tp.Contracts;
+using Tp.Cqrs.Common.Queries;
 using Tp.GlobalExceptionHandler;
 using Tp.GroupManagement.Dto;
 using Tp.Policies;
@@ -613,5 +614,45 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
         Assert.Equal(expected, res.StatusCode);
         Assert.Equal(members, await MembersInDbAsync(groupId));
         Assert.Equal("Group", (await GroupInDbAsync(groupId)).Name);
+    }
+
+    [Fact]
+    public async Task Owner_saves_mixed_change_set_and_reload_shows_exactly_that()
+    {
+        //The owner renames the group, adds 2,
+        // renames 1, promotes 1 and removes 1 in one save → reloading shows exactly that.
+        var (owner, client, groupId, members) = await OwnerWithGroupAsync(["Ann", "Bob", "Carl"]);
+        var cs = CastChangeSet(
+                added: [NewMemberByName("Dan"), NewMemberByName("Eve")],
+                updated: [
+                    EditMember(MemberOfName(members, "Ann"), Name: "Annie"),
+                    EditMember(MemberOfName(members, "Carl"), Role: AppMemberRole.PRIMARY),
+                ],
+                deleted: [MemberOfName(members, "Bob").Id]
+            );
+        var res = await PatchGroupAsync(client, groupId, cs, "Renamed", "New Description");
+        Assert.Equal(HttpStatusCode.NoContent, res.StatusCode);
+
+        var group = await client.GetFromJsonAsync<GroupReadDto>($"/api/Group/{groupId}");
+        Assert.Equal(("Renamed", "New Description", 5), (group!.Name, group.Description, group.TotalMembers));
+
+        var page = await client.GetFromJsonAsync<PageResultDto<GroupMemberReadDto>>(
+        $"/api/Group/{groupId}/Members?PageNumber=1&PageSize=50");
+
+        var others = page!.Payload.Where(m => m.UserId != owner.Id)
+                              .OrderBy(m => m.Name).Select(m => (m.Name, m.Role)).ToList();
+        Assert.Equal<(string, AppMemberRole)>([
+            ("Annie", AppMemberRole.PARTICIPANT),
+            ("Carl", AppMemberRole.PRIMARY),
+            ("Dan", AppMemberRole.PARTICIPANT),
+            ("Eve", AppMemberRole.PARTICIPANT)
+        ], others);
+        var ann = MemberOfName(members, "Ann");
+        var bob = MemberOfName(members, "Bob");
+        Assert.Contains(page.Payload, m => m.Id == ann.Id && m.Name == "Annie");
+        Assert.DoesNotContain(page.Payload, m => m.Id == bob.Id);
+
+
+
     }
 }
