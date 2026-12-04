@@ -10,6 +10,7 @@ using Tp.EF.DatetimeConfig;
 using Tp.GroupManagement.Models.Group;
 using Tp.GroupManagement.GroupScoped;
 using Tp.UserManagement.Models.App;
+using Tp.EF.SoftDeleteConfig;
 
 namespace GroupManagement.Data;
 public class GroupDbContext(DbContextOptions<GroupDbContext> options, ICurrentUser currentUser, IGSContext groupScopeContext) : IGSDbContext(groupScopeContext, options)
@@ -38,6 +39,10 @@ public class GroupDbContext(DbContextOptions<GroupDbContext> options, ICurrentUs
     {
         modelBuilder.HasDefaultSchema("appgroup");
         modelBuilder.Entity<AppGroup>().Property(g=>g.Id).ValueGeneratedOnAdd();
+        modelBuilder.Entity<AppGroup>().HasQueryFilter(g => g.DeletedAt != null);
+        SoftDeleteConfig.ApplySoftDeleteFilter<AppGroup>(modelBuilder);
+        SoftDeleteConfig.ApplySoftDeleteFilter<AppGroupMember>(modelBuilder);
+
         modelBuilder.Entity<AppGroupMember>().Property(g=>g.Id).ValueGeneratedOnAdd();
         modelBuilder.Entity<AppGroupMember>().Property(g=>g.GroupRole).HasDefaultValue(AppMemberRole.PARTICIPANT);
 

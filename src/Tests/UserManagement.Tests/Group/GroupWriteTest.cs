@@ -31,9 +31,13 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
     private static Task<HttpResponseMessage> PostGroupAsync(HttpClient client, ChangeSet<GroupMemberWriteDto> cs,
         string? name = "Group", string? desc = Desc)
         => client.PostAsJsonAsync("/api/Group", new GroupWriteDto(cs, name, desc));
-     private static Task<HttpResponseMessage> PatchGroupAsync(HttpClient client, Guid groupId, ChangeSet<GroupMemberWriteDto> cs,
+    private static Task<HttpResponseMessage> PatchGroupAsync(HttpClient client, Guid groupId, ChangeSet<GroupMemberWriteDto> cs,
         string? name = "Group", string? desc = Desc)
         => client.PatchAsJsonAsync($"/api/Group/{groupId}", new GroupWriteDto(cs, name, desc));
+
+    private static Task<HttpResponseMessage> DeleteGroupAsync(HttpClient client, Guid groupId )
+        => client.DeleteAsync($"/api/Group/{groupId}");
+
 
      /// <summary>Reads members from a NEW scope, so we see the database, not EF's change tracker.</summary>
     private async Task<List<GroupMemberRow>> MembersInDbAsync(Guid groupId)
@@ -652,6 +656,31 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
         Assert.Contains(page.Payload, m => m.Id == ann.Id && m.Name == "Annie");
         Assert.DoesNotContain(page.Payload, m => m.Id == bob.Id);
 
+    }
+
+    [Fact]
+    public async Task Create_and_delete_group_satisfy_permission()
+    {
+        var (owner, client, groupId, members) = await OwnerWithGroupAsync(["Ann", "Bob", "Carl"]);
+        var primary = await App.CreateUserAsync("primary@mail.com", role: AppMemberRole.PRIMARY, name: "Primary");
+        var participant = await App.CreateUserAsync("participant@mail.com", role: AppMemberRole.PARTICIPANT, name: "Participant");
+        await LinkAsync(MemberOfName(members, "Ann").Id, primary.Id, AppMemberRole.PRIMARY);
+        await LinkAsync(MemberOfName(members, "Bob").Id, participant.Id, AppMemberRole.PARTICIPANT);
+
+        (client, _) = await App.AuthenticatedClientAsync(participant);
+        var res = await DeleteGroupAsync(client, groupId);
+        Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
+
+        (client, _) = await App.AuthenticatedClientAsync(primary);
+        res = await DeleteGroupAsync(client, groupId);
+        Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
+
+        (client, _) = await App.AuthenticatedClientAsync(owner);
+        res = await DeleteGroupAsync(client, groupId);
+        Assert.Equal(HttpStatusCode.NoContent, res.StatusCode);
+
+        var count = await GroupsOwnedInDbAsync(owner.Id);
+        Assert.Equal(0, count);
 
 
     }
