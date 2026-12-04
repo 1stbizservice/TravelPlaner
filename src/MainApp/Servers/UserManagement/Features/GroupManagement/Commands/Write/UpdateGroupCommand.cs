@@ -38,8 +38,6 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
         var members = group.Members.ToDictionary(m=>m.Id);
         var changes = payload.Members;
 
-        TierLimit.EnsureWithInLimit(group.Tier, AppEntity.GroupMember, members.Count, changes.Added.Count, changes.Deleted.Count);
-
 
         //Check dup Ids in join set of updated and deleted, prevent updating a deleted entities
         var touched = changes.Deleted.Concat(changes.Updated.Select(u=> u.Id));
@@ -55,6 +53,7 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
         //Check invalid Names in members (under 40 chars, not-empty, not duplicated)
         var invalidNames = UserNamePolicy.FindInvalidNames(mergedMembers.Select(m=> m.Name!));
         if (invalidNames.Count > 0) throw new ValidationException([new ValidationFailure("Members", $"Names invalids {String.Join(",", invalidNames)}") ]);
+
 
 
         foreach(var deleteId in changes.Deleted)
@@ -91,6 +90,8 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
             var newMember = new AppGroupMember() {Id = Guid.NewGuid(), GroupId = groupId, Name = added.Name.Trim(), InvitedEmail = added.Email ?? "", GroupRole = added.Role};
             dbContext.Members.Add(newMember);
         }
+
+        TierLimit.EnsureWithInLimit(group.Tier, AppEntity.GroupMember, members.Count, changes.Added.Count, changes.Deleted.Count);
 
 
 
