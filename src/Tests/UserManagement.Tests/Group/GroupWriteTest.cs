@@ -623,6 +623,7 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
         // renames 1, promotes 1 and removes 1 in one save → reloading shows exactly that.
         var (owner, client, groupId, members) = await OwnerWithGroupAsync(["Ann", "Bob", "Carl"]);
         var cs = CastChangeSet(
+                added: [NewMemberByName("Dan"), NewMemberByName("Eve")],
                 updated: [
                     EditMember(MemberOfName(members, "Ann"), Name: "Annie"),
                     EditMember(MemberOfName(members, "Carl"), Role: AppMemberRole.PRIMARY),
@@ -633,7 +634,7 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
         Assert.Equal(HttpStatusCode.NoContent, res.StatusCode);
 
         var group = await client.GetFromJsonAsync<GroupReadDto>($"/api/Group/{groupId}");
-        Assert.Equal(("Renamed", "New Description", 3), (group!.Name, group.Description, group.TotalMembers));
+        Assert.Equal(("Renamed", "New Description", 5), (group!.Name, group.Description, group.TotalMembers));
 
         var page = await client.GetFromJsonAsync<PageResultDto<GroupMemberReadDto>>(
         $"/api/Group/{groupId}/Members?PageNumber=1&PageSize=50");
@@ -642,7 +643,9 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
                               .OrderBy(m => m.Name).Select(m => (m.Name, m.Role)).ToList();
         Assert.Equal<(string, AppMemberRole)>([
             ("Annie", AppMemberRole.PARTICIPANT),
-            ("Carl", AppMemberRole.PRIMARY)
+            ("Carl", AppMemberRole.PRIMARY),
+            ("Dan", AppMemberRole.PARTICIPANT),
+            ("Eve", AppMemberRole.PARTICIPANT)
         ], others);
         var ann = MemberOfName(members, "Ann");
         var bob = MemberOfName(members, "Bob");
