@@ -679,6 +679,15 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
         res = await DeleteGroupAsync(client, groupId);
         Assert.Equal(HttpStatusCode.NoContent, res.StatusCode);
 
+        var page = await client.GetFromJsonAsync<PageResultDto<GroupReadDto>>(
+        $"/api/Group?PageNumber=1&PageSize=50");
+
+        var groups = page!.Payload
+                              .OrderBy(g => g.Name).ToList();
+
+        Assert.Empty(groups);
+
+
         var count = await GroupsOwnedInDbAsync(owner.Id);
         Assert.Equal(0, count);
 
