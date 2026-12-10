@@ -8,6 +8,7 @@ public class SqlViewGroupQueryProvider(string connectionString, string schema, s
 {
     public async Task<IEnumerable<UserGroupMember>> GetGroupMembers(Guid GroupId, int UserId, CancellationToken ct)
     {
+        // \"GroupDeletedAt\", \"GroupDeletionId\"
         var prams = new Dictionary<string, Guid>() {["GroupId"]=GroupId};
         var res = await GetCmd<UserGroupMember>("\"MemberId\", \"GroupId\", \"UserId\", \"MemberName\", \"GroupRole\",  (\"OwnerId\" =  \"UserId\") AS \"IsOwner\" ", ct,UserId, prams);
 
@@ -18,7 +19,8 @@ public class SqlViewGroupQueryProvider(string connectionString, string schema, s
 
     public async Task<IEnumerable<UserGroup>> GetGroups(int UserId, CancellationToken ct)
     {
-        return await GetCmd<UserGroup>("\"GroupId\" , \"OwnerId\", \"GroupName\", \"GroupDescription\"",ct, UserId, default   );
+        //, \"MemberDeletedAt\", \"MemberDeletionId\"
+        return await GetCmd<UserGroup>("\"GroupId\" , \"OwnerId\", \"GroupName\", \"GroupDescription\" ",ct, UserId, default   );
     }
 
     private async Task<IEnumerable<DTO>> GetCmd<DTO>(string fields, CancellationToken ct, int UserId, Dictionary<string, Guid>? keyIds=null)

@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Tp.Contracts;
 using Tp.GlobalExceptionHandler;
 using Tp.AuthenScheme;
-
+using Microsoft.OpenApi;
 using Tp.AuthenScheme.Policies;
 using Tp.UserManagement.DI;
 using Tp.UserManagement.Services;
@@ -16,7 +16,6 @@ using Tp.UserManagement.Controllers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using System.Text.Json.Serialization;
-using Microsoft.OpenApi.Any;
 using Tp.AuthenScheme.Services;
 using Tp.TripManagement.Data;
 using Tp.UserManagement.Services.Handler;
@@ -26,6 +25,7 @@ using TP.EF.OrderExtension.Types;
 using Tp.GroupManagement.GroupScoped;
 using Tp.TripManagement.Services;
 using MediatR;
+using System.Text.Json.Nodes;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -94,16 +94,16 @@ builder.Services.AddOpenApi(options =>
     {
         if (context.JsonTypeInfo.Type.IsEnum)
         {
-            schema.Type = "string";
+            schema.Type = JsonSchemaType.String;
             schema.Format = null;
-            schema.Enum = [.. Enum.GetNames(context.JsonTypeInfo.Type).Select(name => (IOpenApiAny)new OpenApiString(name))];
+            schema.Enum = [.. Enum.GetNames(context.JsonTypeInfo.Type).Select(n => (JsonNode)JsonValue.Create(n)!)];
         }
         if (context.JsonTypeInfo.Type == typeof(SortTerm))
         {
-            schema.Type = "string";
+            schema.Type = JsonSchemaType.String;
             schema.Properties?.Clear();
             schema.Required?.Clear();
-            schema.Example = new OpenApiString("-createdAt");
+            schema.Example =  JsonValue.Create("-createdAt");
             schema.Description = "Sort key, prefix with '-' for descending.";
         }
         return Task.CompletedTask;

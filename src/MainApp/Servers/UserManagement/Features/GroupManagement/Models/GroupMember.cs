@@ -7,7 +7,6 @@ using Tp.GroupManagement.GroupScoped;
 using Tp.UserManagement.Models.App;
 using Tp.EF.SoftDeleteConfig;
 
-
 namespace Tp.GroupManagement.Models.Group;
 public class AppGroupMember: IAuditable, ISoftDeleteable
 {
