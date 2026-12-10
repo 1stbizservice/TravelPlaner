@@ -10,6 +10,7 @@ using Tp.Cqrs.Common.Queries;
 using Tp.GlobalExceptionHandler;
 using Tp.GroupManagement.Dto;
 using Tp.Policies;
+using Tp.TripManagement.Cqrs.Dtos;
 using Tp.UserManagement.Models.App;
 using Tp.UserManagement.Tests.Infrastructure;
 
@@ -691,6 +692,13 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
 
         var count = await GroupsOwnedInDbAsync(owner.Id);
         Assert.Equal(0, count);
+
+        var tourPage = await client.GetFromJsonAsync<PageResultDto<GroupMemberReadDto>>(
+            $"/api/Group/{groupId}/Members?PageNumber=1&PageSize=50"
+        );
+        Assert.NotNull(tourPage);
+    Assert.Empty(tourPage.Payload);
+
 
 
     }

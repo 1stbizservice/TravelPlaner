@@ -39,7 +39,7 @@ public class GroupDbContext(DbContextOptions<GroupDbContext> options, ICurrentUs
     {
         modelBuilder.HasDefaultSchema("appgroup");
         modelBuilder.Entity<AppGroup>().Property(g=>g.Id).ValueGeneratedOnAdd();
-        modelBuilder.Entity<AppGroup>().HasQueryFilter(g => g.DeletedAt != null);
+
         SoftDeleteConfig.ApplySoftDeleteFilter<AppGroup>(modelBuilder);
         SoftDeleteConfig.ApplySoftDeleteFilter<AppGroupMember>(modelBuilder);
 
