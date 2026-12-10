@@ -10,7 +10,7 @@ using Tp.EF.DatetimeConfig;
 using Tp.GroupManagement.Models.Group;
 using Tp.GroupManagement.GroupScoped;
 using Tp.UserManagement.Models.App;
-using Tp.EF.SoftDeleteConfig;
+using Tp.EF.SoftDelete;
 
 namespace GroupManagement.Data;
 public class GroupDbContext(DbContextOptions<GroupDbContext> options, ICurrentUser currentUser, IGSContext groupScopeContext) : IGSDbContext(groupScopeContext, options)
