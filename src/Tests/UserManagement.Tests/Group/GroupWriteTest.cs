@@ -80,8 +80,9 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
         Assert.NotNull(error);
 
 
+        var ct = error.Extensions["Errors"].ToString();
+        var appErrors = JsonSerializer.Deserialize<AppError[]>(ct,  JsonSerializerOptions.Web);
 
-        var appErrors = JsonSerializer.Deserialize<AppError[]>(error.Extensions["Errors"].ToString());
 
         Assert.NotNull(appErrors);
 
