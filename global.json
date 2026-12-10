@@ -1,0 +1,8 @@
+{
+  "sdk": {
+    "version": "10.0.100",
+    "rollForward": "latestFeature",
+    "allowPrerelease": false,
+    "errorMessage": "Install .NET 10 SDK (10.0.100 or later) to build this repository."
+  }
+}
