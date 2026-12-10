@@ -1,5 +1,4 @@
 using Dapper;
-using Microsoft.Data.SqlClient;
 using Npgsql;
 using Tp.GroupManagement.Models.Group;
 using Tp.TripManagement.Models;

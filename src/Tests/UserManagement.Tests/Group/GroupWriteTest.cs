@@ -1,10 +1,10 @@
 using System.Linq.Expressions;
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json;
 using Tp.Contracts;
 using Tp.Cqrs.Common.Queries;
 using Tp.GlobalExceptionHandler;
@@ -80,8 +80,9 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
         Assert.NotNull(error);
 
 
+        var ct = error.Extensions["Errors"].ToString();
+        var appErrors = JsonSerializer.Deserialize<AppError[]>(ct,  JsonSerializerOptions.Web);
 
-        var appErrors = JsonConvert.DeserializeObject<AppError[]>(error.Extensions["Errors"].ToString());
 
         Assert.NotNull(appErrors);
 

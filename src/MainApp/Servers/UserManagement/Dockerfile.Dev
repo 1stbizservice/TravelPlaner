@@ -1,9 +1,9 @@
-FROM dhi.io/dotnet:9-sdk as build
+FROM dhi.io/dotnet:10-sdk as build
 WORKDIR /app
 COPY . .
 RUN dotnet publish UserManagement/UserManagement.csproj -c Release -o /app/publish
 
-FROM dhi.io/dotnet:9-sdk as final
+FROM dhi.io/dotnet:10-sdk as final
 WORKDIR /app
 COPY --from=build /app/publish .
 ENTRYPOINT ["dotnet", "UserManagement.dll"]
