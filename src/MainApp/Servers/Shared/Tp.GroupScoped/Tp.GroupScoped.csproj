@@ -1,23 +1,19 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
+
 
    <ItemGroup>
 
-      <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.17" />
+      <PackageReference Include="Microsoft.EntityFrameworkCore" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="..\Tp.GlobalExceptionHandler\Tp.GlobalExceptionHandler.csproj" />
+      <ProjectReference Include="..\Tp.Contracts\Tp.Contracts.csproj" />
+
 
 
 
   </ItemGroup>
 
-   <ItemGroup>
-     <ProjectReference Include="..\Tp.Contracts\Tp.Contracts.csproj" />
-   </ItemGroup>
+
 
 </Project>

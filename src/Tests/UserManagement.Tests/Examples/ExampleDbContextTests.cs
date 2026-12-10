@@ -1,4 +1,3 @@
-using Newtonsoft.Json;
 using Npgsql;
 using Tp.UserManagement.Models.App;
 using Tp.UserManagement.Tests.Infrastructure;

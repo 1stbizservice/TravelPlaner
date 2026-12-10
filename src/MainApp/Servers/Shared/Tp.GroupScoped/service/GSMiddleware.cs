@@ -28,6 +28,7 @@ public sealed class GSMiddleware(RequestDelegate next)
             var currentGroup = (await groupProvider.GetGroupMembers(groupId, currentUser.Id, cancellationToken)).FirstOrDefault()
                 ?? throw new ForbiddenException();
 
+
             var actorRole = currentGroup.IsOwner ? GroupActorRole.Owner : (currentGroup.GroupRole == AppMemberRole.PRIMARY ? GroupActorRole.Primary : GroupActorRole.Participant);
             groupScope.Set(groupId, currentGroup.MemberId, currentGroup.UserId , actorRole);
 

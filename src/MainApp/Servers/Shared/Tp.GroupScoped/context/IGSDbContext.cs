@@ -33,5 +33,6 @@ public abstract class IGSDbContext(IGSContext GroupContext, DbContextOptions opt
     protected void ApplyGroupIdQueryFilter<T>(ModelBuilder modelBuilder) where T: class, IGSEntity
     {
         modelBuilder.Entity<T>().HasQueryFilter( e=>e.GroupId == CurrentGroupId);
+
     }
 }

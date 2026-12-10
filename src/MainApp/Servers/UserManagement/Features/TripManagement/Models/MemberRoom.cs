@@ -17,6 +17,8 @@ public class MemberRoom : IGSEntity
     public Guid RoomId { get; private set; }
 
     public Guid GroupId {get; private set;}
+     public DateTime? DeletedAt { get; set ; } = null;
+    public Guid? DeletionId { get; set; } = null;
 
     public Guid TripId {get; private set;}
 

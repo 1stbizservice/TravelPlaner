@@ -6,7 +6,6 @@ using Tp.EF.AuditingConfig;
 using Tp.GroupManagement.GroupScoped;
 using Tp.UserManagement.Models.App;
 
-
 namespace Tp.GroupManagement.Models.Group;
 public class AppGroupMember: IAuditable
 {
