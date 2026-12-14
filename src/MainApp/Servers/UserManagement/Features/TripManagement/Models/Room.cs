@@ -5,8 +5,6 @@ namespace Tp.TripManagement.Models;
 public class Room(string name, Guid tripId, int capacity = 2): IGSEntity
 {
     public Guid GroupId {get; private set;}
-     public DateTime? DeletedAt { get; set ; } = null;
-    public Guid? DeletionId { get; set; } = null;
 
     public Guid Id { get; private set; } = Guid.CreateVersion7();
     public Guid TripId { get; private set; } = tripId;

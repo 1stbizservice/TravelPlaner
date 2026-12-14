@@ -693,11 +693,9 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
         var count = await GroupsOwnedInDbAsync(owner.Id);
         Assert.Equal(0, count);
 
-        var tourPage = await client.GetFromJsonAsync<PageResultDto<GroupMemberReadDto>>(
-            $"/api/Group/{groupId}/Members?PageNumber=1&PageSize=50"
-        );
-        Assert.NotNull(tourPage);
-    Assert.Empty(tourPage.Payload);
+        res = await client.SendAsync(new HttpRequestMessage(HttpMethod.Get, $"/api/Group/{groupId}/Members?PageNumber=1&PageSize=50"));
+        Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
+
 
 
 

@@ -26,6 +26,7 @@ using Tp.GroupManagement.GroupScoped;
 using Tp.TripManagement.Services;
 using MediatR;
 using System.Text.Json.Nodes;
+using Tp.TripManagement.Cqrs.Queries;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -48,7 +49,10 @@ builder.Services.AddScoped<AuthCookieService>();
 builder.Services.AddScoped<ITokenCreationService, TokenCreationService>();
 builder.Services.AddHttpContextAccessor();
 
-
+//Temp monolith publisher-handler
+builder.Services.AddScoped<IIntegrationEventHandler<GroupDeleted>, GroupDeletedHandler>();
+builder.Services.AddScoped<IIntegrationEventHandler<GroupMembersRemoved>, GroupMemberDeletedHandler>();
+builder.Services.AddScoped<IIntegrationEventPublisher, InProcessEventPublisher>();
 
 
 builder.Services.AddValidatorsFromAssembly(typeof(UserController).Assembly);
@@ -103,7 +107,7 @@ builder.Services.AddOpenApi(options =>
             schema.Type = JsonSchemaType.String;
             schema.Properties?.Clear();
             schema.Required?.Clear();
-            schema.Example =  JsonValue.Create("-createdAt");
+            schema.Examples =  [JsonValue.Create("-createdAt")];
             schema.Description = "Sort key, prefix with '-' for descending.";
         }
         return Task.CompletedTask;

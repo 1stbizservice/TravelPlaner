@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq.Expressions;
 using System.Runtime.InteropServices;
 using FluentValidation;
+using Microsoft.Extensions.DependencyInjection;
 using Tp.Policies;
 
 namespace Tp.Contracts;
@@ -52,6 +53,25 @@ public static class ChangeSetHelper {
     }
 }
 
+public interface IIntegrationEvent { Guid EventId { get; } DateTime OccurredAt { get; } }
+public interface IIntegrationEventPublisher{
+    Task PublishAsync<T>(T evt, CancellationToken ct)  where T : IIntegrationEvent ;
+}
+public interface IIntegrationEventHandler<in T> where T : IIntegrationEvent{
+    Task HandleAsync(T evt, CancellationToken ct);
+}
+public sealed class InProcessEventPublisher(IServiceProvider sp) : IIntegrationEventPublisher
+{
+    public async Task PublishAsync<T>(T evt, CancellationToken ct) where T : IIntegrationEvent
+    {
+        foreach(var handler in sp.GetServices<IIntegrationEventHandler<T>>())
+        {
+            await handler.HandleAsync(evt,ct);
+        }
+    }
+}
+public sealed record GroupDeleted(Guid EventId, DateTime OccurredAt, Guid GroupId) : IIntegrationEvent;      // EventId = DeletionId
+public sealed record GroupMembersRemoved(Guid EventId, DateTime OccurredAt, Guid GroupId, IReadOnlyList<Guid> MemberIds) : IIntegrationEvent;
 
 
 public record CreatedDto(Guid Id);

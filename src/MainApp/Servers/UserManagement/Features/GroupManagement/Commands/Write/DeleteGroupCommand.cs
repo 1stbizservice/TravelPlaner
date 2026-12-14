@@ -1,6 +1,7 @@
 using GroupManagement.Data;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Tp.Contracts;
 using Tp.GlobalExceptionHandler;
 using Tp.GroupManagement.GroupScoped;
 using Tp.GroupManagement.Models.Group;
@@ -10,7 +11,7 @@ namespace Tp.GroupManagement.Cqrs.Commands;
 
 public sealed record DeleteGroupCommand(Guid GroupId) : IRequest;
 
-public sealed class DeleteGroupCommandHandler(IGSContext gsContext, GroupDbContext dbContext) : IRequestHandler<DeleteGroupCommand>
+public sealed class DeleteGroupCommandHandler(IGSContext gsContext, GroupDbContext dbContext, IIntegrationEventPublisher publisher) : IRequestHandler<DeleteGroupCommand>
 {
     public async Task Handle(DeleteGroupCommand request, CancellationToken ct)
     {
@@ -30,9 +31,10 @@ public sealed class DeleteGroupCommandHandler(IGSContext gsContext, GroupDbConte
         });
         dbContext.Groups.Update(group);
         await dbContext.SaveChangesAsync(ct);
+
+        await publisher.PublishAsync(new GroupDeleted(Guid.NewGuid(), DateTime.UtcNow, groupId), ct);
         await tx.CommitAsync(ct);
 
-        //Dispatch group member deletion event;
 
 
 

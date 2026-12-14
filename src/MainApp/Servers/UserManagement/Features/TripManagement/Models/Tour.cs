@@ -27,8 +27,6 @@ public class Tour(string name) : IAuditable, IGSEntity
     public int ModifiedBy  { get;set; }
 
     public string ImageUrl {get;set;} = string.Empty;
-    public DateTime? DeletedAt { get; set ; } = null;
-    public Guid? DeletionId { get; set; } = null;
 }
 
 public class TourConfiguration : IEntityTypeConfiguration<Tour>

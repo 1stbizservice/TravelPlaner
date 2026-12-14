@@ -17,19 +17,19 @@ namespace Tp.GroupManagement.Cqrs.Commands;
 
 public record UpdateGroupCommand(GroupWriteDto payload) : WriteGroupCommand(payload);
 public sealed class UpdateGroupCommandValidator : WriteGroupCommandValidator<UpdateGroupCommand>{}
-public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSContext gsContext ) : IRequestHandler<UpdateGroupCommand, CreatedDto>
+public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSContext gsContext, IIntegrationEventPublisher publisher) : IRequestHandler<UpdateGroupCommand, CreatedDto>
 {
-    public async Task<CreatedDto> Handle(UpdateGroupCommand request, CancellationToken cancellationToken)
+    public async Task<CreatedDto> Handle(UpdateGroupCommand request, CancellationToken ct)
     {
         if (!GroupPermission.CanEditGroup(gsContext.GroupActor)) throw new ForbiddenException("User cannot edit group");
         var payload = request.Payload;
         var groupId = gsContext.GroupId;
 
-        await using var tx = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+        await using var tx = await dbContext.Database.BeginTransactionAsync(ct);
 
-        await dbContext.Database.ExecuteSqlInterpolatedAsync($"""SELECT * FROM appgroup."Groups" WHERE "Id" = {groupId} FOR UPDATE""", cancellationToken);
+        await dbContext.Database.ExecuteSqlInterpolatedAsync($"""SELECT * FROM appgroup."Groups" WHERE "Id" = {groupId} FOR UPDATE""", ct);
 
-        var group = await dbContext.Groups.Include(g=> g.Members).SingleOrDefaultAsync(g=> g.Id == groupId, cancellationToken)
+        var group = await dbContext.Groups.Include(g=> g.Members).SingleOrDefaultAsync(g=> g.Id == groupId, ct)
             ?? throw new ForbiddenException();
         //await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
         group.Name = payload.Name ?? group.Name;
@@ -93,10 +93,11 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
 
         TierLimit.EnsureWithInLimit(group.Tier, AppEntity.GroupMember, members.Count, changes.Added.Count, changes.Deleted.Count);
 
+        await dbContext.SaveChangesAsync(ct);
+        var deleteEvent = new GroupMembersRemoved(Guid.NewGuid(), DateTime.UtcNow, groupId, changes.Deleted);
+        await publisher.PublishAsync(deleteEvent, ct);
 
-
-        await dbContext.SaveChangesAsync(cancellationToken);
-        await tx.CommitAsync(cancellationToken);
+        await tx.CommitAsync(ct);
 
 
         return new CreatedDto(groupId);

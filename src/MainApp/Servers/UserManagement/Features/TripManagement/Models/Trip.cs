@@ -25,8 +25,7 @@ public class Trip(string location, DateOnly dateFrom, DateOnly dateTo, Guid tour
     public int ModifiedBy  { get;set; }
 
     public Guid GroupId {get; private set;}
-     public DateTime? DeletedAt { get; set ; } = null;
-    public Guid? DeletionId { get; set; } = null;
+
 }
 
 public class TripConfiguration : IEntityTypeConfiguration<Trip>
