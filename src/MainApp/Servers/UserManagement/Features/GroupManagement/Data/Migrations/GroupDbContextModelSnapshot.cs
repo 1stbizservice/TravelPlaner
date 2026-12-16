@@ -115,7 +115,7 @@ namespace UserManagement.Features.GroupManagement.Data.Migrations
 
                     b.HasIndex("UserId", "GroupId")
                         .IsUnique()
-                        .HasFilter(" \"UserId\" IS NOT NULL");
+                        .HasFilter(" \"UserId\" IS NOT NULL AND \"DeletedAt\" IS NULL");
 
                     b.ToTable("Members", "appgroup");
                 });

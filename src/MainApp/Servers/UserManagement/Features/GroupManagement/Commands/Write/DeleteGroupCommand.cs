@@ -19,7 +19,7 @@ public sealed class DeleteGroupCommandHandler(IGSContext gsContext, GroupDbConte
         if (!GroupPermission.CanDeleteGroup(gsContext.GroupActor)) throw new ForbiddenException("Cannot delete group");
         await using var tx = await dbContext.Database.BeginTransactionAsync(ct);
         await dbContext.Database.ExecuteSqlInterpolatedAsync($"""SELECT * FROM appgroup."Groups" WHERE "Id" = {groupId} FOR UPDATE""", ct);
-        var group = await dbContext.Groups.Include(g=> g.Members).Where(g=> g.Id == groupId).SingleAsync(ct);
+        var group = await dbContext.Groups.Include(g => g.Members).Where(g => g.Id == groupId).SingleOrDefaultAsync(ct) ?? throw new NotFoundException("Group not exist or deleted");
         var deletedAt = DateTime.UtcNow;
         var deletionId = Guid.CreateVersion7();
         group.DeletedAt = deletedAt;
@@ -29,11 +29,11 @@ public sealed class DeleteGroupCommandHandler(IGSContext gsContext, GroupDbConte
             m.DeletedAt = deletedAt;
             m.DeletionId = deletionId;
         });
-        dbContext.Groups.Update(group);
         await dbContext.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
 
         await publisher.PublishAsync(new GroupDeleted(deletionId, deletedAt, groupId), ct);
-        await tx.CommitAsync(ct);
+
 
 
 

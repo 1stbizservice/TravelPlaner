@@ -94,4 +94,21 @@ public static class ApiHelper
         opt.Converters.Add(new JsonStringEnumConverter());
         return opt;
     }
+
+    /// <summary>
+    /// Releases all requests at the same moment and returns their status codes in request order.
+    /// Run race tests in a loop: one lucky ordering proves nothing.
+    /// </summary>
+    public static async Task<HttpStatusCode[]> FireTogetherAsync(params Func<Task<HttpResponseMessage>>[] requests)
+    {
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var running = requests.Select(async send =>
+        {
+            await gate.Task;
+            using var res = await send();
+            return res.StatusCode;
+        }).ToArray();
+        gate.SetResult();
+        return await Task.WhenAll(running);
+    }
 }

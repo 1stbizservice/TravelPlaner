@@ -30,7 +30,7 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
         await dbContext.Database.ExecuteSqlInterpolatedAsync($"""SELECT * FROM appgroup."Groups" WHERE "Id" = {groupId} FOR UPDATE""", ct);
 
         var group = await dbContext.Groups.Include(g=> g.Members).SingleOrDefaultAsync(g=> g.Id == groupId, ct)
-            ?? throw new ForbiddenException();
+            ?? throw new NotFoundException("Group not exist or deleted");
         //await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
         group.Name = payload.Name ?? group.Name;
         group.Description = payload.Description ?? group.Description;
@@ -64,7 +64,7 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
             if (!GroupPermission.CanDeleteMember(gsContext.GroupActor, memberTarget)) throw new ForbiddenException("cannot delete member");
             current.DeletedAt = deletedAt;
             current.DeletionId = deletionId;
-            dbContext.Members.Update(current);
+            // dbContext.Members.Update(current);
         }
 
 
@@ -98,9 +98,9 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
 
         await dbContext.SaveChangesAsync(ct);
         var deleteEvent = new GroupMembersRemoved(deletionId,deletedAt, groupId, changes.Deleted);
-        await publisher.PublishAsync(deleteEvent, ct);
-
         await tx.CommitAsync(ct);
+
+        await publisher.PublishAsync(deleteEvent, ct);
 
 
         return new CreatedDto(groupId);

@@ -27,6 +27,8 @@ using Tp.TripManagement.Services;
 using MediatR;
 using System.Text.Json.Nodes;
 using Tp.TripManagement.Cqrs.Queries;
+using Tp.Infras;
+using Tp.Infras.Provider;
 
 var builder = WebApplication.CreateBuilder(args);
 
