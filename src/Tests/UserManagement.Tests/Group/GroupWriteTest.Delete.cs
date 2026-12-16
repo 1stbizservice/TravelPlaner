@@ -309,7 +309,7 @@ public partial class GroupWriteTest
                 () => DeleteGroupAsync(client, groupId));
 
             Array.Sort(codes);
-            Assert.True(codes.SequenceEqual([HttpStatusCode.NoContent, HttpStatusCode.NotFound]),
+            Assert.True(codes.SequenceEqual([HttpStatusCode.NoContent, HttpStatusCode.Forbidden]),
                 $"round {round}: got {string.Join(", ", codes.Select(c => (int)c))}");
             var connStr = App.ConnectionString;
             var group = await GroupStampAsync(connStr, groupId);
@@ -337,7 +337,7 @@ public partial class GroupWriteTest
 
             // DELETE always wins in the end; PATCH either ran first (204) or found the group gone (403).
             Assert.Equal(HttpStatusCode.NoContent, codes[0]);
-            Assert.Contains(codes[1], new[] { HttpStatusCode.NoContent, HttpStatusCode.NotFound });
+            Assert.Contains(codes[1], new[] { HttpStatusCode.NoContent, HttpStatusCode.Forbidden });
             var connStr = App.ConnectionString;
 
             Assert.NotNull((await GroupStampAsync(connStr, groupId)).DeletedAt);

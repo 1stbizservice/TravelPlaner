@@ -30,7 +30,7 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
         await dbContext.Database.ExecuteSqlInterpolatedAsync($"""SELECT * FROM appgroup."Groups" WHERE "Id" = {groupId} FOR UPDATE""", ct);
 
         var group = await dbContext.Groups.Include(g=> g.Members).SingleOrDefaultAsync(g=> g.Id == groupId, ct)
-            ?? throw new NotFoundException("Group not exist or deleted");
+            ?? throw new ForbiddenException("Group deleted", field: "GroupId");
         //await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
         group.Name = payload.Name ?? group.Name;
         group.Description = payload.Description ?? group.Description;
