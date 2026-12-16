@@ -10,6 +10,7 @@ using Tp.Cqrs.Common.Queries;
 using Tp.GlobalExceptionHandler;
 using Tp.GroupManagement.Dto;
 using Tp.Policies;
+using Tp.TripManagement.Cqrs.Dtos;
 using Tp.UserManagement.Models.App;
 using Tp.UserManagement.Tests.Infrastructure;
 
@@ -18,7 +19,7 @@ namespace Tp.UserManagement.Tests.GroupManagement;
 
 [Collection(ApiCollection.Name)]
 [Trait("Category", "GroupWriteTest")]
-public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
+public partial class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
 {
     private const string Desc = "Description";
     private sealed record GroupMemberRow(Guid Id, Guid GroupId, string Name, AppMemberRole Role, int? UserId, string Email);
@@ -31,9 +32,13 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
     private static Task<HttpResponseMessage> PostGroupAsync(HttpClient client, ChangeSet<GroupMemberWriteDto> cs,
         string? name = "Group", string? desc = Desc)
         => client.PostAsJsonAsync("/api/Group", new GroupWriteDto(cs, name, desc));
-     private static Task<HttpResponseMessage> PatchGroupAsync(HttpClient client, Guid groupId, ChangeSet<GroupMemberWriteDto> cs,
+    private static Task<HttpResponseMessage> PatchGroupAsync(HttpClient client, Guid groupId, ChangeSet<GroupMemberWriteDto> cs,
         string? name = "Group", string? desc = Desc)
         => client.PatchAsJsonAsync($"/api/Group/{groupId}", new GroupWriteDto(cs, name, desc));
+
+    private static Task<HttpResponseMessage> DeleteGroupAsync(HttpClient client, Guid groupId )
+        => client.DeleteAsync($"/api/Group/{groupId}");
+
 
      /// <summary>Reads members from a NEW scope, so we see the database, not EF's change tracker.</summary>
     private async Task<List<GroupMemberRow>> MembersInDbAsync(Guid groupId)
@@ -653,7 +658,7 @@ public class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
         Assert.Contains(page.Payload, m => m.Id == ann.Id && m.Name == "Annie");
         Assert.DoesNotContain(page.Payload, m => m.Id == bob.Id);
 
-
-
     }
+
+
 }

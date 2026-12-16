@@ -75,10 +75,11 @@ public class GroupController(ISender sender) : ControllerBase
 
     [HttpDelete("{GroupId:guid}",  Name = "DeleteGroup")]
     [Authorize(Policy = AuthenOpt.STRICT)]
-    [GroupScoped()]
-    public async Task<NoContent> Delete(Guid GroupId, CancellationToken ct)
+    [GroupScoped]
+    public async Task<ActionResult> Delete(Guid GroupId, CancellationToken ct)
     {
-        throw new NotImplementedException();
+        await sender.Send(new DeleteGroupCommand(GroupId), ct);
+        return NoContent();
     }
 
 }

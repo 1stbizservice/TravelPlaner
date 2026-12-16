@@ -34,11 +34,6 @@ namespace UserManagement.Features.TripManagement.Data.Migrations
                     b.Property<Guid>("GroupMemberId")
                         .HasColumnType("uuid");
 
-                    b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("DeletionId")
-                        .HasColumnType("uuid");
 
                     b.Property<Guid>("RoomId")
                         .HasColumnType("uuid");
@@ -63,11 +58,6 @@ namespace UserManagement.Features.TripManagement.Data.Migrations
                         .HasColumnType("integer")
                         .HasDefaultValue(2);
 
-                    b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("DeletionId")
-                        .HasColumnType("uuid");
 
                     b.Property<Guid>("GroupId")
                         .HasColumnType("uuid");
@@ -111,12 +101,6 @@ namespace UserManagement.Features.TripManagement.Data.Migrations
 
                     b.Property<int>("CreatedBy")
                         .HasColumnType("integer");
-
-                    b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("DeletionId")
-                        .HasColumnType("uuid");
 
                     b.Property<Guid>("GroupId")
                         .HasColumnType("uuid");
@@ -174,12 +158,6 @@ namespace UserManagement.Features.TripManagement.Data.Migrations
 
                     b.Property<DateOnly>("DateTo")
                         .HasColumnType("date");
-
-                    b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("DeletionId")
-                        .HasColumnType("uuid");
 
                     b.Property<Guid>("GroupId")
                         .HasColumnType("uuid");

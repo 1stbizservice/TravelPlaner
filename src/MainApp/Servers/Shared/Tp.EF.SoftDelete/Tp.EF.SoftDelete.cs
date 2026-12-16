@@ -11,3 +11,12 @@ public interface ISoftDeleteable
 };
 
 
+
+
+
+public static class SoftDeleteConfig
+{
+    public static void ApplySoftDeleteFilter<T>(ModelBuilder modelBuilder) where T : class, ISoftDeleteable {
+        modelBuilder.Entity<T>().HasQueryFilter(g=> g.DeletedAt == null);
+    }
+}

@@ -3,11 +3,7 @@
 
 
   <ItemGroup>
-      <PackageReference Include="Dapper"  />
-      <PackageReference Include="MediatR"/>
-       <PackageReference Include="FluentValidation" />
-      <PackageReference Include="Microsoft.EntityFrameworkCore" />
-    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+
 
 
 

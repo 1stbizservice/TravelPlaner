@@ -18,7 +18,7 @@ namespace UserManagement.Features.GroupManagement.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("appgroup")
-                .HasAnnotation("ProductVersion", "9.0.17")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -34,6 +34,12 @@ namespace UserManagement.Features.GroupManagement.Data.Migrations
 
                     b.Property<int>("CreatedBy")
                         .HasColumnType("integer");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DeletionId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -72,6 +78,12 @@ namespace UserManagement.Features.GroupManagement.Data.Migrations
                     b.Property<int>("CreatedBy")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DeletionId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("GroupId")
                         .HasColumnType("uuid");
 
@@ -103,7 +115,7 @@ namespace UserManagement.Features.GroupManagement.Data.Migrations
 
                     b.HasIndex("UserId", "GroupId")
                         .IsUnique()
-                        .HasFilter(" \"UserId\" IS NOT NULL");
+                        .HasFilter(" \"UserId\" IS NOT NULL AND \"DeletedAt\" IS NULL");
 
                     b.ToTable("Members", "appgroup");
                 });

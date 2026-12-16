@@ -17,20 +17,20 @@ namespace Tp.GroupManagement.Cqrs.Commands;
 
 public record UpdateGroupCommand(GroupWriteDto payload) : WriteGroupCommand(payload);
 public sealed class UpdateGroupCommandValidator : WriteGroupCommandValidator<UpdateGroupCommand>{}
-public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSContext gsContext ) : IRequestHandler<UpdateGroupCommand, CreatedDto>
+public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSContext gsContext, IIntegrationEventPublisher publisher) : IRequestHandler<UpdateGroupCommand, CreatedDto>
 {
-    public async Task<CreatedDto> Handle(UpdateGroupCommand request, CancellationToken cancellationToken)
+    public async Task<CreatedDto> Handle(UpdateGroupCommand request, CancellationToken ct)
     {
         if (!GroupPermission.CanEditGroup(gsContext.GroupActor)) throw new ForbiddenException("User cannot edit group");
         var payload = request.Payload;
         var groupId = gsContext.GroupId;
 
-        await using var tx = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+        await using var tx = await dbContext.Database.BeginTransactionAsync(ct);
 
-        await dbContext.Database.ExecuteSqlInterpolatedAsync($"""SELECT * FROM appgroup."Groups" WHERE "Id" = {groupId} FOR UPDATE""", cancellationToken);
+        await dbContext.Database.ExecuteSqlInterpolatedAsync($"""SELECT * FROM appgroup."Groups" WHERE "Id" = {groupId} FOR UPDATE""", ct);
 
-        var group = await dbContext.Groups.Include(g=> g.Members).SingleOrDefaultAsync(g=> g.Id == groupId, cancellationToken)
-            ?? throw new ForbiddenException();
+        var group = await dbContext.Groups.Include(g=> g.Members).SingleOrDefaultAsync(g=> g.Id == groupId, ct)
+            ?? throw new ForbiddenException("Group deleted", field: "GroupId");
         //await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
         group.Name = payload.Name ?? group.Name;
         group.Description = payload.Description ?? group.Description;
@@ -55,13 +55,16 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
         if (invalidNames.Count > 0) throw new ValidationException([new ValidationFailure("Members", $"Names invalids {String.Join(",", invalidNames)}") ]);
 
 
-
+        var deletionId = Guid.NewGuid();
+        var deletedAt = DateTime.UtcNow;
         foreach(var deleteId in changes.Deleted)
         {
             var current = members[deleteId];
             var memberTarget = new MemberTarget(current.Id, current.GroupRole, current.CreatedBy, group.OwnerId == current.UserId);
             if (!GroupPermission.CanDeleteMember(gsContext.GroupActor, memberTarget)) throw new ForbiddenException("cannot delete member");
-            dbContext.Members.Remove(current);
+            current.DeletedAt = deletedAt;
+            current.DeletionId = deletionId;
+            // dbContext.Members.Update(current);
         }
 
 
@@ -93,10 +96,11 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
 
         TierLimit.EnsureWithInLimit(group.Tier, AppEntity.GroupMember, members.Count, changes.Added.Count, changes.Deleted.Count);
 
+        await dbContext.SaveChangesAsync(ct);
+        var deleteEvent = new GroupMembersRemoved(deletionId,deletedAt, groupId, changes.Deleted);
+        await tx.CommitAsync(ct);
 
-
-        await dbContext.SaveChangesAsync(cancellationToken);
-        await tx.CommitAsync(cancellationToken);
+        await publisher.PublishAsync(deleteEvent, ct);
 
 
         return new CreatedDto(groupId);

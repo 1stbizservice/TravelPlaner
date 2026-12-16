@@ -1,9 +1,10 @@
 using Tp.Policies;
 using Tp.EF.AuditingConfig;
 using Tp.GroupManagement.GroupScoped;
+using Tp.EF.SoftDelete;
 
 namespace Tp.GroupManagement.Models.Group;
-public class AppGroup : IAuditable
+public class AppGroup : IAuditable, ISoftDeleteable
 {
     public Guid Id {get;set;}
 
@@ -16,5 +17,6 @@ public class AppGroup : IAuditable
     public int CreatedBy {get;set;}
     public DateTime ModifiedAt {get;set;}
     public int ModifiedBy {get;set;}
-
+    public DateTime? DeletedAt { get; set; } = null;
+    public Guid? DeletionId { get; set; } = null;
 }

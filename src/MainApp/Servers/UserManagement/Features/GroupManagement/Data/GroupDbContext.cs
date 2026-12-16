@@ -10,6 +10,7 @@ using Tp.EF.DatetimeConfig;
 using Tp.GroupManagement.Models.Group;
 using Tp.GroupManagement.GroupScoped;
 using Tp.UserManagement.Models.App;
+using Tp.EF.SoftDelete;
 
 namespace GroupManagement.Data;
 public class GroupDbContext(DbContextOptions<GroupDbContext> options, ICurrentUser currentUser, IGSContext groupScopeContext) : IGSDbContext(groupScopeContext, options)
@@ -38,10 +39,14 @@ public class GroupDbContext(DbContextOptions<GroupDbContext> options, ICurrentUs
     {
         modelBuilder.HasDefaultSchema("appgroup");
         modelBuilder.Entity<AppGroup>().Property(g=>g.Id).ValueGeneratedOnAdd();
+
+        SoftDeleteConfig.ApplySoftDeleteFilter<AppGroup>(modelBuilder);
+        SoftDeleteConfig.ApplySoftDeleteFilter<AppGroupMember>(modelBuilder);
+
         modelBuilder.Entity<AppGroupMember>().Property(g=>g.Id).ValueGeneratedOnAdd();
         modelBuilder.Entity<AppGroupMember>().Property(g=>g.GroupRole).HasDefaultValue(AppMemberRole.PARTICIPANT);
 
-        modelBuilder.Entity<AppGroupMember>() .HasIndex(g =>new {g.UserId, g.GroupId}).HasFilter($" \"{nameof(AppGroupMember.UserId)}\" IS NOT NULL")  .IsUnique();
+        modelBuilder.Entity<AppGroupMember>() .HasIndex(g =>new {g.UserId, g.GroupId}).HasFilter($" \"{nameof(AppGroupMember.UserId)}\" IS NOT NULL AND \"{nameof(AppGroupMember.DeletedAt)}\" IS NULL")  .IsUnique();
         modelBuilder.Entity<AppGroup>().HasMany(g=>g.Members).WithOne(m=>m.Group).HasForeignKey(m=>m.GroupId);
     }
 }
