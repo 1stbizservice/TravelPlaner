@@ -97,11 +97,15 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
         TierLimit.EnsureWithInLimit(group.Tier, AppEntity.GroupMember, members.Count, changes.Added.Count, changes.Deleted.Count);
 
         await dbContext.SaveChangesAsync(ct);
-        var deleteEvent = new GroupMembersRemoved(deletionId,deletedAt, groupId, changes.Deleted);
         await tx.CommitAsync(ct);
 
-        await publisher.PublishAsync(deleteEvent, ct);
+        //await Task.Delay(TimeSpan.FromSeconds(2));
 
+        if (changes.Deleted.Count > 0 )
+        {
+            var deleteEvent = new GroupMembersRemoved(deletionId,deletedAt, groupId, changes.Deleted);
+            await publisher.PublishAsync(deleteEvent, CancellationToken.None);
+        }
 
         return new CreatedDto(groupId);
     }
