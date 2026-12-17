@@ -13,6 +13,6 @@ public class WriteTourCommandValidator<T> : AbstractValidator<T> where T : Write
 {
     public WriteTourCommandValidator()
     {
-        RuleFor(x=> x.Payload.Name).NotEmpty().MaximumLength(AppLimit.GroupNameLimit).When(x=> x.Payload.Name is not null);
+        RuleFor(x=> x.Payload.Name).NotEmpty().MaximumLength(AppLimit.StandardNameLimit).When(x=> x.Payload.Name is not null);
     }
 }

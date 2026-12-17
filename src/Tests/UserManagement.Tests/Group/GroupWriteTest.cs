@@ -168,7 +168,7 @@ public partial class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
             "dup-case" => CastChangeSet(added: [NewMemberByName("Ann"), NewMemberByName("ann")]),
             "dup-trim" => CastChangeSet(added: [NewMemberByName("Ann"), NewMemberByName(" Ann ")]),
             "dup-owner" => CastChangeSet(added: [NewMemberByName("Ann"), NewMemberByName("TEST USER")]),
-            "too-long" =>  CastChangeSet(added: [NewMemberByName(new string('x', AppLimit.UserNameLimit + 1))]),
+            "too-long" =>  CastChangeSet(added: [NewMemberByName(new string('x', AppLimit.ShortNameLimit + 1))]),
             "updated" => CastChangeSet(updated: [NewMemberByName("Ann") with {Id = Guid.NewGuid()}]),
             "deleted" => CastChangeSet(deleted: [Guid.NewGuid()]),
             _ => CastChangeSet(added: [NewMemberByName("Ann"), NewMemberByName("   ")]),
@@ -248,9 +248,9 @@ public partial class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
             "name-null"  => (null, Desc),
             "desc-null"  => ("Group", null),
             "name-empty" => ("", Desc),
-            "name-long"  => (new string('n', AppLimit.GroupNameLimit + 1), Desc),
+            "name-long"  => (new string('n', AppLimit.StandardNameLimit + 1), Desc),
             "desc-empty" => ("Group", ""),
-            _            => ("Group", new string('d', AppLimit.GroupDescriptionLimit + 1)),
+            _            => ("Group", new string('d', AppLimit.LongNameLimit + 1)),
         };
         if (isCreate)
         {
@@ -347,7 +347,7 @@ public partial class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
         Assert.NotNull(data);
         var members = await MembersInDbAsync(data.Id);
         var userMember = members.Single(m=> m.UserId == user.Id);
-        Assert.Equal(user.Email?.Split('@')[0][..AppLimit.UserNameLimit], userMember.Name);
+        Assert.Equal(user.Email?.Split('@')[0][..AppLimit.ShortNameLimit], userMember.Name);
     }
 
     [Theory]
@@ -414,7 +414,7 @@ public partial class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
     public async Task Update_with_invalid_final_names_returns_400_and_writes_nothing(string op, string name)
     {
         var (_, client, groupId, members) = await OwnerWithGroupAsync(["Ann", "Bob"]);
-        if (name == "too-long") name = new string('x', AppLimit.UserNameLimit + 1);
+        if (name == "too-long") name = new string('x', AppLimit.ShortNameLimit + 1);
         var res = await PatchGroupAsync(client, groupId,
             op == "rename" ? CastChangeSet(updated: [EditMember(MemberOfName(members, "Bob"), name)]) : CastChangeSet(added: [NewMemberByName(name)]));
         Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);

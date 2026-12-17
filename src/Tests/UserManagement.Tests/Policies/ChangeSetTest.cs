@@ -23,8 +23,8 @@ public sealed class ChangeSetTest(TestFactory app) : DbTestBase(app)
     [Fact]
     public void Member_name_length_limit_is_inclusive()
     {
-        Assert.Empty(UserNamePolicy.FindInvalidNames([new string('a', AppLimit.UserNameLimit)]));
-        Assert.Single(UserNamePolicy.FindInvalidNames([new string('a', AppLimit.UserNameLimit + 1)]));
+        Assert.Empty(UserNamePolicy.FindInvalidNames([new string('a', AppLimit.ShortNameLimit)]));
+        Assert.Single(UserNamePolicy.FindInvalidNames([new string('a', AppLimit.ShortNameLimit + 1)]));
     }
 
     [Fact]

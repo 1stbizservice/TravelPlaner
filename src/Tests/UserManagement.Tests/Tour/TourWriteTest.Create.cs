@@ -17,13 +17,13 @@ public sealed class TourWriteTest(TestFactory app) : DbTestBase(app)
 
     //3. Create tour with members not belong to scoped group or deleted get 403
 
-    //4. Create tour exceed user limit on Tour/Trip/Room get 403
+    //4. Create tour exceed Group Owner tier limit on Tour/Trip/Room get 403
 
     //5. Create tour with name fileds (tour name, trip name, room name) exceed system limit get 400
 
     //6. Create tour with duplicates room assignment get 400
 
-    //7. Non group owner create tour get 403
+    //7. Non group owner nor primary create tour get 403
 
     //Security - N/A
 

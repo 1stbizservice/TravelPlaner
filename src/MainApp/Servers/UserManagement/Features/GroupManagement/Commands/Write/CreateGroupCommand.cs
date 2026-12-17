@@ -45,9 +45,9 @@ public sealed class CreateGroupCommandHandler(GroupDbContext dbContext, ICurrent
         {
             userMemberName = user.Email!.Split('@')[0];
         }
-        if (userMemberName.Length > AppLimit.UserNameLimit )
+        if (userMemberName.Length > AppLimit.ShortNameLimit )
         {
-            userMemberName = userMemberName[..AppLimit.UserNameLimit];
+            userMemberName = userMemberName[..AppLimit.ShortNameLimit];
         }
 
 
