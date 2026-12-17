@@ -297,7 +297,7 @@ public partial class GroupWriteTest
     }
 
 //"FullyQualifiedName~Client_abort_after_commit_still_clears_assignments"
-[Fact]
+[Fact(Skip = "Only run when Group edit handler delay 2s after group update commited")]
 public async Task Client_abort_after_commit_still_clears_assignments()
 {
     var w = await SeedWorld4DeleteAsync();

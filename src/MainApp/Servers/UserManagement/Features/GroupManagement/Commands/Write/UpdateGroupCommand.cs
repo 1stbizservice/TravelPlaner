@@ -99,7 +99,7 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
         await dbContext.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
 
-        await Task.Delay(TimeSpan.FromSeconds(2));
+        //await Task.Delay(TimeSpan.FromSeconds(2));
 
         if (changes.Deleted.Count > 0 )
         {
