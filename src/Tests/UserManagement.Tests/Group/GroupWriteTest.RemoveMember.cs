@@ -126,6 +126,22 @@ public partial class GroupWriteTest
         Assert.Equal(before, await AssignmentsAsync(w.GroupId));
     }
 
+    //"FullyQualifiedName~Remove_member_without_assignments_keeps_every_assignment"
+    [Fact]
+    public async Task Remove_member_without_assignments_keeps_every_assignment()
+    {
+        var w = await SeedWorld4DeleteAsync();
+        var owner = await ClientOfAsync(w.Users["owner"]);
+        Assert.Equal(HttpStatusCode.NoContent, (await PatchGroupAsync(owner, w.GroupId, CastChangeSet(added: [NewMemberByName("Neo")]))).StatusCode);
+        var neo = MemberOfName(await MembersInDbAsync(w.GroupId), "Neo");
+        var before = await AssignmentsAsync(w.GroupId);
+
+        var res = await PatchGroupAsync(owner, w.GroupId, CastChangeSet(deleted: [neo.Id]));
+
+        Assert.Equal(HttpStatusCode.NoContent, res.StatusCode);
+        Assert.Equal(before, await AssignmentsAsync(w.GroupId));
+    }
+
     // ───────────── Rejected removals publish nothing ─────────────
     //"FullyQualifiedName~Rejected_removal_keeps_every_assignment"
     [Theory]
@@ -258,20 +274,58 @@ public partial class GroupWriteTest
         for (var round = 0; round < RaceRounds; round++)
         {
             var client = await ClientOfAsync(owner);                                         // tokens live 6 s in tests
-            var groupId = await CreateGroupAsync(client, "Ann", "Bob");
+            var groupId = await CreateGroupAsync(client, "Ann", "Bob", "Carl");
             var members = await MembersInDbAsync(groupId);
             await App.SeedTourAsync(groupId, owner.Id, [.. members.Select(m => m.Id)]);
             var ann = MemberOfName(members, "Ann");
+            var bob = MemberOfName(members, "Bob");
             var before = await AssignmentsAsync(groupId);
 
             var codes = await ApiHelper.FireTogetherAsync(
                 () => PatchGroupAsync(client, groupId, CastChangeSet(deleted: [ann.Id])),
-                () => PatchGroupAsync(client, groupId, CastChangeSet(deleted: [ann.Id])));
+                () => PatchGroupAsync(client, groupId, CastChangeSet(deleted: [ann.Id])),
+                () => PatchGroupAsync(client, groupId, CastChangeSet(deleted: [bob.Id])),
+                () => PatchGroupAsync(client, groupId, CastChangeSet(deleted: [bob.Id]))
+            );
+
 
             Array.Sort(codes);
-            Assert.True(codes.SequenceEqual([HttpStatusCode.NoContent, HttpStatusCode.Forbidden]),
+            Assert.True(codes.SequenceEqual([HttpStatusCode.NoContent, HttpStatusCode.NoContent, HttpStatusCode.Forbidden,  HttpStatusCode.Forbidden]),
                 $"round {round}: got {string.Join(", ", codes.Select(c => (int)c))}");
-            AssertOnlyAssignmentsOfRemoved(before, await AssignmentsAsync(groupId), ann.Id);
+            AssertOnlyAssignmentsOfRemoved(before, await AssignmentsAsync(groupId), ann.Id, bob.Id);
         }
     }
+
+//"FullyQualifiedName~Client_abort_after_commit_still_clears_assignments"
+[Fact]
+public async Task Client_abort_after_commit_still_clears_assignments()
+{
+    var w = await SeedWorld4DeleteAsync();
+    var ann = MemberOfName(w.Members, "Ann");
+    var owner = await ClientOfAsync(w.Users["owner"]);
+    var before = await AssignmentsAsync(w.GroupId);
+
+    // Cancel at 1 s: after the commit (fast), inside the 2 s delay, before the publish
+    using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(1));
+    //throw 1s after send
+    await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+        owner.PatchAsJsonAsync($"/api/Group/{w.GroupId}",
+            new GroupWriteDto(CastChangeSet(deleted: [ann.Id]), "Group", Desc), cts.Token));
+
+
+    // Make sure the cancel landed after the commit; otherwise this run proves nothing
+    var annRow = (await MemberStampsAsync(App.ConnectionString, w.GroupId)).Single(m => m.Id == ann.Id);
+    Assert.True(annRow.DeletedAt is not null, "cancel landed before the commit: raise the delay or cancel later");
+
+    // The server keeps running after the client leaves: wait for the delay + publish to finish
+    var deadline = DateTime.UtcNow.AddSeconds(5);
+    List<Assignment> after;
+    do
+    {
+        await Task.Delay(200);
+        after = await AssignmentsAsync(w.GroupId);
+    } while (after.Any(a => a.GroupMemberId == ann.Id) && DateTime.UtcNow < deadline);
+
+    AssertOnlyAssignmentsOfRemoved(before, after, ann.Id);
+}
 }

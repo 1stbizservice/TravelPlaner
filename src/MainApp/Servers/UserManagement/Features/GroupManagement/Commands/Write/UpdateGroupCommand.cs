@@ -98,6 +98,9 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
 
         await dbContext.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
+
+        await Task.Delay(TimeSpan.FromSeconds(2));
+
         if (changes.Deleted.Count > 0 )
         {
             var deleteEvent = new GroupMembersRemoved(deletionId,deletedAt, groupId, changes.Deleted);
