@@ -17,9 +17,9 @@ namespace Tp.GroupManagement.Cqrs.Commands;
 
 public record UpdateGroupCommand(GroupWriteDto payload) : WriteGroupCommand(payload);
 public sealed class UpdateGroupCommandValidator : WriteGroupCommandValidator<UpdateGroupCommand>{}
-public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSContext gsContext, IIntegrationEventPublisher publisher) : IRequestHandler<UpdateGroupCommand, CreatedDto>
+public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSContext gsContext, IIntegrationEventPublisher publisher) : IRequestHandler<UpdateGroupCommand, GroupCreatedDto>
 {
-    public async Task<CreatedDto> Handle(UpdateGroupCommand request, CancellationToken ct)
+    public async Task<GroupCreatedDto> Handle(UpdateGroupCommand request, CancellationToken ct)
     {
         if (!GroupPermission.CanEditGroup(gsContext.GroupActor)) throw new ForbiddenException("User cannot edit group");
         var payload = request.Payload;
@@ -107,6 +107,6 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
             await publisher.PublishAsync(deleteEvent, CancellationToken.None);
         }
 
-        return new CreatedDto(groupId);
+        return new GroupCreatedDto(groupId);
     }
 }

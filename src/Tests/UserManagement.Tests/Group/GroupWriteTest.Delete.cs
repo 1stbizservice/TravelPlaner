@@ -19,7 +19,7 @@ public partial class GroupWriteTest
     {
         var res = await PostGroupAsync(client, CastChangeSet(added: [.. names.Select(NewMemberByName)]));
         Assert.Equal(HttpStatusCode.Created, res.StatusCode);
-        return (await res.Content.ReadFromJsonAsync<CreatedDto>())!.Id;
+        return (await res.Content.ReadFromJsonAsync<GroupCreatedDto>())!.Id;
     }
     /// <summary>The group row's soft-delete stamp, deleted or not.</summary>
     public static async Task<DeletionStamp> GroupStampAsync(string connStr, Guid groupId)

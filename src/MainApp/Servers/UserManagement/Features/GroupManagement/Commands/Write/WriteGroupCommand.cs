@@ -7,7 +7,7 @@ using Tp.GroupManagement.Dto;
 
 namespace Tp.GroupManagement.Cqrs.Commands;
 
-public record WriteGroupCommand(GroupWriteDto Payload) : IRequest<CreatedDto>;
+public record WriteGroupCommand(GroupWriteDto Payload) : IRequest<GroupCreatedDto>;
 
 public class WriteGroupCommandValidator<T> : AbstractValidator<T> where T: WriteGroupCommand
 {

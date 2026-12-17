@@ -66,7 +66,7 @@ public partial class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
         var (client, _) = await App.AuthenticatedClientAsync(owner);
         var res = await PostGroupAsync(client, CastChangeSet(added: [.. names.Select(n => NewMemberByName(n))]));
         Assert.Equal(HttpStatusCode.Created, res.StatusCode);
-        var data = await res.Content.ReadFromJsonAsync<CreatedDto>();
+        var data = await res.Content.ReadFromJsonAsync<GroupCreatedDto>();
         Assert.NotEqual(Guid.Empty, data!.Id);
         return (owner, client, data.Id, await MembersInDbAsync(data.Id));
     }
@@ -133,7 +133,7 @@ public partial class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
         GroupMemberWriteDto[] added = [NewMemberByName("Ann") with { Id = clientId }, NewMemberByName("Bob")];
         var res = await PostGroupAsync(client, CastChangeSet(added: added));
         Assert.Equal(HttpStatusCode.Created, res.StatusCode);
-        var data = await res.Content.ReadFromJsonAsync<CreatedDto>();
+        var data = await res.Content.ReadFromJsonAsync<GroupCreatedDto>();
         Assert.NotNull(data);
         var members = await MembersInDbAsync(data.Id);
         Assert.Equal(3, members.Count);
@@ -217,7 +217,7 @@ public partial class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
         if (ok)
         {
             Assert.Equal(HttpStatusCode.Created, res.StatusCode);
-            var data = await res.Content.ReadFromJsonAsync<CreatedDto>();
+            var data = await res.Content.ReadFromJsonAsync<GroupCreatedDto>();
             Assert.NotNull(data);
             var memberCount = await MembersInDbAsync(data.Id);
             Assert.Equal(limit+1, memberCount.Count);
@@ -283,7 +283,7 @@ public partial class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
         Assert.Equal(HttpStatusCode.Created, res.StatusCode);
         var groupCount = await GroupsOwnedInDbAsync(owner.Id);
         Assert.Equal(1, groupCount);
-        var data = await res.Content.ReadFromJsonAsync<CreatedDto>();
+        var data = await res.Content.ReadFromJsonAsync<GroupCreatedDto>();
         Assert.NotNull(data);
         var groupId = data.Id;
         const string defaultEmail = "default@mail.com";
@@ -343,7 +343,7 @@ public partial class GroupWriteTest(TestFactory factory) : DbTestBase(factory)
         var (client,_) = await App.AuthenticatedClientAsync(user);
         var res = await PostGroupAsync(client, CastChangeSet(added: [NewMemberByName("Test member")]));
         Assert.Equal(HttpStatusCode.Created, res.StatusCode);
-        var data =  await res.Content.ReadFromJsonAsync<CreatedDto>();
+        var data =  await res.Content.ReadFromJsonAsync<GroupCreatedDto>();
         Assert.NotNull(data);
         var members = await MembersInDbAsync(data.Id);
         var userMember = members.Single(m=> m.UserId == user.Id);

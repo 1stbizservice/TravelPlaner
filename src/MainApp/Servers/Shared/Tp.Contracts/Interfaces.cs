@@ -59,5 +59,6 @@ public sealed record GroupDeleted(Guid EventId, DateTime OccurredAt, Guid GroupI
 public sealed record GroupMembersRemoved(Guid EventId, DateTime OccurredAt, Guid GroupId, IReadOnlyList<Guid> MemberIds) : IIntegrationEvent;
 
 
-public record CreatedDto(Guid Id);
+public record GroupCreatedDto(Guid Id);
+public record TourCreatedDto(Guid GroupId, Guid TourId);
 
