@@ -32,7 +32,7 @@ public sealed class DeleteGroupCommandHandler(IGSContext gsContext, GroupDbConte
         await dbContext.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
 
-        await publisher.PublishAsync(new GroupDeleted(deletionId, deletedAt, groupId), ct);
+        await publisher.PublishAsync(new GroupDeleted(deletionId, deletedAt, groupId), CancellationToken.None);
 
 
 

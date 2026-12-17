@@ -104,7 +104,7 @@ public sealed class UpdateGroupCommandHandler(GroupDbContext dbContext, IGSConte
         if (changes.Deleted.Count > 0 )
         {
             var deleteEvent = new GroupMembersRemoved(deletionId,deletedAt, groupId, changes.Deleted);
-            await publisher.PublishAsync(deleteEvent, ct);
+            await publisher.PublishAsync(deleteEvent, CancellationToken.None);
         }
 
         return new CreatedDto(groupId);
