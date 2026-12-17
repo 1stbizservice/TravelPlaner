@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Tp.Contracts;
 using Tp.TripManagement.Data;
 
-namespace Tp.TripManagement.Cqrs.Queries;
+namespace Tp.TripManagement.Cqrs.Commands;
 
 public sealed class GroupMemberDeletedHandler(TripDbContext dbContext): IIntegrationEventHandler<GroupMembersRemoved>
 {
