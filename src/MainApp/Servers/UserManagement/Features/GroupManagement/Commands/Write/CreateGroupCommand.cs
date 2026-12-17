@@ -27,9 +27,9 @@ public sealed class CreateGroupCommandValidator : WriteGroupCommandValidator<Cre
     }
 }
 
-public sealed class CreateGroupCommandHandler(GroupDbContext dbContext, ICurrentUser user) : IRequestHandler<CreateGroupCommand, CreatedDto>
+public sealed class CreateGroupCommandHandler(GroupDbContext dbContext, ICurrentUser user) : IRequestHandler<CreateGroupCommand, GroupCreatedDto>
 {
-    public async Task<CreatedDto> Handle(CreateGroupCommand request, CancellationToken cancellationToken)
+    public async Task<GroupCreatedDto> Handle(CreateGroupCommand request, CancellationToken cancellationToken)
     {
         var payload = request.Payload;
          var newGroup = new AppGroup
@@ -45,9 +45,9 @@ public sealed class CreateGroupCommandHandler(GroupDbContext dbContext, ICurrent
         {
             userMemberName = user.Email!.Split('@')[0];
         }
-        if (userMemberName.Length > AppLimit.UserNameLimit )
+        if (userMemberName.Length > AppLimit.ShortNameLimit )
         {
-            userMemberName = userMemberName[..AppLimit.UserNameLimit];
+            userMemberName = userMemberName[..AppLimit.ShortNameLimit];
         }
 
 
@@ -95,6 +95,6 @@ public sealed class CreateGroupCommandHandler(GroupDbContext dbContext, ICurrent
         await dbContext.SaveChangesAsync(cancellationToken);
         await tx.CommitAsync(cancellationToken);
 
-        return new CreatedDto(newGroup.Id);
+        return new GroupCreatedDto(newGroup.Id);
     }
 }

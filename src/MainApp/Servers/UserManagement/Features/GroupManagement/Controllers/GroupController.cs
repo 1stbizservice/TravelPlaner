@@ -56,7 +56,7 @@ public class GroupController(ISender sender) : ControllerBase
 
     [HttpPost("", Name = "CreateGroup")]
     [Authorize(Policy = AuthenOpt.STRICT)]
-    public async Task<ActionResult<CreatedDto>> Create([FromBody] GroupWriteDto payload, CancellationToken ct)
+    public async Task<ActionResult<GroupCreatedDto>> Create([FromBody] GroupWriteDto payload, CancellationToken ct)
     {
         //only Added has value, Updated and Deleted must be empty
         var result =  await sender.Send(new CreateGroupCommand(payload), ct);
